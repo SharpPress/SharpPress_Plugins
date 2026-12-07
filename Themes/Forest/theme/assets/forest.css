@@ -1,0 +1,19 @@
+.theme-forest .forest-banner {
+    padding: var(--space-2) var(--space-4);
+    background: var(--site-accent, #2c6e49);
+    color: #ffffff;
+    text-align: center;
+}
+
+.theme-forest .site-bar {
+    border-bottom: 3px solid var(--site-accent, #2c6e49);
+}
+
+.theme-forest .post-list li {
+    padding-inline-start: var(--space-3);
+    border-inline-start: 3px solid var(--site-accent, #2c6e49);
+}
+
+.theme-forest .article h1 {
+    color: var(--site-accent, #2c6e49);
+}

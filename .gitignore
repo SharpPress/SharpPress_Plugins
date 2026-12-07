@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.pdb
+*.tmp
+*.Backup.tmp
+*.nupkg
+TestResults/
+**/source/*.zip
+**/source/**/*.dll

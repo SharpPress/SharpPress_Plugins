@@ -1,0 +1,5 @@
+{
+  "robots": {
+    "description": "Serves a robots.txt file that points search engines to your sitemap."
+  }
+}

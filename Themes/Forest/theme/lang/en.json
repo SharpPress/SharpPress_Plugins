@@ -1,0 +1,14 @@
+{
+  "theme": {
+    "forest": {
+      "name": "Forest",
+      "description": "A calm green look built on the default theme, with an optional banner.",
+      "colors": "Colors",
+      "layout": "Layout",
+      "accent": "Accent color",
+      "background": "Background color",
+      "showBanner": "Show the banner",
+      "bannerText": "Banner text"
+    }
+  }
+}

@@ -1,34 +1,15 @@
 {
   "plugins": [
     {
-      "Id": "1",
-      "Name": "Page Builder",
-      "Version": "1.0.0",
-      "Author": "SharpPress Team",
-      "Description": "A block based drag and drop page builder.",
-      "Icon": "https://github.com/VoidbornGames/SharpPress_Plugins/raw/refs/heads/main/SiteBuilder/icon.png",
-      "DownloadUrl": "https://github.com/VoidbornGames/SharpPress_Plugins/raw/refs/heads/main/SiteBuilder/PageBuilder.dll",
-      "MinVersion": "1.1.0"
-    },
-    {
-      "Id": "2",
-      "Name": "Robots Txt Generator",
-      "Version": "1.0.0",
-      "Author": "SharpPress Team",
-      "Description": "Dynamically generates a '/robots.txt' path for SEO.",
-      "Icon": "https://github.com/VoidbornGames/SharpPress_Plugins/raw/refs/heads/main/RobotsTxtGenerator/icon.png",
-      "DownloadUrl": "https://github.com/VoidbornGames/SharpPress_Plugins/raw/refs/heads/main/RobotsTxtGenerator/RobotsTxt.dll",
-      "MinVersion": "1.1.0"
-    },
-    {
       "Id": "3",
       "Name": "HookIt",
-      "Version": "1.0.0",
+      "Version": "2.0.0",
       "Author": "SharpPress Team",
-      "Description": "Hook to any event and send a webhook to any URL.",
-      "Icon": "https://github.com/VoidbornGames/SharpPress_Plugins/raw/refs/heads/main/HookIt/icon.png",
-      "DownloadUrl": "https://github.com/VoidbornGames/SharpPress_Plugins/raw/refs/heads/main/HookIt/HookIt.dll",
-      "MinVersion": "1.2.1"
+      "Description": "Send a webhook to any address when a SharpPress event happens.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/HookIt/icon.png",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/HookIt/HookIt.zip",
+      "MinVersion": "2.5.3",
+      "Sha256": "8C36EF4AAA7995EB6AFC0127DAB9FE63FEA3081617C0CDB112F276DACB0DE3D4"
     }
   ]
 }

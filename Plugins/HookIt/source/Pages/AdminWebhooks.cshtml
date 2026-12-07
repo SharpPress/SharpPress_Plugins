@@ -1,0 +1,109 @@
+@page "/admin/webhooks"
+@model HookIt.Pages.AdminWebhooksModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["hookit.menu"];
+    var editing = Model.Input.Id > 0;
+}
+
+<header class="page-header">
+    <h1>@t["hookit.menu"]</h1>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-success" role="status">@Model.Message</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+
+<form method="post" asp-page-handler="Save" class="card">
+    <h2>@t[editing ? "hookit.edit" : "hookit.new"]</h2>
+    <input type="hidden" name="Input.Id" value="@Model.Input.Id" />
+    <div class="field">
+        <label for="hook-event">@t["hookit.event"]</label>
+        <select id="hook-event" name="Input.EventTypeName" required dir="ltr">
+            <option value="">@t["hookit.chooseEvent"]</option>
+            @foreach (var name in Model.EventTypes)
+            {
+                <option value="@name" selected="@(Model.Input.EventTypeName == name)">@name</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label for="hook-url">@t["hookit.url"]</label>
+        <input id="hook-url" type="url" name="Input.Url" value="@Model.Input.Url" placeholder="https://example.com/webhook" required dir="ltr" />
+    </div>
+    <div class="field">
+        <label for="hook-secret">@t["hookit.secret"]</label>
+        <input id="hook-secret" type="password" name="Input.Secret" autocomplete="off" dir="ltr" />
+        <p class="field-help">@t[editing ? "hookit.secretKeep" : "hookit.secretHelp"]</p>
+    </div>
+    <div class="field">
+        <label for="hook-type">@t["hookit.contentType"]</label>
+        <select id="hook-type" name="Input.ContentType" dir="ltr">
+            <option value="application/json" selected="@(Model.Input.ContentType == "application/json")">application/json</option>
+            <option value="application/x-www-form-urlencoded" selected="@(Model.Input.ContentType == "application/x-www-form-urlencoded")">application/x-www-form-urlencoded</option>
+        </select>
+    </div>
+    <label class="check">
+        <input type="checkbox" name="Input.IsEnabled" value="true" checked="@Model.Input.IsEnabled" />
+        @t["hookit.enabled"]
+    </label>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">@t[editing ? "hookit.update" : "hookit.create"]</button>
+        @if (editing)
+        {
+            <a href="/admin/webhooks" class="btn">@t["hookit.cancel"]</a>
+        }
+    </div>
+</form>
+
+@if (Model.Webhooks.Count == 0)
+{
+    <div class="empty">
+        <p>@t["hookit.empty"]</p>
+    </div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th>@t["hookit.event"]</th>
+                    <th>@t["hookit.url"]</th>
+                    <th>@t["hookit.status"]</th>
+                    <th>@t["hookit.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hook in Model.Webhooks)
+                {
+                    <tr>
+                        <td class="cell-title" dir="ltr">@hook.EventTypeName</td>
+                        <td data-label="@t["hookit.url"]" class="cell-muted" dir="ltr">@hook.Url</td>
+                        <td data-label="@t["hookit.status"]">
+                            <span class="badge @(hook.IsEnabled ? "badge-success" : "")">@t[hook.IsEnabled ? "hookit.on" : "hookit.off"]</span>
+                            @if (!string.IsNullOrEmpty(hook.LastError))
+                            {
+                                <p class="error-text" dir="ltr">@hook.LastError</p>
+                            }
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <form method="post" asp-page-handler="Toggle" asp-route-id="@hook.Id"><button type="submit" class="btn">@t[hook.IsEnabled ? "hookit.turnOff" : "hookit.turnOn"]</button></form>
+                                <a href="/admin/webhooks?editId=@hook.Id" class="btn">@t["hookit.editButton"]</a>
+                                <form method="post" asp-page-handler="Test" asp-route-id="@hook.Id"><button type="submit" class="btn">@t["hookit.test"]</button></form>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@hook.Id" data-confirm="@t["hookit.confirmDelete"]"><button type="submit" class="btn btn-danger">@t["hookit.delete"]</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

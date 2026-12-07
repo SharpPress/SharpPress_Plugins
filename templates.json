@@ -1,0 +1,34 @@
+{
+  "templates": [
+    {
+      "Id": "simple-blog",
+      "Name": "Simple blog",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A calm blog with a green look, a main menu and About and Contact pages.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/icon.svg",
+      "MinVersion": "2.5.3",
+      "Theme": {
+        "Id": "forest",
+        "Settings": { "showBanner": "true", "bannerText": "Welcome to my blog" }
+      },
+      "Plugins": [],
+      "Menus": {
+        "primary": [
+          { "Label": "Home", "Url": "/" },
+          { "Label": "About", "Url": "/page/about" },
+          { "Label": "Contact", "Url": "/page/contact" }
+        ]
+      },
+      "Widgets": {
+        "sidebar": [
+          { "Type": "recent", "Title": "Recent posts", "Settings": { "count": "5" } }
+        ]
+      },
+      "Pages": [
+        { "Title": "About", "Slug": "about", "Content": "<p>Write a few lines about yourself here.</p>" },
+        { "Title": "Contact", "Slug": "contact", "Content": "<p>Tell visitors how to reach you.</p>" }
+      ]
+    }
+  ]
+}

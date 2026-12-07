@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<AssemblyName>RobotsTxt</AssemblyName>
+		<RootNamespace>RobotsTxt</RootNamespace>
+	</PropertyGroup>
+
+</Project>
