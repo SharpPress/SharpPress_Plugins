@@ -8,7 +8,12 @@
       "accent": "Accent color",
       "background": "Background color",
       "showBanner": "Show the banner",
-      "bannerText": "Banner text"
+      "bannerText": "Banner text",
+      "shop": "Shop",
+      "handpicked": "Handpicked for you",
+      "option": "Option",
+      "addToCart": "Add to cart",
+      "soldOut": "Sold out"
     }
   }
 }

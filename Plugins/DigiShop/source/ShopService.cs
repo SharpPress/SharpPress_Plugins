@@ -1,0 +1,434 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text.Json;
+using DigiShop.Payments;
+using SharpPress.Plugins;
+
+namespace DigiShop
+{
+    public sealed record CheckoutForm(string Name, string Email, string Phone, string Address, string City, string Region, string PostalCode, string Country, string Notes, int ShippingMethodId, string GatewayId);
+
+    public sealed record CartView(IReadOnlyList<PricedLine> Lines, string CouponCode)
+    {
+        public int Count => Lines.Sum(line => line.Quantity);
+        public bool NeedsShipping => Lines.Any(line => line.Product.RequiresShipping);
+    }
+
+    public sealed class ShopService : IShop
+    {
+        public const int MaxQuantity = 999;
+
+        private readonly IPluginContext _context;
+        private readonly SemaphoreSlim _stockGate = new(1, 1);
+
+        public ShopService(IPluginContext context)
+        {
+            _context = context;
+        }
+
+        private IPluginDatabase Db => _context.Database;
+
+        public ShopSettings Settings => _context.Settings.Get<ShopSettings>();
+
+        public string Currency => string.IsNullOrWhiteSpace(Settings.Currency) ? "USD" : Settings.Currency.Trim().ToUpperInvariant();
+
+        public string FormatMoney(decimal amount) => Money.Format(amount, Currency, CultureInfo.CurrentUICulture);
+
+        public async Task<IReadOnlyList<Product>> ProductsAsync(int? categoryId = null, string? search = null)
+        {
+            var products = await Db.WhereAsync<Product>(product => product.IsActive);
+            return products
+                .Where(product => categoryId == null || product.CategoryId == categoryId)
+                .Where(product => string.IsNullOrWhiteSpace(search) || product.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(product => product.CreatedAt)
+                .ToList();
+        }
+
+        public Task<Product?> ProductBySlugAsync(string slug) => Db.FindAsync<Product>(product => product.Slug == slug);
+
+        public async Task<IReadOnlyList<ProductVariant>> VariantsAsync(int productId)
+            => (await Db.WhereAsync<ProductVariant>(variant => variant.ProductId == productId)).OrderBy(variant => variant.SortOrder).ThenBy(variant => variant.Id).ToList();
+
+        public async Task<ILookup<int, ProductVariant>> AllVariantsAsync()
+            => (await Db.GetAllAsync<ProductVariant>()).OrderBy(variant => variant.SortOrder).ToLookup(variant => variant.ProductId);
+
+        public static int StockOf(Product product, IEnumerable<ProductVariant> variants)
+        {
+            var list = variants.ToList();
+            return list.Count > 0 ? list.Sum(variant => Math.Max(0, variant.Stock)) : product.Stock;
+        }
+
+        public bool IsSoldOut(Product product, IEnumerable<ProductVariant> variants)
+            => product.TrackStock && !Settings.AllowBackorders && StockOf(product, variants) <= 0;
+
+        public async Task<IReadOnlyList<ShopCategory>> CategoriesAsync()
+            => (await Db.GetAllAsync<ShopCategory>()).OrderBy(category => category.SortOrder).ThenBy(category => category.Name).ToList();
+
+        public async Task<IReadOnlyList<ShippingMethod>> ShippingFor(string country)
+            => (await Db.WhereAsync<ShippingMethod>(method => method.IsActive)).Where(method => Pricing.ShipsTo(method, country)).OrderBy(method => method.SortOrder).ToList();
+
+        public IReadOnlyList<IPaymentGateway> Gateways(PaymentRequest? request = null)
+            => _context.Plugins.GetAll<IPaymentGateway>().Where(gateway => request == null || gateway.IsAvailable(request)).ToList();
+
+        public static string NewToken(int bytes = 24) => Convert.ToHexString(RandomNumberGenerator.GetBytes(bytes)).ToLowerInvariant();
+
+        public async Task<ShopCart> CartAsync(string? token, bool create)
+        {
+            if (!string.IsNullOrEmpty(token) && await Db.FindAsync<ShopCart>(cart => cart.Token == token) is { } existing)
+                return existing;
+
+            var cart = new ShopCart { Token = NewToken() };
+            if (create)
+                await Db.SaveAsync(cart);
+            return cart;
+        }
+
+        public static List<CartLine> LinesOf(ShopCart cart)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<List<CartLine>>(cart.Lines) ?? new();
+            }
+            catch (JsonException)
+            {
+                return new();
+            }
+        }
+
+        public async Task<CartView> PriceAsync(ShopCart cart)
+        {
+            var lines = new List<PricedLine>();
+            foreach (var line in LinesOf(cart))
+            {
+                var product = await Db.GetAsync<Product>(line.ProductId);
+                if (product == null || !product.IsActive)
+                    continue;
+
+                ProductVariant? variant = null;
+                if (line.VariantId > 0)
+                {
+                    variant = await Db.GetAsync<ProductVariant>(line.VariantId);
+                    if (variant == null || variant.ProductId != product.Id)
+                        continue;
+                }
+
+                lines.Add(new PricedLine(product, variant, line.Quantity, Pricing.UnitPrice(product, variant)));
+            }
+
+            return new CartView(lines, cart.CouponCode);
+        }
+
+        public async Task<string?> AddAsync(ShopCart cart, int productId, int variantId, int quantity)
+        {
+            var product = await Db.GetAsync<Product>(productId);
+            if (product == null || !product.IsActive)
+                return "digishop.cart.missing";
+
+            var variants = await VariantsAsync(product.Id);
+            if (variants.Count > 0 && variants.All(variant => variant.Id != variantId))
+                return "digishop.cart.chooseVariant";
+            if (variants.Count == 0)
+                variantId = 0;
+
+            var lines = LinesOf(cart);
+            var line = lines.FirstOrDefault(item => item.ProductId == productId && item.VariantId == variantId);
+            var wanted = Math.Clamp((line?.Quantity ?? 0) + Math.Max(1, quantity), 1, MaxQuantity);
+            var available = variantId > 0 ? variants.First(variant => variant.Id == variantId).Stock : product.Stock;
+            if (product.TrackStock && !Settings.AllowBackorders && wanted > available)
+                return "digishop.cart.noStock";
+
+            if (line == null)
+                lines.Add(new CartLine { ProductId = productId, VariantId = variantId, Quantity = wanted });
+            else
+                line.Quantity = wanted;
+
+            await SaveLinesAsync(cart, lines);
+            return null;
+        }
+
+        public async Task UpdateAsync(ShopCart cart, IReadOnlyDictionary<string, int> quantities)
+        {
+            var lines = LinesOf(cart);
+            foreach (var line in lines)
+            {
+                if (quantities.TryGetValue($"{line.ProductId}-{line.VariantId}", out var quantity))
+                    line.Quantity = Math.Clamp(quantity, 0, MaxQuantity);
+            }
+
+            await SaveLinesAsync(cart, lines.Where(line => line.Quantity > 0).ToList());
+        }
+
+        public async Task<string?> ApplyCouponAsync(ShopCart cart, string code)
+        {
+            code = code.Trim();
+            if (code.Length == 0)
+            {
+                cart.CouponCode = string.Empty;
+                await Db.SaveAsync(cart);
+                return null;
+            }
+
+            var coupon = await FindCouponAsync(code);
+            var view = await PriceAsync(cart);
+            var problem = Pricing.CouponProblem(coupon, view.Lines.Sum(line => line.Total), DateTime.UtcNow);
+            if (problem != null)
+                return problem;
+
+            cart.CouponCode = coupon!.Code;
+            await Db.SaveAsync(cart);
+            return null;
+        }
+
+        public async Task<Coupon?> FindCouponAsync(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+                return null;
+            var upper = code.Trim().ToUpperInvariant();
+            return (await Db.WhereAsync<Coupon>(coupon => coupon.IsActive)).FirstOrDefault(coupon => coupon.Code.Equals(upper, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public async Task<Totals> TotalsAsync(CartView view, string country, string region, int shippingMethodId)
+        {
+            var coupon = await FindCouponAsync(view.CouponCode);
+            var method = shippingMethodId > 0 ? (await ShippingFor(country)).FirstOrDefault(item => item.Id == shippingMethodId) : null;
+            var rate = Pricing.RateFor(await Db.GetAllAsync<TaxRate>(), country, region);
+            var totals = Pricing.Calculate(view.Lines, coupon, method, rate, DateTime.UtcNow);
+            return totals with
+            {
+                Discount = Money.Round(totals.Discount, Currency),
+                Shipping = Money.Round(totals.Shipping, Currency),
+                Tax = Money.Round(totals.Tax, Currency),
+                Total = Money.Round(totals.Total, Currency)
+            };
+        }
+
+        private async Task SaveLinesAsync(ShopCart cart, List<CartLine> lines)
+        {
+            cart.Lines = JsonSerializer.Serialize(lines);
+            cart.UpdatedAt = DateTime.UtcNow;
+            await Db.SaveAsync(cart);
+        }
+
+        public static string? Validate(CheckoutForm form, bool needsShipping)
+        {
+            if (string.IsNullOrWhiteSpace(form.Name) || form.Name.Length > 120)
+                return "digishop.checkout.nameRequired";
+            if (string.IsNullOrWhiteSpace(form.Email) || !form.Email.Contains('@') || form.Email.Length > 200)
+                return "digishop.checkout.emailRequired";
+            if (needsShipping && (string.IsNullOrWhiteSpace(form.Address) || string.IsNullOrWhiteSpace(form.City) || form.Country.Trim().Length != 2))
+                return "digishop.checkout.addressRequired";
+            if (needsShipping && form.ShippingMethodId <= 0)
+                return "digishop.checkout.shippingRequired";
+            if (string.IsNullOrWhiteSpace(form.GatewayId))
+                return "digishop.checkout.gatewayRequired";
+            return null;
+        }
+
+        public async Task<(ShopOrder? Order, string? Problem)> PlaceOrderAsync(ShopCart cart, CheckoutForm form, string username)
+        {
+            await _stockGate.WaitAsync();
+            try
+            {
+                var view = await PriceAsync(cart);
+                if (view.Lines.Count == 0)
+                    return (null, "digishop.cart.empty");
+
+                var problem = Validate(form, view.NeedsShipping);
+                if (problem != null)
+                    return (null, problem);
+
+                if (Gateways().All(gateway => gateway.Id != form.GatewayId))
+                    return (null, "digishop.checkout.gatewayRequired");
+
+                var country = form.Country.Trim().ToUpperInvariant();
+                var methods = view.NeedsShipping ? await ShippingFor(country) : Array.Empty<ShippingMethod>();
+                var method = methods.FirstOrDefault(item => item.Id == form.ShippingMethodId);
+                if (view.NeedsShipping && method == null)
+                    return (null, "digishop.checkout.shippingRequired");
+
+                foreach (var line in view.Lines.Where(line => line.Product.TrackStock && !Settings.AllowBackorders))
+                {
+                    if (line.Quantity > line.Available)
+                        return (null, "digishop.cart.noStock");
+                }
+
+                var totals = await TotalsAsync(view, country, form.Region.Trim(), method?.Id ?? 0);
+                var order = new ShopOrder
+                {
+                    Number = DateTime.UtcNow.ToString("yyMMdd", CultureInfo.InvariantCulture) + "-" + NewToken(3).ToUpperInvariant(),
+                    AccessKey = NewToken(),
+                    Username = username,
+                    CustomerName = form.Name.Trim(),
+                    Email = form.Email.Trim(),
+                    Phone = form.Phone.Trim(),
+                    Address = form.Address.Trim(),
+                    City = form.City.Trim(),
+                    Region = form.Region.Trim(),
+                    PostalCode = form.PostalCode.Trim(),
+                    Country = country,
+                    Notes = form.Notes.Trim(),
+                    Currency = Currency,
+                    Subtotal = totals.Subtotal,
+                    Discount = totals.Discount,
+                    Shipping = totals.Shipping,
+                    Tax = totals.Tax,
+                    Total = totals.Total,
+                    CouponCode = totals.CouponProblem == null ? view.CouponCode : string.Empty,
+                    ShippingMethod = method?.Name ?? string.Empty,
+                    GatewayId = form.GatewayId,
+                    StockReserved = true
+                };
+                await Db.SaveAsync(order);
+
+                foreach (var line in view.Lines)
+                {
+                    await Db.SaveAsync(new ShopOrderItem
+                    {
+                        OrderId = order.Id,
+                        ProductId = line.Product.Id,
+                        VariantId = line.Variant?.Id ?? 0,
+                        Name = line.Name,
+                        Sku = line.Sku,
+                        UnitPrice = line.UnitPrice,
+                        Quantity = line.Quantity,
+                        LineTotal = line.Total
+                    });
+                    await ChangeStockAsync(line.Product.Id, line.Variant?.Id ?? 0, -line.Quantity);
+                }
+
+                if (order.CouponCode.Length > 0 && await FindCouponAsync(order.CouponCode) is { } coupon)
+                {
+                    coupon.Used++;
+                    await Db.SaveAsync(coupon);
+                }
+
+                await SaveLinesAsync(cart, new List<CartLine>());
+                cart.CouponCode = string.Empty;
+                await Db.SaveAsync(cart);
+                await _context.Events.PublishAsync(new OrderPlacedEvent(order.Number, order.Total, order.Currency));
+                return (order, null);
+            }
+            finally
+            {
+                _stockGate.Release();
+            }
+        }
+
+        private async Task ChangeStockAsync(int productId, int variantId, int change)
+        {
+            var product = await Db.GetAsync<Product>(productId);
+            if (product == null || !product.TrackStock)
+                return;
+
+            if (variantId > 0 && await Db.GetAsync<ProductVariant>(variantId) is { } variant)
+            {
+                variant.Stock += change;
+                await Db.SaveAsync(variant);
+            }
+            else
+            {
+                product.Stock += change;
+                await Db.SaveAsync(product);
+            }
+        }
+
+        public Task<ShopOrder?> FindOrderAsync(string number) => Db.FindAsync<ShopOrder>(order => order.Number == number);
+
+        public async Task<IReadOnlyList<ShopOrderItem>> OrderItemsAsync(int orderId) => await Db.WhereAsync<ShopOrderItem>(item => item.OrderId == orderId);
+
+        public async Task<bool> ApplyPaymentAsync(string orderNumber, string gatewayId, PaymentResult result)
+        {
+            var order = await FindOrderAsync(orderNumber);
+            if (order == null || !order.GatewayId.Equals(gatewayId, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            order.PaymentMessage = result.Message;
+            switch (result.Status)
+            {
+                case PaymentStatus.Paid when order.Status is OrderStatus.Pending or OrderStatus.Failed:
+                    if (!order.StockReserved)
+                    {
+                        foreach (var item in await OrderItemsAsync(order.Id))
+                            await ChangeStockAsync(item.ProductId, item.VariantId, -item.Quantity);
+                        order.StockReserved = true;
+                    }
+                    order.Status = OrderStatus.Paid;
+                    order.TransactionId = result.TransactionId;
+                    order.PaidAt = DateTime.UtcNow;
+                    await Db.SaveAsync(order);
+                    await _context.Events.PublishAsync(new OrderPaidEvent(order.Number, order.Total, order.Currency, gatewayId));
+                    return true;
+                case PaymentStatus.Failed or PaymentStatus.Cancelled when order.Status == OrderStatus.Pending:
+                    order.Status = OrderStatus.Failed;
+                    await ReleaseStockAsync(order);
+                    await Db.SaveAsync(order);
+                    return true;
+                default:
+                    await Db.SaveAsync(order);
+                    return result.Status == PaymentStatus.Pending;
+            }
+        }
+
+        public async Task<bool> SetStatusAsync(string orderNumber, OrderStatus status)
+        {
+            var order = await FindOrderAsync(orderNumber);
+            if (order == null)
+                return false;
+
+            if (status is OrderStatus.Cancelled or OrderStatus.Refunded or OrderStatus.Failed)
+                await ReleaseStockAsync(order);
+            else if (!order.StockReserved)
+            {
+                foreach (var item in await OrderItemsAsync(order.Id))
+                    await ChangeStockAsync(item.ProductId, item.VariantId, -item.Quantity);
+                order.StockReserved = true;
+            }
+
+            if (status == OrderStatus.Paid && order.PaidAt == null)
+                order.PaidAt = DateTime.UtcNow;
+            order.Status = status;
+            await Db.SaveAsync(order);
+            return true;
+        }
+
+        private async Task ReleaseStockAsync(ShopOrder order)
+        {
+            if (!order.StockReserved)
+                return;
+
+            foreach (var item in await OrderItemsAsync(order.Id))
+                await ChangeStockAsync(item.ProductId, item.VariantId, item.Quantity);
+            order.StockReserved = false;
+        }
+    }
+
+    public sealed class OrderPlacedEvent : SharpPress.Events.BaseEvent
+    {
+        public OrderPlacedEvent(string number, decimal total, string currency)
+        {
+            Number = number;
+            Total = total;
+            Currency = currency;
+        }
+
+        public string Number { get; }
+        public decimal Total { get; }
+        public string Currency { get; }
+    }
+
+    public sealed class OrderPaidEvent : SharpPress.Events.BaseEvent
+    {
+        public OrderPaidEvent(string number, decimal total, string currency, string gatewayId)
+        {
+            Number = number;
+            Total = total;
+            Currency = currency;
+            GatewayId = gatewayId;
+        }
+
+        public string Number { get; }
+        public decimal Total { get; }
+        public string Currency { get; }
+        public string GatewayId { get; }
+    }
+}

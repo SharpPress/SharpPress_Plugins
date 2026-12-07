@@ -8,7 +8,12 @@
       "accent": "رنگ اصلی",
       "background": "رنگ پس‌زمینه",
       "showBanner": "نمایش نوار اعلان",
-      "bannerText": "متن نوار اعلان"
+      "bannerText": "متن نوار اعلان",
+      "shop": "فروشگاه",
+      "handpicked": "برگزیده برای شما",
+      "option": "گزینه",
+      "addToCart": "افزودن به سبد",
+      "soldOut": "تمام شد"
     }
   }
 }

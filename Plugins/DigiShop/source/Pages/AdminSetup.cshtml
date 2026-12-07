@@ -1,0 +1,228 @@
+﻿@page "/admin/shop/setup"
+@model DigiShop.Pages.AdminSetupModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["digishop.menu.setup"];
+}
+
+<header class="page-header">
+    <h1>@t["digishop.menu.setup"]</h1>
+    <a href="/admin/plugin-settings/DigiShop" class="btn">@t["digishop.settings.title"]</a>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success" role="status">@Model.Flash</div>
+}
+@if (!string.IsNullOrEmpty(Model.FlashError))
+{
+    <div class="alert alert-danger" role="alert">@Model.FlashError</div>
+}
+
+<section class="card" id="categories">
+    <h2>@t["digishop.setup.categories"]</h2>
+    <form method="post" asp-page-handler="Category" class="field-row">
+        <div class="field">
+            <label for="c-name">@t["digishop.setup.name"]</label>
+            <input id="c-name" name="name" required maxlength="128" dir="auto" />
+        </div>
+        <div class="field">
+            <label for="c-order">@t["digishop.setup.order"]</label>
+            <input id="c-order" name="sortOrder" type="number" value="0" dir="ltr" />
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.add"]</button></div>
+    </form>
+    @if (Model.Categories.Count == 0)
+    {
+        <p class="empty">@t["digishop.setup.noCategories"]</p>
+    }
+    else
+    {
+        <ul class="plain-list">
+            @foreach (var category in Model.Categories)
+            {
+                <li>
+                    <span dir="auto">@category.Name</span>
+                    <span class="cell-muted" dir="auto">/@category.Slug</span>
+                    <form method="post" asp-page-handler="Delete" asp-route-kind="category" asp-route-id="@category.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = category.Name })">
+                        <button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<section class="card" id="coupons">
+    <h2>@t["digishop.setup.coupons"]</h2>
+    <form method="post" asp-page-handler="Coupon">
+        <div class="field-row">
+            <div class="field">
+                <label for="k-code">@t["digishop.setup.code"]</label>
+                <input id="k-code" name="code" required maxlength="50" dir="ltr" />
+            </div>
+            <div class="field">
+                <label for="k-kind">@t["digishop.setup.kind"]</label>
+                <select id="k-kind" name="kind">
+                    @foreach (var kind in Enum.GetValues<CouponKind>())
+                    {
+                        <option value="@kind">@t["digishop.couponKind." + kind]</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="k-amount">@t["digishop.setup.amount"]</label>
+                <input id="k-amount" name="amount" type="number" step="any" min="0" value="10" dir="ltr" />
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="k-min">@t["digishop.setup.minimum"]</label>
+                <input id="k-min" name="minimum" type="number" step="any" min="0" value="0" dir="ltr" />
+            </div>
+            <div class="field">
+                <label for="k-limit">@t["digishop.setup.limit"]</label>
+                <input id="k-limit" name="usageLimit" type="number" min="0" value="0" dir="ltr" />
+            </div>
+            <div class="field">
+                <label for="k-expires">@t["digishop.setup.expires"]</label>
+                <input id="k-expires" name="expiresAt" type="date" />
+            </div>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.add"]</button></div>
+    </form>
+    @if (Model.Coupons.Count > 0)
+    {
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><tr><th>@t["digishop.setup.code"]</th><th>@t["digishop.setup.amount"]</th><th>@t["digishop.setup.used"]</th><th>@t["digishop.common.status"]</th><th>@t["digishop.common.actions"]</th></tr></thead>
+                <tbody>
+                    @foreach (var coupon in Model.Coupons)
+                    {
+                        <tr>
+                            <td class="cell-title" dir="ltr">@coupon.Code</td>
+                            <td data-label="@t["digishop.setup.amount"]">@(coupon.Kind switch { CouponKind.Percent => t.Number(coupon.Amount) + "%", CouponKind.Fixed => Model.Shop.FormatMoney(coupon.Amount), _ => t["digishop.couponKind.FreeShipping"] })</td>
+                            <td data-label="@t["digishop.setup.used"]">@t.Number(coupon.Used)@(coupon.UsageLimit > 0 ? " / " + t.Number(coupon.UsageLimit) : "")</td>
+                            <td data-label="@t["digishop.common.status"]"><span class="badge @(coupon.IsActive ? "badge-success" : "")">@t[coupon.IsActive ? "digishop.common.on" : "digishop.common.off"]</span></td>
+                            <td>
+                                <div class="actions">
+                                    <form method="post" asp-page-handler="Toggle" asp-route-kind="coupon" asp-route-id="@coupon.Id"><button type="submit" class="btn">@t[coupon.IsActive ? "digishop.common.turnOff" : "digishop.common.turnOn"]</button></form>
+                                    <form method="post" asp-page-handler="Delete" asp-route-kind="coupon" asp-route-id="@coupon.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = coupon.Code })"><button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="card" id="shipping">
+    <h2>@t["digishop.setup.shipping"]</h2>
+    <form method="post" asp-page-handler="Shipping">
+        <div class="field-row">
+            <div class="field">
+                <label for="s-name">@t["digishop.setup.name"]</label>
+                <input id="s-name" name="name" required maxlength="120" dir="auto" />
+            </div>
+            <div class="field">
+                <label for="s-kind">@t["digishop.setup.kind"]</label>
+                <select id="s-kind" name="kind">
+                    @foreach (var kind in Enum.GetValues<ShippingKind>())
+                    {
+                        <option value="@kind">@t["digishop.shippingKind." + kind]</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="s-cost">@t["digishop.setup.cost"]</label>
+                <input id="s-cost" name="cost" type="number" step="any" min="0" value="0" dir="ltr" />
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="s-free">@t["digishop.setup.freeOver"]</label>
+                <input id="s-free" name="freeOver" type="number" step="any" min="0" value="0" dir="ltr" />
+            </div>
+            <div class="field">
+                <label for="s-countries">@t["digishop.setup.countries"]</label>
+                <input id="s-countries" name="countries" placeholder="US, CA" dir="ltr" />
+                <p class="field-help">@t["digishop.setup.countriesHelp"]</p>
+            </div>
+            <div class="field">
+                <label for="s-order">@t["digishop.setup.order"]</label>
+                <input id="s-order" name="sortOrder" type="number" value="0" dir="ltr" />
+            </div>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.add"]</button></div>
+    </form>
+    @if (Model.Shipping.Count > 0)
+    {
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><tr><th>@t["digishop.setup.name"]</th><th>@t["digishop.setup.cost"]</th><th>@t["digishop.setup.countries"]</th><th>@t["digishop.common.status"]</th><th>@t["digishop.common.actions"]</th></tr></thead>
+                <tbody>
+                    @foreach (var method in Model.Shipping)
+                    {
+                        <tr>
+                            <td class="cell-title" dir="auto">@method.Name</td>
+                            <td data-label="@t["digishop.setup.cost"]">@Model.Shop.FormatMoney(method.Cost)@(method.Kind == ShippingKind.PerKilogram ? " / kg" : "")@(method.FreeOver > 0 ? " Â· " + t.Get("digishop.setup.freeOverShort", new { amount = Model.Shop.FormatMoney(method.FreeOver) }) : "")</td>
+                            <td data-label="@t["digishop.setup.countries"]" dir="ltr">@(string.IsNullOrEmpty(method.Countries) ? t["digishop.setup.everywhere"] : method.Countries)</td>
+                            <td data-label="@t["digishop.common.status"]"><span class="badge @(method.IsActive ? "badge-success" : "")">@t[method.IsActive ? "digishop.common.on" : "digishop.common.off"]</span></td>
+                            <td>
+                                <div class="actions">
+                                    <form method="post" asp-page-handler="Toggle" asp-route-kind="shipping" asp-route-id="@method.Id"><button type="submit" class="btn">@t[method.IsActive ? "digishop.common.turnOff" : "digishop.common.turnOn"]</button></form>
+                                    <form method="post" asp-page-handler="Delete" asp-route-kind="shipping" asp-route-id="@method.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = method.Name })"><button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="card" id="taxes">
+    <h2>@t["digishop.setup.taxes"]</h2>
+    <form method="post" asp-page-handler="Tax">
+        <div class="field-row">
+            <div class="field">
+                <label for="x-name">@t["digishop.setup.name"]</label>
+                <input id="x-name" name="name" maxlength="120" dir="auto" />
+            </div>
+            <div class="field">
+                <label for="x-country">@t["digishop.setup.country"]</label>
+                <input id="x-country" name="country" maxlength="2" placeholder="US" dir="ltr" />
+            </div>
+            <div class="field">
+                <label for="x-region">@t["digishop.setup.region"]</label>
+                <input id="x-region" name="region" maxlength="120" dir="auto" />
+            </div>
+            <div class="field">
+                <label for="x-rate">@t["digishop.setup.rate"]</label>
+                <input id="x-rate" name="rate" type="number" step="any" min="0" max="100" value="0" dir="ltr" />
+            </div>
+        </div>
+        <label class="check"><input type="checkbox" name="appliesToShipping" value="true" /> @t["digishop.setup.taxShipping"]</label>
+        <p class="field-help">@t["digishop.setup.taxHelp"]</p>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.add"]</button></div>
+    </form>
+    @if (Model.Taxes.Count > 0)
+    {
+        <ul class="plain-list">
+            @foreach (var rate in Model.Taxes)
+            {
+                <li>
+                    <span dir="auto">@(string.IsNullOrEmpty(rate.Name) ? t["digishop.setup.tax"] : rate.Name)</span>
+                    <span class="cell-muted" dir="ltr">@(string.IsNullOrEmpty(rate.Country) ? t["digishop.setup.everywhere"] : rate.Country) @rate.Region Â· @t.Number(rate.Rate)%</span>
+                    <form method="post" asp-page-handler="Delete" asp-route-kind="tax" asp-route-id="@rate.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = rate.Name })">
+                        <button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</section>

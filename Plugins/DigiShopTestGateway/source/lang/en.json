@@ -1,0 +1,15 @@
+{
+  "testpay": {
+    "description": "A pretend card payment for trying DigiShop's checkout. Turn it off on a real shop.",
+    "name": "Test payment",
+    "help": "No real money is taken. For trying the shop only.",
+    "title": "Test payment",
+    "warning": "This is a test gateway. No real payment happens here.",
+    "amount": "Order {order}: {amount}",
+    "pay": "Pay",
+    "decline": "Decline",
+    "paidMessage": "Paid with the test gateway.",
+    "declinedMessage": "The test payment was declined.",
+    "badToken": "The payment answer could not be verified."
+  }
+}

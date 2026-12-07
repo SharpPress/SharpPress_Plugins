@@ -1,0 +1,49 @@
+using System.ComponentModel.DataAnnotations;
+using System.Globalization;
+
+namespace DigiShop
+{
+    public class ShopSettings
+    {
+        [Display(Name = "digishop.settings.currency")]
+        public string Currency { get; set; } = "USD";
+
+        [Display(Name = "digishop.settings.country")]
+        public string Country { get; set; } = "US";
+
+        [Display(Name = "digishop.settings.lowStock")]
+        public int LowStockThreshold { get; set; } = 5;
+
+        [Display(Name = "digishop.settings.backorders")]
+        public bool AllowBackorders { get; set; }
+
+        [Display(Name = "digishop.settings.perPage")]
+        public int ProductsPerPage { get; set; } = 12;
+    }
+
+    public static class Money
+    {
+        private static readonly Dictionary<string, (string Symbol, int Digits)> Known = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["USD"] = ("$", 2),
+            ["EUR"] = ("€", 2),
+            ["GBP"] = ("£", 2),
+            ["IRR"] = ("ریال", 0),
+            ["IRT"] = ("تومان", 0),
+            ["JPY"] = ("¥", 0),
+            ["TRY"] = ("₺", 2),
+            ["AED"] = ("د.إ", 2)
+        };
+
+        public static int Digits(string currency) => Known.TryGetValue(currency, out var known) ? known.Digits : 2;
+
+        public static decimal Round(decimal amount, string currency) => Math.Round(amount, Digits(currency), MidpointRounding.AwayFromZero);
+
+        public static string Format(decimal amount, string currency, CultureInfo culture)
+        {
+            var (symbol, digits) = Known.TryGetValue(currency, out var known) ? known : (currency.ToUpperInvariant(), 2);
+            var number = SharpPress.Localization.CultureFormat.Number(Math.Round(amount, digits, MidpointRounding.AwayFromZero), culture, "N" + digits);
+            return symbol.Length == 1 ? symbol + number : number + " " + symbol;
+        }
+    }
+}

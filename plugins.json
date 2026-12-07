@@ -10,6 +10,29 @@
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/HookIt/HookIt.zip",
       "MinVersion": "2.5.3",
       "Sha256": "8C36EF4AAA7995EB6AFC0127DAB9FE63FEA3081617C0CDB112F276DACB0DE3D4"
+    },
+    {
+      "Id": "4",
+      "Name": "DigiShop",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A complete shop: products with variants and stock, cart, checkout, orders, coupons, shipping, tax, and payment gateways from other plugins.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/DigiShop.zip",
+      "MinVersion": "2.6.3",
+      "Sha256": "3900726E61DDD83F84DB4ED72C6CC138355051F3064D90192EE80A23C0A816A2"
+    },
+    {
+      "Id": "5",
+      "Name": "DigiShop Test Gateway",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A pretend card payment for trying DigiShop's checkout. Turn it off on a live shop.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShopTestGateway/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShopTestGateway/DigiShopTestGateway.zip",
+      "MinVersion": "2.6.3",
+      "Sha256": "0945ABA9F915CF8837A1C775CB32C61CB47EC8F82CF3FD58D4D37DCD31642DB5",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "1.0.0" } ]
     }
   ]
 }

@@ -1,0 +1,96 @@
+{
+  "digishop": {
+    "description": "A complete shop: products with variants and stock, cart, checkout, orders, coupons, shipping, tax and payment gateways from other plugins.",
+    "menu": { "products": "Products", "orders": "Orders", "setup": "Shop setup" },
+    "settings": {
+      "title": "Shop",
+      "currency": "Currency code (for example USD, EUR, IRR)",
+      "country": "Shop country code (for example US)",
+      "lowStock": "Warn when stock is at or below",
+      "backorders": "Allow orders when out of stock",
+      "perPage": "Products per page"
+    },
+    "common": {
+      "actions": "Actions", "add": "Add", "close": "Close", "delete": "Delete", "edit": "Edit",
+      "on": "On", "off": "Off", "save": "Save", "status": "Status", "turnOn": "Turn on", "turnOff": "Turn off"
+    },
+    "shop": {
+      "title": "Shop", "all": "All", "back": "Back to the shop", "categories": "Categories",
+      "empty": "No products found.", "pages": "Pages", "search": "Search products", "searchButton": "Search"
+    },
+    "product": {
+      "add": "Add to cart", "notFound": "Product not found", "option": "Option", "outOfStock": "Out of stock"
+    },
+    "cart": {
+      "title": "Cart", "link": { "one": "Cart ({count} item)", "other": "Cart ({count} items)" },
+      "empty": "Your cart is empty.", "added": "Added to your cart.", "updated": "Your cart was updated.",
+      "missing": "That product is no longer available.", "chooseVariant": "Choose an option first.",
+      "noStock": "There isn't enough stock for that quantity.", "product": "Product", "price": "Price",
+      "quantity": "Quantity", "total": "Total", "update": "Update cart",
+      "shippingLater": "Shipping and tax are worked out at checkout."
+    },
+    "coupon": {
+      "label": "Coupon code", "invalid": "That coupon code is not valid.", "expired": "That coupon has expired.",
+      "usedUp": "That coupon has been used up.", "minimum": "Your order is below this coupon's minimum."
+    },
+    "totals": { "subtotal": "Subtotal", "discount": "Discount", "shipping": "Shipping", "tax": "Tax", "total": "Total" },
+    "checkout": {
+      "title": "Checkout", "go": "Go to checkout", "contact": "Contact", "name": "Full name", "email": "Email",
+      "phone": "Phone", "address": "Shipping address", "street": "Street address", "city": "City",
+      "region": "State or province", "postalCode": "Postal code", "country": "Country code",
+      "updateCountry": "Update", "shipping": "Shipping method", "payment": "Payment", "notes": "Order notes (optional)",
+      "place": "Place order", "noShipping": "We don't ship to this country yet.",
+      "noGateway": "No payment method is available yet. Please contact the shop.",
+      "nameRequired": "Enter your name.", "emailRequired": "Enter a valid email address.",
+      "addressRequired": "Enter your street, city and a two-letter country code.",
+      "shippingRequired": "Choose a shipping method.", "gatewayRequired": "Choose a payment method."
+    },
+    "order": {
+      "title": "Order {number}", "notFound": "Order not found",
+      "failedHelp": "The payment didn't go through. Contact the shop if money was taken."
+    },
+    "status": {
+      "Pending": "Waiting for payment", "Paid": "Paid", "Processing": "Processing", "Shipped": "Shipped",
+      "Completed": "Completed", "Cancelled": "Cancelled", "Refunded": "Refunded", "Failed": "Payment failed"
+    },
+    "dashboard": {
+      "title": "Shop", "sales": "Sales in the last 30 days", "orders": "Orders in the last 30 days",
+      "toShip": "Orders to ship", "lowStock": "Products low on stock"
+    },
+    "products": {
+      "new": "New product", "edit": "Edit product", "name": "Name", "slug": "Web address", "price": "Price",
+      "salePrice": "Sale price (optional)", "sku": "SKU", "category": "Category", "noCategory": "No category",
+      "image": "Image address", "summary": "Short summary", "description": "Description",
+      "descriptionHelp": "HTML is allowed.", "stockAndShipping": "Stock and shipping",
+      "trackStock": "Track stock", "stock": "Stock", "weight": "Weight (kg)",
+      "requiresShipping": "Needs shipping", "active": "On sale", "variants": "Variants",
+      "variantsHelp": "Options like size or color. Leave the price empty to use the product price. Clear a name to remove that variant.",
+      "variantName": "Option name", "variantExample": "Red / Large", "save": "Save product", "view": "View in shop",
+      "all": "All products", "lowStock": "Low on stock", "empty": "No products yet. Add your first product above.",
+      "notTracked": "Not tracked", "onSale": "On sale", "hidden": "Hidden",
+      "confirmDelete": "Delete the product \"{name}\"? This cannot be undone.", "deleted": "Product deleted.",
+      "saved": "Product saved.", "nameRequired": "Enter a product name.",
+      "badImage": "The image address must start with / or https://."
+    },
+    "orders": {
+      "all": "All orders", "empty": "No orders yet.", "number": "Order", "placed": "Placed",
+      "changeStatus": "Status", "updated": "Order updated.", "notFound": "That order no longer exists."
+    },
+    "setup": {
+      "categories": "Categories", "coupons": "Coupons", "shipping": "Shipping methods", "taxes": "Tax rates",
+      "name": "Name", "order": "Order", "code": "Code", "kind": "Type", "amount": "Amount",
+      "minimum": "Minimum order", "limit": "Usage limit (0 for none)", "expires": "Expires on", "used": "Used",
+      "cost": "Cost", "freeOver": "Free over (0 for never)", "freeOverShort": "free over {amount}",
+      "countries": "Countries", "countriesHelp": "Two-letter codes separated by commas. Leave empty for everywhere.",
+      "everywhere": "Everywhere", "country": "Country code", "region": "State or province", "rate": "Rate (%)",
+      "tax": "Tax", "taxShipping": "Also tax shipping",
+      "taxHelp": "Prices are entered without tax. The most specific matching rate is used.",
+      "noCategories": "No categories yet.", "added": "Added.", "saved": "Saved.", "deleted": "Deleted.",
+      "confirmDelete": "Delete \"{name}\"?", "nameRequired": "Enter a name.",
+      "codeRequired": "Enter a code without spaces.", "codeTaken": "That code is already used.",
+      "percentTooHigh": "A percentage can be at most 100.", "rateRange": "The rate must be between 0 and 100."
+    },
+    "couponKind": { "Percent": "Percent off", "Fixed": "Fixed amount off", "FreeShipping": "Free shipping" },
+    "shippingKind": { "Flat": "Flat rate", "PerKilogram": "Per kilogram" }
+  }
+}

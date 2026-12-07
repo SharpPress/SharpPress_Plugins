@@ -1,0 +1,60 @@
+namespace DigiShop.Payments
+{
+    public interface IPaymentGateway
+    {
+        string Id { get; }
+        string Name { get; }
+        string Description { get; }
+        bool IsAvailable(PaymentRequest request) => true;
+        Task<PaymentStart> StartAsync(PaymentRequest request, CancellationToken cancellationToken);
+        Task<PaymentResult> CompleteAsync(PaymentCallback callback, CancellationToken cancellationToken);
+    }
+
+    public sealed record PaymentRequest(
+        string OrderNumber,
+        decimal Amount,
+        string Currency,
+        string CustomerName,
+        string CustomerEmail,
+        string ReturnUrl,
+        string NotifyUrl,
+        string SiteUrl);
+
+    public sealed record PaymentStart(string? RedirectUrl, PaymentResult? Result)
+    {
+        public static PaymentStart Redirect(string url) => new(url, null);
+        public static PaymentStart Done(PaymentResult result) => new(null, result);
+    }
+
+    public enum PaymentStatus
+    {
+        Paid,
+        Pending,
+        Failed,
+        Cancelled
+    }
+
+    public sealed record PaymentResult(PaymentStatus Status, string TransactionId = "", string Message = "")
+    {
+        public static PaymentResult Paid(string transactionId, string message = "") => new(PaymentStatus.Paid, transactionId, message);
+        public static PaymentResult Failed(string message) => new(PaymentStatus.Failed, string.Empty, message);
+        public static PaymentResult Pending(string message = "") => new(PaymentStatus.Pending, string.Empty, message);
+    }
+
+    public sealed record PaymentCallback(
+        string OrderNumber,
+        decimal Amount,
+        string Currency,
+        bool IsNotification,
+        IReadOnlyDictionary<string, string> Values);
+
+    public interface IShop
+    {
+        string Currency { get; }
+        string FormatMoney(decimal amount);
+        Task<ShopOrder?> FindOrderAsync(string number);
+        Task<IReadOnlyList<ShopOrderItem>> OrderItemsAsync(int orderId);
+        Task<bool> ApplyPaymentAsync(string orderNumber, string gatewayId, PaymentResult result);
+        Task<bool> SetStatusAsync(string orderNumber, OrderStatus status);
+    }
+}

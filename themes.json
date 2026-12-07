@@ -3,14 +3,14 @@
     {
       "Id": "forest",
       "Name": "Forest",
-      "Version": "1.1.0",
+      "Version": "1.2.0",
       "Author": "SharpPress Team",
       "Description": "A calm green look built on the default theme, with an optional banner.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/icon.svg",
       "Screenshot": "",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/forest.zip",
       "MinVersion": "2.5.3",
-      "Sha256": "B1C0E4B856F3093A937A22CE5A3F8EB1634ED1E4296E9CBC38C5FB1BB69790EA"
+      "Sha256": "78FB55FFE6FB30117A331BC58807C3D5CDC677394364DB64AA98F345D9850948"
     }
   ]
 }

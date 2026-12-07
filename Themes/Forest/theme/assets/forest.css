@@ -14,6 +14,19 @@
     border-inline-start: 3px solid var(--site-accent, #2c6e49);
 }
 
+.theme-forest .forest-product .shop-product-info {
+    padding: var(--space-4);
+    border-inline-start: 4px solid var(--site-accent, #2c6e49);
+}
+
+.theme-forest .forest-product-tag {
+    margin: 0;
+    color: var(--site-accent, #2c6e49);
+    font-size: 0.85em;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
 .theme-forest .article h1 {
     color: var(--site-accent, #2c6e49);
 }

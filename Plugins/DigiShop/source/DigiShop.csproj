@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+	<PropertyGroup>
+		<AssemblyName>DigiShop</AssemblyName>
+		<RootNamespace>DigiShop</RootNamespace>
+		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+		<Version>1.0.0</Version>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Content Remove="assets\**" />
+		<EmbeddedResource Include="assets\shop.css" LogicalName="DigiShop.shop.css" />
+	</ItemGroup>
+
+</Project>

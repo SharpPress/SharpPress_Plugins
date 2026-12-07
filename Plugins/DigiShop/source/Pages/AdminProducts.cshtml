@@ -1,0 +1,186 @@
+@page "/admin/shop/products"
+@model DigiShop.Pages.AdminProductsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["digishop.menu.products"];
+    var editing = Model.Editing;
+}
+
+<header class="page-header">
+    <h1>@t["digishop.menu.products"]</h1>
+    <a href="/admin/shop/products?create=true" class="btn btn-primary">@t["digishop.products.new"]</a>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success" role="status">@Model.Flash</div>
+}
+@if (!string.IsNullOrEmpty(Model.FlashError))
+{
+    <div class="alert alert-danger" role="alert">@Model.FlashError</div>
+}
+
+@if (editing != null)
+{
+    <form method="post" asp-page-handler="Save" asp-route-id="@editing.Id" class="card">
+        <h2>@(editing.Id > 0 ? t["digishop.products.edit"] : t["digishop.products.new"])</h2>
+        <div class="field-row">
+            <div class="field">
+                <label for="p-name">@t["digishop.products.name"]</label>
+                <input id="p-name" name="name" value="@editing.Name" required maxlength="200" dir="auto" />
+            </div>
+            <div class="field">
+                <label for="p-slug">@t["digishop.products.slug"]</label>
+                <input id="p-slug" name="slug" value="@editing.Slug" maxlength="200" dir="auto" />
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="p-price">@t["digishop.products.price"] (@Model.Shop.Currency)</label>
+                <input id="p-price" name="price" type="number" step="any" min="0" value="@AdminProductsModel.Plain(editing.Price)" required dir="ltr" />
+            </div>
+            <div class="field">
+                <label for="p-sale">@t["digishop.products.salePrice"]</label>
+                <input id="p-sale" name="salePrice" type="number" step="any" min="0" value="@(editing.SalePrice is { } sale ? AdminProductsModel.Plain(sale) : "")" dir="ltr" />
+            </div>
+            <div class="field">
+                <label for="p-sku">@t["digishop.products.sku"]</label>
+                <input id="p-sku" name="sku" value="@editing.Sku" maxlength="100" dir="ltr" />
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="p-category">@t["digishop.products.category"]</label>
+                <select id="p-category" name="categoryId">
+                    <option value="0">@t["digishop.products.noCategory"]</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(category.Id == editing.CategoryId)">@category.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="p-image">@t["digishop.products.image"]</label>
+                <input id="p-image" name="imageUrl" value="@editing.ImageUrl" placeholder="/media/photo.jpg" dir="ltr" />
+            </div>
+        </div>
+        <div class="field">
+            <label for="p-summary">@t["digishop.products.summary"]</label>
+            <textarea id="p-summary" name="summary" rows="2" dir="auto">@editing.Summary</textarea>
+        </div>
+        <div class="field">
+            <label for="p-description">@t["digishop.products.description"]</label>
+            <textarea id="p-description" name="description" rows="6" dir="auto">@editing.Description</textarea>
+            <p class="field-help">@t["digishop.products.descriptionHelp"]</p>
+        </div>
+
+        <fieldset class="customize-group">
+            <legend>@t["digishop.products.stockAndShipping"]</legend>
+            <label class="check"><input type="checkbox" name="trackStock" value="true" checked="@editing.TrackStock" /> @t["digishop.products.trackStock"]</label>
+            <div class="field-row">
+                <div class="field">
+                    <label for="p-stock">@t["digishop.products.stock"]</label>
+                    <input id="p-stock" name="stock" type="number" value="@editing.Stock" dir="ltr" />
+                </div>
+                <div class="field">
+                    <label for="p-weight">@t["digishop.products.weight"]</label>
+                    <input id="p-weight" name="weight" type="number" step="any" min="0" value="@AdminProductsModel.Plain(editing.Weight)" dir="ltr" />
+                </div>
+            </div>
+            <label class="check"><input type="checkbox" name="requiresShipping" value="true" checked="@editing.RequiresShipping" /> @t["digishop.products.requiresShipping"]</label>
+            <label class="check"><input type="checkbox" name="isActive" value="true" checked="@editing.IsActive" /> @t["digishop.products.active"]</label>
+        </fieldset>
+
+        <fieldset class="customize-group">
+            <legend>@t["digishop.products.variants"]</legend>
+            <p class="field-help">@t["digishop.products.variantsHelp"]</p>
+            <div class="table-container">
+                <table class="table-stack" data-variants>
+                    <thead>
+                        <tr>
+                            <th>@t["digishop.products.variantName"]</th>
+                            <th>@t["digishop.products.sku"]</th>
+                            <th>@t["digishop.products.price"]</th>
+                            <th>@t["digishop.products.stock"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var variant in Model.Variants.Append(new ProductVariant()).Append(new ProductVariant()))
+                        {
+                            <tr>
+                                <td><input type="hidden" name="variantId" value="@variant.Id" /><input name="variantName" value="@variant.Name" aria-label="@t["digishop.products.variantName"]" placeholder="@t["digishop.products.variantExample"]" dir="auto" /></td>
+                                <td data-label="@t["digishop.products.sku"]"><input name="variantSku" value="@variant.Sku" aria-label="@t["digishop.products.sku"]" dir="ltr" /></td>
+                                <td data-label="@t["digishop.products.price"]"><input name="variantPrice" type="number" step="any" min="0" value="@(variant.Price is { } price ? AdminProductsModel.Plain(price) : "")" aria-label="@t["digishop.products.price"]" dir="ltr" /></td>
+                                <td data-label="@t["digishop.products.stock"]"><input name="variantStock" type="number" value="@variant.Stock" aria-label="@t["digishop.products.stock"]" dir="ltr" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@t["digishop.products.save"]</button>
+            @if (editing.Id > 0)
+            {
+                <a href="/shop/product/@Uri.EscapeDataString(editing.Slug)" class="btn">@t["digishop.products.view"]</a>
+            }
+            <a href="/admin/shop/products" class="btn">@t["digishop.common.close"]</a>
+        </div>
+    </form>
+}
+
+<div class="filters">
+    <a href="/admin/shop/products" class="btn" aria-current="@(Model.LowStockOnly ? null : "page")">@t["digishop.products.all"]</a>
+    <a href="/admin/shop/products?lowStock=true" class="btn" aria-current="@(Model.LowStockOnly ? "page" : null)">@t["digishop.products.lowStock"]</a>
+</div>
+
+@if (Model.Products.Count == 0)
+{
+    <div class="empty"><p>@t["digishop.products.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th>@t["digishop.products.name"]</th>
+                    <th>@t["digishop.products.price"]</th>
+                    <th>@t["digishop.products.stock"]</th>
+                    <th>@t["digishop.common.status"]</th>
+                    <th>@t["digishop.common.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    <tr>
+                        <td class="cell-title" dir="auto">@product.Name</td>
+                        <td data-label="@t["digishop.products.price"]">@Model.Shop.FormatMoney(product.PriceNow())</td>
+                        <td data-label="@t["digishop.products.stock"]">
+                            @if (product.TrackStock)
+                            {
+                                <span class="badge @(Model.StockOf(product) <= Model.Shop.Settings.LowStockThreshold ? "badge-warning" : "")">@t.Number(Model.StockOf(product))</span>
+                            }
+                            else
+                            {
+                                <span class="cell-muted">@t["digishop.products.notTracked"]</span>
+                            }
+                        </td>
+                        <td data-label="@t["digishop.common.status"]"><span class="badge @(product.IsActive ? "badge-success" : "")">@t[product.IsActive ? "digishop.products.onSale" : "digishop.products.hidden"]</span></td>
+                        <td>
+                            <div class="actions">
+                                <a href="/admin/shop/products?id=@product.Id" class="btn">@t["digishop.common.edit"]</a>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@product.Id" data-confirm="@t.Get("digishop.products.confirmDelete", new { name = product.Name })">
+                                    <button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

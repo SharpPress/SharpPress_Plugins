@@ -1,0 +1,135 @@
+@page "/admin/shop/orders"
+@model DigiShop.Pages.AdminOrdersModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["digishop.menu.orders"];
+    var order = Model.Order;
+}
+
+<header class="page-header">
+    <h1>@t["digishop.menu.orders"]</h1>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success" role="status">@Model.Flash</div>
+}
+@if (!string.IsNullOrEmpty(Model.FlashError))
+{
+    <div class="alert alert-danger" role="alert">@Model.FlashError</div>
+}
+
+@if (order != null)
+{
+    <section class="card">
+        <h2>@t.Get("digishop.order.title", new { number = order.Number })</h2>
+        <dl class="details">
+            <dt>@t["digishop.common.status"]</dt><dd><span class="badge">@t["digishop.status." + order.Status]</span></dd>
+            <dt>@t["digishop.orders.placed"]</dt><dd>@t.Date(order.CreatedAt, "g")</dd>
+            <dt>@t["digishop.checkout.name"]</dt><dd dir="auto">@order.CustomerName</dd>
+            <dt>@t["digishop.checkout.email"]</dt><dd dir="ltr">@order.Email</dd>
+            @if (!string.IsNullOrEmpty(order.Phone))
+            {
+                <dt>@t["digishop.checkout.phone"]</dt><dd dir="ltr">@order.Phone</dd>
+            }
+            @if (!string.IsNullOrEmpty(order.Address))
+            {
+                <dt>@t["digishop.checkout.address"]</dt><dd dir="auto">@order.Address, @order.City @order.Region @order.PostalCode, @order.Country</dd>
+                <dt>@t["digishop.checkout.shipping"]</dt><dd dir="auto">@order.ShippingMethod</dd>
+            }
+            <dt>@t["digishop.checkout.payment"]</dt><dd dir="ltr">@order.GatewayId @(string.IsNullOrEmpty(order.TransactionId) ? "" : "· " + order.TransactionId)</dd>
+            @if (!string.IsNullOrEmpty(order.CouponCode))
+            {
+                <dt>@t["digishop.coupon.label"]</dt><dd dir="ltr">@order.CouponCode</dd>
+            }
+            @if (!string.IsNullOrEmpty(order.Notes))
+            {
+                <dt>@t["digishop.checkout.notes"]</dt><dd dir="auto">@order.Notes</dd>
+            }
+        </dl>
+
+        <div class="table-container">
+            <table class="table-stack">
+                <thead>
+                    <tr><th>@t["digishop.cart.product"]</th><th>@t["digishop.products.sku"]</th><th>@t["digishop.cart.quantity"]</th><th>@t["digishop.cart.total"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="cell-title" dir="auto">@item.Name</td>
+                            <td data-label="@t["digishop.products.sku"]" dir="ltr">@item.Sku</td>
+                            <td data-label="@t["digishop.cart.quantity"]">@t.Number(item.Quantity)</td>
+                            <td data-label="@t["digishop.cart.total"]">@Model.Shop.FormatMoney(item.LineTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <dl class="details">
+            <dt>@t["digishop.totals.subtotal"]</dt><dd>@Model.Shop.FormatMoney(order.Subtotal)</dd>
+            @if (order.Discount > 0)
+            {
+                <dt>@t["digishop.totals.discount"]</dt><dd>−@Model.Shop.FormatMoney(order.Discount)</dd>
+            }
+            <dt>@t["digishop.totals.shipping"]</dt><dd>@Model.Shop.FormatMoney(order.Shipping)</dd>
+            <dt>@t["digishop.totals.tax"]</dt><dd>@Model.Shop.FormatMoney(order.Tax)</dd>
+            <dt>@t["digishop.totals.total"]</dt><dd><strong>@Model.Shop.FormatMoney(order.Total)</strong></dd>
+        </dl>
+
+        <form method="post" asp-page-handler="Status" asp-route-number="@order.Number" class="form-actions">
+            <label for="order-status">@t["digishop.orders.changeStatus"]</label>
+            <select id="order-status" name="status">
+                @foreach (var status in Enum.GetValues<OrderStatus>())
+                {
+                    <option value="@status" selected="@(status == order.Status)">@t["digishop.status." + status]</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">@t["digishop.common.save"]</button>
+            <a href="/admin/shop/orders" class="btn">@t["digishop.common.close"]</a>
+        </form>
+    </section>
+}
+
+<div class="filters">
+    <a href="/admin/shop/orders" class="btn" aria-current="@(Model.Filter == null ? "page" : null)">@t["digishop.orders.all"]</a>
+    @foreach (var status in Enum.GetValues<OrderStatus>())
+    {
+        <a href="/admin/shop/orders?status=@status" class="btn" aria-current="@(Model.Filter == status ? "page" : null)">@t["digishop.status." + status]</a>
+    }
+</div>
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="empty"><p>@t["digishop.orders.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th>@t["digishop.orders.number"]</th>
+                    <th>@t["digishop.checkout.name"]</th>
+                    <th>@t["digishop.totals.total"]</th>
+                    <th>@t["digishop.common.status"]</th>
+                    <th>@t["digishop.orders.placed"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Orders)
+                {
+                    <tr>
+                        <td class="cell-title" dir="ltr"><a href="/admin/shop/orders?number=@Uri.EscapeDataString(item.Number)">@item.Number</a></td>
+                        <td data-label="@t["digishop.checkout.name"]" dir="auto">@item.CustomerName</td>
+                        <td data-label="@t["digishop.totals.total"]">@Model.Shop.FormatMoney(item.Total)</td>
+                        <td data-label="@t["digishop.common.status"]"><span class="badge @(item.Status is OrderStatus.Paid or OrderStatus.Completed or OrderStatus.Shipped ? "badge-success" : item.Status is OrderStatus.Failed or OrderStatus.Cancelled ? "badge-danger" : "")">@t["digishop.status." + item.Status]</span></td>
+                        <td data-label="@t["digishop.orders.placed"]" class="cell-muted">@t.Date(item.CreatedAt, "g")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
