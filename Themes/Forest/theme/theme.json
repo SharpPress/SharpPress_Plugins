@@ -1,18 +1,34 @@
 {
   "id": "forest",
   "name": "theme.forest.name",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "author": "SharpPress Team",
   "description": "theme.forest.description",
   "icon": "assets/icon.svg",
-  "minHostVersion": "1.5.3",
+  "minHostVersion": "2.8.3",
   "parent": "default",
-  "layouts": [ "default" ],
+  "layouts": [ "default", "full-width" ],
+  "styles": [ "assets/forest.css" ],
   "settings": [
-    { "key": "accent", "type": "color", "label": "theme.forest.accent", "group": "theme.forest.colors", "default": "#2c6e49", "cssVar": "--site-accent" },
-    { "key": "background", "type": "color", "label": "theme.forest.background", "group": "theme.forest.colors", "default": "#f3f6f1", "cssVar": "--site-bg" },
-    { "key": "showBanner", "type": "toggle", "label": "theme.forest.showBanner", "group": "theme.forest.layout", "default": "true" },
-    { "key": "bannerText", "type": "text", "label": "theme.forest.bannerText", "group": "theme.forest.layout" }
+    { "key": "primary", "type": "color", "label": "theme.forest.primary", "group": "theme.settings.colors", "default": "#2f5d46", "cssVar": "--site-primary" },
+    { "key": "accent", "type": "color", "label": "theme.forest.accent", "group": "theme.settings.colors", "default": "#a4532f", "cssVar": "--site-accent" },
+    { "key": "background", "type": "color", "label": "theme.settings.background", "group": "theme.settings.colors", "default": "#f6f1e7", "cssVar": "--site-bg" },
+    { "key": "text", "type": "color", "label": "theme.settings.text", "group": "theme.settings.colors", "default": "#22261f", "cssVar": "--site-text" },
+    { "key": "radius", "type": "number", "label": "theme.settings.radius", "group": "theme.settings.layout", "default": "10", "min": 0, "max": 20, "unit": "px", "cssVar": "--site-radius" },
+    { "key": "showBanner", "type": "toggle", "label": "theme.forest.showBanner", "group": "theme.settings.branding", "default": "false" },
+    { "key": "bannerText", "type": "text", "label": "theme.forest.bannerText", "group": "theme.settings.branding" },
+    { "key": "heroOn", "type": "toggle", "label": "theme.forest.heroOn", "group": "theme.forest.home", "default": "true" },
+    { "key": "heroTitle", "type": "text", "label": "theme.forest.heroTitle", "group": "theme.forest.home" },
+    { "key": "heroText", "type": "textarea", "label": "theme.forest.heroText", "group": "theme.forest.home" },
+    { "key": "heroImage", "type": "image", "label": "theme.forest.heroImage", "group": "theme.forest.home" },
+    { "key": "heroButton1Label", "type": "text", "label": "theme.forest.heroButton1Label", "group": "theme.forest.home" },
+    { "key": "heroButton1Url", "type": "text", "label": "theme.forest.heroButton1Url", "group": "theme.forest.home" },
+    { "key": "heroButton2Label", "type": "text", "label": "theme.forest.heroButton2Label", "group": "theme.forest.home" },
+    { "key": "heroButton2Url", "type": "text", "label": "theme.forest.heroButton2Url", "group": "theme.forest.home" },
+    { "key": "sectionsOn", "type": "toggle", "label": "theme.forest.sectionsOn", "group": "theme.forest.home", "default": "true" },
+    { "key": "sectionCategories", "type": "categories", "label": "theme.forest.sectionCategories", "group": "theme.forest.home" },
+    { "key": "editorialOn", "type": "toggle", "label": "theme.forest.editorialOn", "group": "theme.forest.home", "default": "true" },
+    { "key": "editorialEverywhere", "type": "toggle", "label": "theme.forest.editorialEverywhere", "group": "theme.forest.home", "default": "false" }
   ],
-  "setup": [ "accent", "bannerText" ]
+  "setup": [ "heroTitle", "heroText", "sectionCategories" ]
 }

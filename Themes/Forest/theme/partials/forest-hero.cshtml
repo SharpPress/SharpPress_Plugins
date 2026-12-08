@@ -1,0 +1,32 @@
+@{
+    var title = Model.Setting("heroTitle", Model.Site.Name);
+    var text = Model.Setting("heroText", Model.Site.Description);
+    var image = Model.Setting("heroImage");
+    var buttons = new[] { (Model.Setting("heroButton1Label"), Model.Setting("heroButton1Url")), (Model.Setting("heroButton2Label"), Model.Setting("heroButton2Url")) }
+        .Where(button => button.Item1.Length > 0 && button.Item2.Length > 0)
+        .ToList();
+}
+<header class="forest-hero @(string.IsNullOrEmpty(image) ? "no-image" : "has-image")">
+    <div class="forest-hero-text">
+        <h1 class="forest-hero-title" dir="auto">@title</h1>
+        @if (!string.IsNullOrEmpty(text))
+        {
+            <p class="forest-hero-lead" dir="auto">@text</p>
+        }
+        @if (buttons.Count > 0)
+        {
+            <p class="forest-hero-actions">
+                @for (var i = 0; i < buttons.Count; i++)
+                {
+                    <a class="button @(i > 0 ? "button-quiet" : null)" href="@buttons[i].Item2">@buttons[i].Item1</a>
+                }
+            </p>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(image))
+    {
+        <figure class="forest-hero-image">
+            <img src="@image" alt="" width="960" height="720" fetchpriority="high" decoding="async" />
+        </figure>
+    }
+</header>

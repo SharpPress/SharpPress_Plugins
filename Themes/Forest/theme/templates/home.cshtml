@@ -1,0 +1,59 @@
+@{
+    var firstPage = Model.Pager == null || Model.Pager.Page == 1;
+    var showHero = firstPage && Model.IsOn("heroOn");
+    var showSections = firstPage && Model.IsOn("sectionsOn") && Model.List("sectionCategories").Count > 0;
+    var editorial = Model.IsOn("editorialOn");
+    var showIntro = !showHero && firstPage && Model.Setting("homeIntro", "description") != "none";
+}
+<div class="home forest-home">
+    @if (showHero)
+    {
+        await IncludeAsync("partials/forest-hero.cshtml", Model);
+    }
+    else if (showIntro)
+    {
+        <header class="intro">
+            <h1 class="intro-title">@Model.Site.Name</h1>
+            @if (!string.IsNullOrEmpty(Model.Site.Description))
+            {
+                <p class="intro-text">@Model.Site.Description</p>
+            }
+        </header>
+    }
+    else
+    {
+        <h1 class="visually-hidden">@Model.Site.Name</h1>
+    }
+
+    @if (showSections)
+    {
+        await IncludeAsync("partials/forest-sections.cshtml", Model);
+    }
+
+    @if (editorial)
+    {
+        <section class="forest-latest" aria-labelledby="forest-latest-title">
+            @if (showSections || showHero)
+            {
+                <h2 id="forest-latest-title" class="section-title">@Model.T("theme.forest.latest")</h2>
+            }
+            else
+            {
+                <h2 id="forest-latest-title" class="visually-hidden">@Model.T("theme.forest.latest")</h2>
+            }
+            @if (Model.Posts.Count == 0)
+            {
+                <div class="empty-state"><p>@Model.T("theme.home.empty")</p></div>
+            }
+            else
+            {
+                await IncludeAsync("partials/forest-editorial.cshtml", Model);
+                await IncludeAsync("partials/pager.cshtml", Model);
+            }
+        </section>
+    }
+    else
+    {
+        await IncludeAsync("partials/post-feed.cshtml", Model);
+    }
+</div>

@@ -1,0 +1,26 @@
+@foreach (var slug in Model.List("sectionCategories").Take(3))
+{
+    var posts = Model.PostsIn(slug, 3);
+    if (posts.Count == 0)
+    {
+        continue;
+    }
+
+    var link = posts.SelectMany(post => post.Categories).FirstOrDefault(category => category.Url.EndsWith("/" + Uri.EscapeDataString(slug), StringComparison.OrdinalIgnoreCase));
+    var name = link?.Label ?? slug;
+    var url = link?.Url ?? "/category/" + Uri.EscapeDataString(slug);
+    <section class="forest-section" aria-label="@name">
+        <div class="forest-section-head">
+            <h2 class="section-title" dir="auto">@name</h2>
+            <a class="forest-see-all" href="@url">@Model.T("theme.forest.seeAll")<span class="visually-hidden"> @name</span></a>
+        </div>
+        <div class="card-grid">
+            @foreach (var post in posts)
+            {
+                Model.Item = post;
+                Model.ItemStyle = "compact";
+                await IncludeAsync("partials/card.cshtml", Model);
+            }
+        </div>
+    </section>
+}

@@ -1,0 +1,5 @@
+@{ var text = Model.Setting("bannerText", Model.Setting("announcement", Model.Site.Description)); }
+@if (Model.IsOn("showBanner") && !string.IsNullOrWhiteSpace(text))
+{
+    <div class="announcement" role="note"><div class="container" dir="auto">@text</div></div>
+}

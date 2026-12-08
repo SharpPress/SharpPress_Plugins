@@ -1,0 +1,44 @@
+<ol class="forest-editorial">
+    @foreach (var post in Model.Posts)
+    {
+        var showImage = Model.Setting("cardImages", "true") == "true" && !string.IsNullOrEmpty(post.Image);
+        <li>
+            <article class="forest-story @(showImage ? "has-image" : "no-image")">
+                @if (showImage)
+                {
+                    <a class="forest-story-media" href="@post.Url" tabindex="-1" aria-hidden="true">
+                        <img src="@post.Image" alt="" width="640" height="480" loading="lazy" decoding="async" />
+                    </a>
+                }
+                <div class="forest-story-body">
+                    @if (post.Categories.Count > 0)
+                    {
+                        <a class="card-category" href="@post.Categories[0].Url">@post.Categories[0].Label</a>
+                    }
+                    @if (Model.Template == "home")
+                    {
+                        <h3 class="forest-story-title" dir="auto"><a href="@post.Url">@post.Title</a></h3>
+                    }
+                    else
+                    {
+                        <h2 class="forest-story-title" dir="auto"><a href="@post.Url">@post.Title</a></h2>
+                    }
+                    @if (!string.IsNullOrEmpty(post.Excerpt))
+                    {
+                        <p class="forest-story-excerpt" dir="auto">@post.Excerpt</p>
+                    }
+                    <p class="meta">
+                        @if (post.PublishedAt.HasValue)
+                        {
+                            <time datetime="@post.PublishedIso">@post.PublishedText</time>
+                        }
+                        @if (Model.Setting("showReadingTime", "true") == "true")
+                        {
+                            <span>@Model.Plural("theme.post.minutes", post.ReadingMinutes, new { count = post.ReadingMinutes })</span>
+                        }
+                    </p>
+                </div>
+            </article>
+        </li>
+    }
+</ol>
