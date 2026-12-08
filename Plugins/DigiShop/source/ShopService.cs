@@ -44,6 +44,8 @@ namespace DigiShop
 
         public ShopSettings Settings => _context.Settings.Get<ShopSettings>();
 
+        public string AssetsHead => Storefront.AssetsHead;
+
         public string Currency => string.IsNullOrWhiteSpace(Settings.Currency) ? "USD" : Settings.Currency.Trim().ToUpperInvariant();
 
         public string FormatMoney(decimal amount) => Money.Format(amount, Currency, CultureInfo.CurrentUICulture);
@@ -62,6 +64,12 @@ namespace DigiShop
 
         public async Task<IReadOnlyList<ProductVariant>> VariantsAsync(int productId)
             => (await Db.WhereAsync<ProductVariant>(variant => variant.ProductId == productId)).OrderBy(variant => variant.SortOrder).ThenBy(variant => variant.Id).ToList();
+
+        public async Task<IReadOnlyList<ProductImage>> ImagesAsync(int productId)
+            => (await Db.WhereAsync<ProductImage>(image => image.ProductId == productId)).OrderBy(image => image.SortOrder).ThenBy(image => image.Id).ToList();
+
+        public async Task<IReadOnlyList<ProductAttribute>> AttributesAsync(int productId)
+            => (await Db.WhereAsync<ProductAttribute>(attribute => attribute.ProductId == productId)).OrderBy(attribute => attribute.SortOrder).ThenBy(attribute => attribute.Id).ToList();
 
         public async Task<ILookup<int, ProductVariant>> AllVariantsAsync()
             => (await Db.GetAllAsync<ProductVariant>()).OrderBy(variant => variant.SortOrder).ToLookup(variant => variant.ProductId);

@@ -64,7 +64,23 @@
                 <label for="p-image">@t["digishop.products.image"]</label>
                 <input id="p-image" name="imageUrl" value="@editing.ImageUrl" placeholder="/media/photo.jpg" dir="ltr" />
             </div>
+            <div class="field">
+                <label for="p-brand">@t["digishop.products.brand"]</label>
+                <input id="p-brand" name="brand" value="@editing.Brand" maxlength="120" dir="auto" />
+            </div>
         </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="p-sale-start">@t["digishop.products.saleStarts"]</label>
+                <input id="p-sale-start" name="saleStartsAt" type="datetime-local" value="@AdminProductsModel.DateValue(editing.SaleStartsAt)" dir="ltr" />
+            </div>
+            <div class="field">
+                <label for="p-sale-end">@t["digishop.products.saleEnds"]</label>
+                <input id="p-sale-end" name="saleEndsAt" type="datetime-local" value="@AdminProductsModel.DateValue(editing.SaleEndsAt)" dir="ltr" />
+            </div>
+        </div>
+        <p class="field-help">@t["digishop.products.saleDatesHelp"]</p>
+        <label class="check"><input type="checkbox" name="isFeatured" value="true" checked="@editing.IsFeatured" /> @t["digishop.products.featured"]</label>
         <div class="field">
             <label for="p-summary">@t["digishop.products.summary"]</label>
             <textarea id="p-summary" name="summary" rows="2" dir="auto">@editing.Summary</textarea>
@@ -113,6 +129,54 @@
                                 <td data-label="@t["digishop.products.sku"]"><input name="variantSku" value="@variant.Sku" aria-label="@t["digishop.products.sku"]" dir="ltr" /></td>
                                 <td data-label="@t["digishop.products.price"]"><input name="variantPrice" type="number" step="any" min="0" value="@(variant.Price is { } price ? AdminProductsModel.Plain(price) : "")" aria-label="@t["digishop.products.price"]" dir="ltr" /></td>
                                 <td data-label="@t["digishop.products.stock"]"><input name="variantStock" type="number" value="@variant.Stock" aria-label="@t["digishop.products.stock"]" dir="ltr" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+
+        <fieldset class="customize-group">
+            <legend>@t["digishop.products.gallery"]</legend>
+            <p class="field-help">@t["digishop.products.galleryHelp"]</p>
+            <div class="table-container">
+                <table class="table-stack">
+                    <thead>
+                        <tr>
+                            <th>@t["digishop.products.imageAddress"]</th>
+                            <th>@t["digishop.products.imageAlt"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var image in Model.Images.Append(new ProductImage()).Append(new ProductImage()))
+                        {
+                            <tr>
+                                <td><input name="galleryUrl" value="@image.Url" maxlength="500" placeholder="/media/photo.jpg" aria-label="@t["digishop.products.imageAddress"]" dir="ltr" /></td>
+                                <td data-label="@t["digishop.products.imageAlt"]"><input name="galleryAlt" value="@image.Alt" maxlength="200" aria-label="@t["digishop.products.imageAlt"]" dir="auto" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+
+        <fieldset class="customize-group">
+            <legend>@t["digishop.products.specs"]</legend>
+            <p class="field-help">@t["digishop.products.specsHelp"]</p>
+            <div class="table-container">
+                <table class="table-stack">
+                    <thead>
+                        <tr>
+                            <th>@t["digishop.products.specName"]</th>
+                            <th>@t["digishop.products.specValue"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var spec in Model.Attributes.Append(new ProductAttribute()).Append(new ProductAttribute()).Append(new ProductAttribute()))
+                        {
+                            <tr>
+                                <td><input name="specName" value="@spec.Name" maxlength="120" aria-label="@t["digishop.products.specName"]" dir="auto" /></td>
+                                <td data-label="@t["digishop.products.specValue"]"><input name="specValue" value="@spec.Value" maxlength="200" aria-label="@t["digishop.products.specValue"]" dir="auto" /></td>
                             </tr>
                         }
                     </tbody>

@@ -7,14 +7,14 @@ using Microsoft.AspNetCore.Http;
 using SharpPress.Plugins;
 
 [assembly: PluginApiVersion(2)]
-[assembly: PluginDependency("DigiShop", MinVersion = "1.0.0")]
+[assembly: PluginDependency("DigiShop", MinVersion = "2.0.0")]
 
 namespace DigiShopTestGateway
 {
     public class TestGatewayPlugin : IPlugin
     {
         public string Name => "DigiShop Test Gateway";
-        public string Version => "1.0.0";
+        public string Version => "1.0.1";
         public string Author => "SharpPress Team";
         public string? Description => "testpay.description";
 
@@ -96,11 +96,18 @@ namespace DigiShopTestGateway
                     <p>{E(t.Get("testpay.amount", new { order, amount = shop?.FormatMoney(amount) ?? amountText }))}</p>
                     <p class="shop-actions">
                         <a class="shop-button" href="{E(Link("paid"))}">{E(t["testpay.pay"])}</a>
-                        <a class="shop-cart-link" href="{E(Link("declined"))}">{E(t["testpay.decline"])}</a>
+                        <a class="shop-button shop-button-quiet" href="{E(Link("declined"))}">{E(t["testpay.decline"])}</a>
                     </p>
                 </div>
                 """;
-            await _context.Pages.WriteAsync(http, t["testpay.title"], body);
+            await _context.Pages.WritePageAsync(http, new PluginPage
+            {
+                Title = t["testpay.title"],
+                Body = body,
+                Head = shop?.AssetsHead ?? string.Empty,
+                BodyClass = "digishop-page",
+                Robots = "noindex, nofollow"
+            });
         }
     }
 }

@@ -17,13 +17,11 @@ namespace DigiShop
 
         private readonly IPluginContext _context;
         private readonly ShopService _shop;
-        private readonly string _assetVersion;
 
         public Storefront(IPluginContext context, ShopService shop)
         {
             _context = context;
             _shop = shop;
-            _assetVersion = typeof(Storefront).Assembly.GetName().Version?.ToString() ?? "1";
         }
 
         private ITranslator T => _context.Translations;
@@ -39,7 +37,11 @@ namespace DigiShop
 
         public static string CategoryUrl(ShopCategory category) => "/shop/category/" + Uri.EscapeDataString(category.Slug);
 
-        public string Head => $"<link rel=\"stylesheet\" href=\"/digishop-assets/shop.css?v={E(_assetVersion)}\" />\n<script src=\"/digishop-assets/shop.js?v={E(_assetVersion)}\" defer></script>\n";
+        public static string AssetsHead { get; } = AssetLinks(typeof(Storefront).Assembly.GetName().Version?.ToString() ?? "1");
+
+        public static string AssetLinks(string version) => $"<link rel=\"stylesheet\" href=\"/digishop-assets/shop.css?v={E(version)}\" />\n<script src=\"/digishop-assets/shop.js?v={E(version)}\" defer></script>\n";
+
+        public string Head => AssetsHead;
 
         public void Map()
         {

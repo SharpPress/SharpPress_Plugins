@@ -110,7 +110,15 @@
       "notTracked": "Not tracked", "onSale": "On sale", "hidden": "Hidden",
       "confirmDelete": "Delete the product \"{name}\"? This cannot be undone.", "deleted": "Product deleted.",
       "saved": "Product saved.", "nameRequired": "Enter a product name.",
-      "badImage": "The image address must start with / or https://."
+      "badImage": "The image address must start with / or https://.",
+      "brand": "Brand", "featured": "Show as a featured product",
+      "saleStarts": "Sale starts (UTC)", "saleEnds": "Sale ends (UTC)",
+      "saleDatesHelp": "Leave both empty to run the sale price with no time limit.",
+      "badSaleDates": "The sale must end after it starts.",
+      "gallery": "Gallery", "galleryHelp": "More pictures shown on the product page after the main image. Clear an address to remove it.",
+      "imageAddress": "Image address", "imageAlt": "Description for screen readers",
+      "specs": "Specifications", "specsHelp": "Rows like Weight: 1.2 kg, shown in a table on the product page and used by shop filters.",
+      "specName": "Name", "specValue": "Value"
     },
     "orders": {
       "all": "All orders", "empty": "No orders yet.", "number": "Order", "placed": "Placed",
@@ -125,6 +133,8 @@
       "everywhere": "Everywhere", "country": "Country code", "region": "State or province", "rate": "Rate (%)",
       "tax": "Tax", "taxShipping": "Also tax shipping",
       "taxHelp": "Prices are entered without tax. The most specific matching rate is used.",
+      "parent": "Parent category", "noParent": "None (top level)", "under": "in {name}",
+      "editing": "Editing \"{name}\"", "badParent": "A category cannot sit inside itself or one of its own subcategories.",
       "noCategories": "No categories yet.", "added": "Added.", "saved": "Saved.", "deleted": "Deleted.",
       "confirmDelete": "Delete \"{name}\"?", "nameRequired": "Enter a name.",
       "codeRequired": "Enter a code without spaces.", "codeTaken": "That code is already used.",

@@ -24,12 +24,7 @@
       "editorialOn": "Show latest posts as an editorial list",
       "editorialEverywhere": "Use the editorial list on category, tag and search pages too",
       "latest": "Latest stories",
-      "seeAll": "See all",
-      "shop": "Shop",
-      "handpicked": "Handpicked for you",
-      "option": "Option",
-      "addToCart": "Add to cart",
-      "soldOut": "Sold out"
+      "seeAll": "See all"
     }
   }
 }

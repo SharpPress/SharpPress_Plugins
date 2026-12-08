@@ -22,16 +22,53 @@
 
 <section class="card" id="categories">
     <h2>@t["digishop.setup.categories"]</h2>
-    <form method="post" asp-page-handler="Category" class="field-row">
-        <div class="field">
-            <label for="c-name">@t["digishop.setup.name"]</label>
-            <input id="c-name" name="name" required maxlength="128" dir="auto" />
+    @{ var editingCategory = Model.EditingCategory; }
+    <form method="post" asp-page-handler="Category" asp-route-id="@editingCategory.Id">
+        @if (editingCategory.Id > 0)
+        {
+            <h3>@t.Get("digishop.setup.editing", new { name = editingCategory.Name })</h3>
+        }
+        <div class="field-row">
+            <div class="field">
+                <label for="c-name">@t["digishop.setup.name"]</label>
+                <input id="c-name" name="name" value="@editingCategory.Name" required maxlength="128" dir="auto" />
+            </div>
+            <div class="field">
+                <label for="c-slug">@t["digishop.products.slug"]</label>
+                <input id="c-slug" name="slug" value="@editingCategory.Slug" maxlength="128" dir="auto" />
+            </div>
+            <div class="field">
+                <label for="c-parent">@t["digishop.setup.parent"]</label>
+                <select id="c-parent" name="parentId">
+                    <option value="0">@t["digishop.setup.noParent"]</option>
+                    @foreach (var choice in Model.ParentChoices(editingCategory))
+                    {
+                        <option value="@choice.Id" selected="@(choice.Id == editingCategory.ParentId)">@choice.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="c-order">@t["digishop.setup.order"]</label>
+                <input id="c-order" name="sortOrder" type="number" value="@editingCategory.SortOrder" dir="ltr" />
+            </div>
         </div>
-        <div class="field">
-            <label for="c-order">@t["digishop.setup.order"]</label>
-            <input id="c-order" name="sortOrder" type="number" value="0" dir="ltr" />
+        <div class="field-row">
+            <div class="field">
+                <label for="c-image">@t["digishop.products.image"]</label>
+                <input id="c-image" name="imageUrl" value="@editingCategory.ImageUrl" maxlength="500" placeholder="/media/photo.jpg" dir="ltr" />
+            </div>
+            <div class="field">
+                <label for="c-description">@t["digishop.products.description"]</label>
+                <textarea id="c-description" name="description" rows="2" maxlength="1000" dir="auto">@editingCategory.Description</textarea>
+            </div>
         </div>
-        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.add"]</button></div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@t[editingCategory.Id > 0 ? "digishop.common.save" : "digishop.common.add"]</button>
+            @if (editingCategory.Id > 0)
+            {
+                <a href="/admin/shop/setup#categories" class="btn">@t["digishop.common.close"]</a>
+            }
+        </div>
     </form>
     @if (Model.Categories.Count == 0)
     {
@@ -45,6 +82,11 @@
                 <li>
                     <span dir="auto">@category.Name</span>
                     <span class="cell-muted" dir="auto">/@category.Slug</span>
+                    @if (Model.Categories.FirstOrDefault(item => item.Id == category.ParentId) is { } parent)
+                    {
+                        <span class="cell-muted" dir="auto">@t.Get("digishop.setup.under", new { name = parent.Name })</span>
+                    }
+                    <a href="/admin/shop/setup?category=@category.Id#categories" class="btn">@t["digishop.common.edit"]</a>
                     <form method="post" asp-page-handler="Delete" asp-route-kind="category" asp-route-id="@category.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = category.Name })">
                         <button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button>
                     </form>

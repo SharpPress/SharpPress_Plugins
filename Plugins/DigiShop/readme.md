@@ -1,13 +1,14 @@
 # DigiShop
 
-A complete shop for SharpPress 2.5.3 or newer: products with variants and stock, categories, a cart, checkout, orders, coupons, shipping methods, tax rates and payment gateways supplied by other plugins.
+A complete shop for SharpPress 2.9.3 or newer: products with variants, stock, galleries, brands, specifications and timed sales, nested categories, a shop front with deals and best sellers, filters and sorting, a cart, checkout, orders, coupons, shipping methods, tax rates and payment gateways supplied by other plugins.
 
 ## Pages
 
 | Address | Page |
 |---|---|
-| `/shop` | Product list with categories, search and pages |
-| `/shop/product/{slug}` | Product page |
+| `/shop` | Shop front: categories, deals, newest, best sellers and featured products |
+| `/shop/all`, `/shop/category/{slug}`, `/shop/search?q=` | Product lists with filters, sorting and pages |
+| `/shop/product/{slug}` | Product page with gallery, options, specifications and related products |
 | `/shop/cart` | Cart and coupon code |
 | `/shop/checkout` | Contact, address, shipping and payment |
 | `/shop/order/{number}?key=…` | Order status, reachable only with the order's private key |
@@ -28,7 +29,7 @@ A gateway is its own plugin. It compiles against DigiShop and declares it as a d
 
 ```csharp
 [assembly: PluginApiVersion(2)]
-[assembly: PluginDependency("DigiShop", MinVersion = "1.0.0")]
+[assembly: PluginDependency("DigiShop", MinVersion = "2.0.0")]
 
 public class MyGatewayPlugin : IPlugin
 {
@@ -62,17 +63,52 @@ public class MyGateway : IPaymentGateway
 
 ## Replacing pages in a theme
 
-Every public page is rendered through the active theme first. If the theme (or its parent) has `templates/shop/<page>.cshtml`, that template is used instead of DigiShop's page. If it fails, DigiShop's own page is shown.
+Every public page is rendered through the active theme first. If the theme (or its parent) has `templates/shop/<page>.cshtml`, that template is used instead of DigiShop's page. Pages try more than one template, most specific first; if none exists or the template fails, DigiShop's own page is shown, styled with the theme's color and font tokens.
+
+| Address | Templates tried |
+|---|---|
+| `/shop` | `shop/home`, `shop/list` |
+| `/shop/category/{slug}` | `shop/category`, `shop/list` |
+| `/shop/search?q=` | `shop/search`, `shop/list` |
+| `/shop/all` | `shop/all`, `shop/list` |
+| `/shop/product/{slug}` | `shop/product` |
+| `/shop/cart` | `shop/cart` |
+| `/shop/checkout` | `shop/checkout` |
+| `/shop/order/{number}` | `shop/order` |
+| unknown product or category | `shop/notfound` |
+
+### Data on every page
+
+`html` (DigiShop's own markup, so a template can wrap it), `notice`, `currency`, `antiforgery` (the hidden field every form must include), `cart` (`count`, `countText`, `subtotal`, `url`, `summaryUrl`, `checkoutUrl`), `breadcrumbs`, `shopUrl`, `searchUrl` and `assetsHead` (the link and script tags for DigiShop's own stylesheet and script, for templates that reuse its markup).
+
+### A product
+
+Product lists (`products`, `related`, and the home sections) hold items with `id`, `name`, `url`, `image`, `brand`, `brandUrl`, `sku`, `summary`, `category`, `categoryUrl`, `price`, `regularPrice`, `onSale`, `discount` (a number), `discountText`, `saleEnds` (ISO time, empty when the sale has no end), `inStock`, `lowStock`, `stock`, `hasVariants`, `featured`, `sold`, `amount` (the plain price, for sorting in scripts) and `addUrl`.
+
+The product page adds `description` (HTML), `gallery` (image addresses, main image first), `images` (list: `url`, `alt`), `specs` (list: `name`, `value`), `variants` (list: `id`, `name`, `price`, `inStock`), `related` and `categoryTrail`.
+
+### Pages
 
 | Template | Data |
 |---|---|
-| `shop/list` | `products` (list), `categories` (list: `name`, `url`, `current`), `category`, `search`, `page`, `pages`, `cartCount` |
-| `shop/product` | `id`, `name`, `url`, `image`, `sku`, `summary`, `description` (HTML), `price`, `regularPrice`, `onSale`, `inStock`, `variants` (list: `id`, `name`, `price`, `inStock`), `addUrl` |
-| `shop/cart` | `lines` (list: `name`, `url`, `image`, `price`, `quantity`, `quantityField`, `total`), `coupon`, `count`, totals, `updateUrl`, `checkoutUrl` |
-| `shop/checkout` | `lines`, `shippingMethods` (list: `id`, `name`, `cost`), `gateways` (list: `id`, `name`, `description`), `country`, `name`, `needsShipping`, totals, `placeUrl`, `countryUrl`, `fields` |
-| `shop/order` | `number`, `status`, `statusText`, `failed`, `paymentMessage`, `customer`, `email`, `placed`, `items` (list: `name`, `quantity`, `price`, `total`), totals |
-| `shop/notfound` | `title` |
+| `shop/home` | `deals`, `dealsEnd`, `dealsUrl`, `newest`, `newestUrl`, `bestSellers`, `bestSellersUrl`, `featured`, `allUrl` (product lists and their "see all" addresses), `categories`, `title`, `total` |
+| `shop/category`, `shop/search`, `shop/all`, `shop/list` | `kind`, `title`, `description`, `category`, `categoryUrl`, `search`, `products`, `total`, `page`, `pages`, `pager`, `prevUrl`, `nextUrl`, `categories`, `subcategories`, `facets` (list: `key`, `name`, `param`, `values` with `value`, `count`, `selected`, `url`), `sorts` (list: `name`, `label`, `selected`, `url`), `active`, `filtered`, `clearUrl`, `path`, `min`, `max`, `onSaleOnly`, `inStockOnly`, `priceFloor`, `priceCeiling`, `keep` |
+| `shop/product` | the product above |
+| `shop/cart` | `lines` (list: `key`, `name`, `option`, `fullName`, `url`, `image`, `price`, `quantity`, `quantityField`, `max`, `total`), `coupon`, `count`, totals, `updateUrl`, `checkoutUrl` |
+| `shop/checkout` | `lines`, `shippingMethods` (list: `id`, `name`, `cost`, `selected`), `gateways` (list: `id`, `name`, `description`, `selected`), `country`, `name`, `values`, `problem`, `errorField`, `needsShipping`, `blocked`, totals, `placeUrl`, `countryUrl`, `fields` |
+| `shop/order` | `number`, `status`, `statusText`, `nextText`, `failed`, `paymentMessage`, `customer`, `email`, `address`, `city`, `placed`, `progress`, `items` (list: `name`, `quantity`, `price`, `total`), totals |
+| `shop/notfound` | `title`, `products` |
 
-Totals are `subtotal`, `discount`, `hasDiscount`, `shipping`, `tax`, `hasTax`, `total` and `couponProblem`, already formatted in the shop's currency and the visitor's language. Every page also gets `html` (DigiShop's own markup, so a template can wrap it), `notice`, `currency` and `antiforgery` (the hidden field every form must include).
+Categories (`categories`, `subcategories`) are a tree of `id`, `name`, `slug`, `url`, `image`, `description`, `count`, `current` and `children`. Totals are `subtotal`, `discount`, `hasDiscount`, `shipping`, `tax`, `hasTax`, `total` and `couponProblem`. Prices and totals are already formatted in the shop's currency and the visitor's language.
 
-In a template, read values with `Model.Text("name")`, `Model.Flag("onSale")` and `Model.Items("variants")`, and a list item's values with `ThemeView.Text(item, "name")`. Forms post to the given URLs with the same field names DigiShop's own forms use: `productId`, `variantId`, `quantity`, `qty-…` (the line's `quantityField`), `coupon`, and the checkout `fields`. The Forest theme has a complete product page in `templates/shop/product.cshtml`.
+In a template, read values with `Model.Text("name")`, `Model.Flag("onSale")` and `Model.Items("variants")`, and a list item's values with `ThemeView.Text(item, "name")`. Forms post to the given URLs with the same field names DigiShop's own forms use: `productId`, `variantId`, `quantity`, `qty-…` (the line's `quantityField`), `coupon`, and the checkout `fields`.
+
+### Shop data on any page
+
+Themes can show shop data outside the shop, such as a cart count in the header or product sections on the site's home page, with `await Model.SharedAsync("key")` (SharpPress 2.9.3):
+
+| Key | Data |
+|---|---|
+| `digishop.cart` | `count`, `countText`, `subtotal`, `url`, `summaryUrl`, `checkoutUrl` |
+| `digishop.categories` | the category tree |
+| `digishop.sections` | the `shop/home` product lists, refreshed every minute |

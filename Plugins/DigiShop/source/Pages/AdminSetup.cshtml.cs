@@ -14,12 +14,16 @@ namespace DigiShop.Pages
         public IReadOnlyList<ShippingMethod> Shipping { get; private set; } = Array.Empty<ShippingMethod>();
         public IReadOnlyList<TaxRate> Taxes { get; private set; } = Array.Empty<TaxRate>();
 
-        public async Task<IActionResult> OnGetAsync()
+        public ShopCategory EditingCategory { get; private set; } = new();
+
+        public async Task<IActionResult> OnGetAsync(int? category)
         {
             if (!await IsAdminAsync())
                 return RedirectToPage("/Login");
 
             Categories = await Shop.CategoriesAsync();
+            if (category is { } categoryId && Categories.FirstOrDefault(item => item.Id == categoryId) is { } found)
+                EditingCategory = found;
             Coupons = (await Db.GetAllAsync<Coupon>()).OrderBy(coupon => coupon.Code).ToList();
             Shipping = (await Db.GetAllAsync<ShippingMethod>()).OrderBy(method => method.SortOrder).ToList();
             Taxes = (await Db.GetAllAsync<TaxRate>()).OrderBy(rate => rate.Country).ThenBy(rate => rate.Region).ToList();
@@ -38,20 +42,58 @@ namespace DigiShop.Pages
             return Redirect("/admin/shop/setup#" + section);
         }
 
-        public async Task<IActionResult> OnPostCategoryAsync()
+        public IEnumerable<ShopCategory> ParentChoices(ShopCategory editing)
+            => Categories.Where(category => editing.Id == 0 || !DescendsFrom(category, editing.Id, Categories));
+
+        public static bool DescendsFrom(ShopCategory category, int ancestorId, IReadOnlyList<ShopCategory> all)
+        {
+            var seen = new HashSet<int>();
+            for (var current = category; current != null && seen.Add(current.Id); current = all.FirstOrDefault(item => item.Id == current.ParentId))
+            {
+                if (current.Id == ancestorId)
+                    return true;
+            }
+            return false;
+        }
+
+        public async Task<IActionResult> OnPostCategoryAsync(int id)
         {
             if (!await IsAdminAsync())
                 return RedirectToPage("/Login");
+
+            var category = id > 0 ? await Db.GetAsync<ShopCategory>(id) : new ShopCategory();
+            if (category == null)
+                return RedirectToPage();
 
             var name = Text("name", 128);
             if (name.Length == 0)
                 return Problem("digishop.setup.nameRequired", "categories");
 
-            var slug = Slugify(name);
-            if (await Db.FindAsync<ShopCategory>(category => category.Slug == slug) != null)
+            var image = Text("imageUrl", 500);
+            if (!IsSafeImage(image))
+                return Problem("digishop.products.badImage", "categories");
+
+            var all = await Shop.CategoriesAsync();
+            var parentId = Int("parentId");
+            var parent = all.FirstOrDefault(item => item.Id == parentId);
+            if (parent == null)
+                parentId = 0;
+            else if (category.Id > 0 && DescendsFrom(parent, category.Id, all))
+                return Problem("digishop.setup.badParent", "categories");
+
+            var slug = Slugify(Text("slug", 128) is { Length: > 0 } custom ? custom : name);
+            var taken = await Db.FindAsync<ShopCategory>(item => item.Slug == slug);
+            if (taken != null && taken.Id != category.Id)
                 slug = $"{slug}-{ShopService.NewToken(2)}";
-            await Db.SaveAsync(new ShopCategory { Name = name, Slug = slug, SortOrder = Int("sortOrder") });
-            return Done("digishop.setup.added", "categories");
+
+            category.Name = name;
+            category.Slug = slug;
+            category.ParentId = parentId;
+            category.SortOrder = Int("sortOrder");
+            category.Description = Text("description", 1000);
+            category.ImageUrl = image;
+            await Db.SaveAsync(category);
+            return Done(id > 0 ? "digishop.setup.saved" : "digishop.setup.added", "categories");
         }
 
         public async Task<IActionResult> OnPostCouponAsync()
@@ -161,6 +203,12 @@ namespace DigiShop.Pages
                     {
                         product.CategoryId = 0;
                         await Db.SaveAsync(product);
+                    }
+                    var removed = await Db.GetAsync<ShopCategory>(id);
+                    foreach (var child in await Db.WhereAsync<ShopCategory>(child => child.ParentId == id))
+                    {
+                        child.ParentId = removed?.ParentId ?? 0;
+                        await Db.SaveAsync(child);
                     }
                     await Db.DeleteAsync<ShopCategory>(id);
                     return Done("digishop.setup.deleted", "categories");

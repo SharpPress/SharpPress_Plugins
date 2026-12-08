@@ -51,6 +51,7 @@ namespace DigiShop.Payments
     public interface IShop
     {
         string Currency { get; }
+        string AssetsHead => string.Empty;
         string FormatMoney(decimal amount);
         Task<ShopOrder?> FindOrderAsync(string number);
         Task<IReadOnlyList<ShopOrderItem>> OrderItemsAsync(int orderId);

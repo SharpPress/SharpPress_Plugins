@@ -13,6 +13,8 @@ namespace DigiShop.Pages
         public IReadOnlyList<ShopCategory> Categories { get; private set; } = Array.Empty<ShopCategory>();
         public Product? Editing { get; private set; }
         public IReadOnlyList<ProductVariant> Variants { get; private set; } = Array.Empty<ProductVariant>();
+        public IReadOnlyList<ProductImage> Images { get; private set; } = Array.Empty<ProductImage>();
+        public IReadOnlyList<ProductAttribute> Attributes { get; private set; } = Array.Empty<ProductAttribute>();
         public bool LowStockOnly { get; private set; }
         public ILookup<int, ProductVariant> AllVariants { get; private set; } = Array.Empty<ProductVariant>().ToLookup(variant => variant.ProductId);
 
@@ -32,6 +34,8 @@ namespace DigiShop.Pages
                 if (Editing == null)
                     return RedirectToPage();
                 Variants = await Shop.VariantsAsync(productId);
+                Images = await Shop.ImagesAsync(productId);
+                Attributes = await Shop.AttributesAsync(productId);
             }
 
             LowStockOnly = lowStock;
@@ -61,7 +65,7 @@ namespace DigiShop.Pages
                 return RedirectToPage(new { id = id > 0 ? id : (int?)null, create = id == 0 });
             }
 
-            if (!IsSafeImage(image))
+            if (!IsSafeImage(image) || Request.Form["galleryUrl"].Any(url => !IsSafeImage(url?.Trim() ?? string.Empty)))
             {
                 FlashError = T["digishop.products.badImage"];
                 return RedirectToPage(new { id = id > 0 ? id : (int?)null, create = id == 0 });
@@ -86,9 +90,20 @@ namespace DigiShop.Pages
             product.Weight = Math.Max(0, Decimal("weight"));
             product.RequiresShipping = Bool("requiresShipping");
             product.IsActive = Bool("isActive");
+            product.Brand = Text("brand", 120);
+            product.IsFeatured = Bool("isFeatured");
+            product.SaleStartsAt = Date("saleStartsAt");
+            product.SaleEndsAt = Date("saleEndsAt");
+            if (product.SaleStartsAt is { } starts && product.SaleEndsAt is { } ends && ends <= starts)
+            {
+                FlashError = T["digishop.products.badSaleDates"];
+                return RedirectToPage(new { id = id > 0 ? id : (int?)null, create = id == 0 });
+            }
             await Db.SaveAsync(product);
 
             await SaveVariantsAsync(product.Id);
+            await SaveImagesAsync(product.Id);
+            await SaveAttributesAsync(product.Id);
             Flash = T["digishop.products.saved"];
             return RedirectToPage(new { id = product.Id });
         }
@@ -124,6 +139,49 @@ namespace DigiShop.Pages
                 await Db.DeleteAsync<ProductVariant>(variant.Id);
         }
 
+        private async Task SaveImagesAsync(int productId)
+        {
+            var existing = await Shop.ImagesAsync(productId);
+            var count = Request.Form["galleryUrl"].Count;
+            var saved = 0;
+            for (var i = 0; i < count; i++)
+            {
+                var url = Item("galleryUrl", i, 500);
+                if (url.Length == 0)
+                    continue;
+                var image = existing.ElementAtOrDefault(saved) ?? new ProductImage { ProductId = productId };
+                image.Url = url;
+                image.Alt = Item("galleryAlt", i, 200);
+                image.SortOrder = saved++;
+                await Db.SaveAsync(image);
+            }
+
+            foreach (var image in existing.Skip(saved))
+                await Db.DeleteAsync<ProductImage>(image.Id);
+        }
+
+        private async Task SaveAttributesAsync(int productId)
+        {
+            var existing = await Shop.AttributesAsync(productId);
+            var count = Request.Form["specName"].Count;
+            var saved = 0;
+            for (var i = 0; i < count; i++)
+            {
+                var name = Item("specName", i, 120);
+                var value = Item("specValue", i, 200);
+                if (name.Length == 0 || value.Length == 0)
+                    continue;
+                var attribute = existing.ElementAtOrDefault(saved) ?? new ProductAttribute { ProductId = productId };
+                attribute.Name = name;
+                attribute.Value = value;
+                attribute.SortOrder = saved++;
+                await Db.SaveAsync(attribute);
+            }
+
+            foreach (var attribute in existing.Skip(saved))
+                await Db.DeleteAsync<ProductAttribute>(attribute.Id);
+        }
+
         public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
             if (!await IsAdminAsync())
@@ -131,6 +189,10 @@ namespace DigiShop.Pages
 
             foreach (var variant in await Shop.VariantsAsync(id))
                 await Db.DeleteAsync<ProductVariant>(variant.Id);
+            foreach (var image in await Shop.ImagesAsync(id))
+                await Db.DeleteAsync<ProductImage>(image.Id);
+            foreach (var attribute in await Shop.AttributesAsync(id))
+                await Db.DeleteAsync<ProductAttribute>(attribute.Id);
             await Db.DeleteAsync<Product>(id);
             Flash = T["digishop.products.deleted"];
             return RedirectToPage();

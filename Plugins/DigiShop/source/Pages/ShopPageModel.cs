@@ -65,6 +65,17 @@ namespace DigiShop.Pages
 
         protected bool Bool(string key) => Request.Form[key].Contains("true");
 
+        protected DateTime? Date(string key)
+            => DateTime.TryParse(Request.Form[key], CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var value) ? value : null;
+
+        public static string DateValue(DateTime? value) => value is { } date ? date.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture) : string.Empty;
+
+        protected string Item(string key, int index, int max)
+        {
+            var value = Request.Form[key].ElementAtOrDefault(index)?.Trim() ?? string.Empty;
+            return value.Length > max ? value[..max] : value;
+        }
+
         public static string Plain(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
         public static bool IsSafeImage(string url)

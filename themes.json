@@ -3,14 +3,14 @@
     {
       "Id": "forest",
       "Name": "Forest",
-      "Version": "2.0.0",
+      "Version": "2.0.1",
       "Author": "SharpPress Team",
       "Description": "A calm and warm journal look with serif headings, a welcome section, category sections and an editorial post list.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/icon.svg",
       "Screenshot": "",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/forest.zip",
       "MinVersion": "2.8.3",
-      "Sha256": "FDA6B444185B84BCC1059FFF841DE091EE6378CD5444AEB27F34926367F9FA6F"
+      "Sha256": "9EA463678C008143F5ACEF8273A792CDAB0BA01A159B583058E9F4ECBF4C5656"
     }
   ]
 }
