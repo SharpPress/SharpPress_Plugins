@@ -13,7 +13,13 @@ namespace DigiShop
     public static class Pricing
     {
         public static decimal UnitPrice(Product product, ProductVariant? variant)
-            => variant?.Price is { } price && price >= 0 ? price : product.PriceNow();
+            => UnitPrice(product, variant, DateTime.UtcNow);
+
+        public static decimal UnitPrice(Product product, ProductVariant? variant, DateTime now)
+            => variant?.Price is { } price && price >= 0 ? price : product.PriceAt(now);
+
+        public static bool CountsAsSold(OrderStatus status)
+            => status is OrderStatus.Paid or OrderStatus.Processing or OrderStatus.Shipped or OrderStatus.Completed;
 
         public static string? CouponProblem(Coupon? coupon, decimal subtotal, DateTime now)
         {

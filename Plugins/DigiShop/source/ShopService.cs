@@ -24,7 +24,21 @@ namespace DigiShop
         public ShopService(IPluginContext context)
         {
             _context = context;
+            Catalog = new CatalogCache(LoadCatalogAsync, () => DateTime.UtcNow);
+            CatalogChanged += Catalog.Invalidate;
         }
+
+        public CatalogCache Catalog { get; }
+
+        private async Task<CatalogIndex> LoadCatalogAsync()
+            => new CatalogIndex(
+                await Db.WhereAsync<Product>(product => product.IsActive),
+                await Db.GetAllAsync<ProductVariant>(),
+                await Db.GetAllAsync<ProductImage>(),
+                await Db.GetAllAsync<ProductAttribute>(),
+                await Db.GetAllAsync<ShopCategory>(),
+                DateTime.UtcNow,
+                Settings.AllowBackorders);
 
         private IPluginDatabase Db => _context.Database;
 
@@ -330,6 +344,8 @@ namespace DigiShop
                 product.Stock += change;
                 await Db.SaveAsync(product);
             }
+
+            NotifyCatalogChanged();
         }
 
         public Task<ShopOrder?> FindOrderAsync(string number) => Db.FindAsync<ShopOrder>(order => order.Number == number);
@@ -355,6 +371,7 @@ namespace DigiShop
                     order.Status = OrderStatus.Paid;
                     order.TransactionId = result.TransactionId;
                     order.PaidAt = DateTime.UtcNow;
+                    await CountSalesAsync(order);
                     await Db.SaveAsync(order);
                     await _context.Events.PublishAsync(new OrderPaidEvent(order.Number, order.Total, order.Currency, gatewayId));
                     return true;
@@ -387,8 +404,33 @@ namespace DigiShop
             if (status == OrderStatus.Paid && order.PaidAt == null)
                 order.PaidAt = DateTime.UtcNow;
             order.Status = status;
+            await CountSalesAsync(order);
             await Db.SaveAsync(order);
             return true;
+        }
+
+        public event Action? CatalogChanged;
+
+        public void NotifyCatalogChanged() => CatalogChanged?.Invoke();
+
+        private async Task CountSalesAsync(ShopOrder order)
+        {
+            var sold = Pricing.CountsAsSold(order.Status);
+            if (sold == order.SalesCounted)
+                return;
+
+            var change = sold ? 1 : -1;
+            foreach (var item in await OrderItemsAsync(order.Id))
+            {
+                if (await Db.GetAsync<Product>(item.ProductId) is { } product)
+                {
+                    product.SoldCount = Math.Max(0, product.SoldCount + change * item.Quantity);
+                    await Db.SaveAsync(product);
+                }
+            }
+
+            order.SalesCounted = sold;
+            NotifyCatalogChanged();
         }
 
         private async Task ReleaseStockAsync(ShopOrder order)

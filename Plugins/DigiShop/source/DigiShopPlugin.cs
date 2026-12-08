@@ -14,7 +14,7 @@ namespace DigiShop
         private const string SetupIcon = "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h18M3 12h18M3 17h18\"/><circle cx=\"8\" cy=\"7\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/></svg>";
 
         public string Name => "DigiShop";
-        public string Version => "1.0.0";
+        public string Version => "2.0.0";
         public string Author => "SharpPress Team";
         public string? Description => "digishop.description";
 
@@ -40,6 +40,7 @@ namespace DigiShop
                 await db.CreateIndexAsync<ShopOrder>(nameof(ShopOrder.Number), unique: true);
                 await db.CreateIndexAsync<ShopCart>(nameof(ShopCart.Token), unique: true);
             });
+            await db.MigrateAsync(2, () => UpgradeCatalogAsync(db));
 
             var shop = new ShopService(context);
             Shop = shop;
@@ -49,7 +50,6 @@ namespace DigiShop
             context.Plugins.Provide<IShop>(shop);
 
             new Storefront(context, shop).Map();
-            MapStylesheet(context);
 
             context.RegisterAdminMenuItem("digishop.menu.products", BagIcon, "/admin/shop/products", 10);
             context.RegisterAdminMenuItem("digishop.menu.orders", OrdersIcon, "/admin/shop/orders", 11);
@@ -66,21 +66,43 @@ namespace DigiShop
             context.Logger.Log("DigiShop: the shop is open at /shop.");
         }
 
-        private static void MapStylesheet(IPluginContext context)
+        public static async Task UpgradeCatalogAsync(IPluginDatabase db)
         {
-            using var stream = typeof(DigiShopPlugin).Assembly.GetManifestResourceStream("DigiShop.shop.css");
-            var css = stream == null ? string.Empty : new StreamReader(stream).ReadToEnd();
-            var version = typeof(DigiShopPlugin).Assembly.GetName().Version?.ToString() ?? "1";
+            await db.CreateTableAsync<Product>();
+            await db.CreateTableAsync<ShopCategory>();
+            await db.CreateTableAsync<ShopOrder>();
+            await db.CreateTableAsync<ProductImage>();
+            await db.CreateTableAsync<ProductAttribute>();
+            await db.CreateIndexAsync<ProductImage>(nameof(ProductImage.ProductId));
+            await db.CreateIndexAsync<ProductAttribute>(nameof(ProductAttribute.ProductId));
 
-            context.MapGet("/digishop-assets/shop.css", async (HttpContext http) =>
+            var sold = new Dictionary<int, int>();
+            foreach (var order in await db.GetAllAsync<ShopOrder>())
             {
-                http.Response.ContentType = "text/css; charset=utf-8";
-                http.Response.Headers.CacheControl = "public, max-age=86400";
-                await http.Response.WriteAsync(css);
-            });
+                order.SalesCounted = Pricing.CountsAsSold(order.Status);
+                if (order.SalesCounted)
+                {
+                    foreach (var item in await db.WhereAsync<ShopOrderItem>(item => item.OrderId == order.Id))
+                        sold[item.ProductId] = sold.GetValueOrDefault(item.ProductId) + item.Quantity;
+                }
+                await db.SaveAsync(order);
+            }
 
-            context.Filters.Add<string>(FilterKeys.PageHead, head => head + $"<link rel=\"stylesheet\" href=\"/digishop-assets/shop.css?v={version}\" />");
+            foreach (var product in await db.GetAllAsync<Product>())
+            {
+                product.Brand ??= string.Empty;
+                product.SoldCount = sold.GetValueOrDefault(product.Id);
+                await db.SaveAsync(product);
+            }
+
+            foreach (var category in await db.GetAllAsync<ShopCategory>())
+            {
+                category.Description ??= string.Empty;
+                category.ImageUrl ??= string.Empty;
+                await db.SaveAsync(category);
+            }
         }
+
 
         private static async Task<string> DashboardAsync(ShopService shop)
         {

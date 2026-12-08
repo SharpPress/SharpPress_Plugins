@@ -28,6 +28,13 @@ namespace DigiShop.Pages
         [TempData]
         public string? FlashError { get; set; }
 
+        public override void OnPageHandlerExecuted(Microsoft.AspNetCore.Mvc.Filters.PageHandlerExecutedContext context)
+        {
+            if (Microsoft.AspNetCore.Http.HttpMethods.IsPost(Request.Method))
+                DigiShopPlugin.Shop?.NotifyCatalogChanged();
+            base.OnPageHandlerExecuted(context);
+        }
+
         protected async Task<bool> IsAdminAsync()
         {
             if (DigiShopPlugin.Context == null)

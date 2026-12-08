@@ -16,10 +16,32 @@
     },
     "shop": {
       "title": "Shop", "all": "All", "back": "Back to the shop", "categories": "Categories",
-      "empty": "No products found.", "pages": "Pages", "search": "Search products", "searchButton": "Search"
+      "empty": "No products found.", "pages": "Pages", "search": "Search products", "searchButton": "Search",
+      "home": "Home", "breadcrumbs": "Breadcrumbs", "allProducts": "All products", "resultsFor": "Results for “{query}”",
+      "count": { "one": "{count} product", "other": "{count} products" }, "subcategories": "Sub-categories",
+      "searchPrompt": "Type what you are looking for in the search box.", "noMatch": "Nothing matches these choices. Try removing a filter.",
+      "notFoundHelp": "It may have moved or been removed. Have a look at what's new instead.",
+      "categoryNotFound": "Category not found", "pageNotFound": "Page not found", "previous": "Previous", "next": "Next"
+    },
+    "home": {
+      "deals": "Today's deals", "featured": "Picked for you", "newest": "New arrivals", "bestSellers": "Best sellers",
+      "endsIn": "Ends in", "seeAll": "See all", "browseAll": "Browse all {count} products"
     },
     "product": {
-      "add": "Add to cart", "notFound": "Product not found", "option": "Option", "outOfStock": "Out of stock"
+      "add": "Add to cart", "notFound": "Product not found", "option": "Option", "outOfStock": "Out of stock",
+      "percentOff": "{percent}% off", "from": "From", "was": "Was", "featured": "Featured", "photos": "Photos",
+      "photo": "Photo {number}", "sku": "Product code", "saleEnds": "Sale ends in",
+      "onlyLeft": { "one": "Only {count} left", "other": "Only {count} left" }, "inStock": "In stock",
+      "specs": "Specifications", "description": "Description", "related": "You may also like"
+    },
+    "filters": {
+      "title": "Filters", "clear": "Clear filters", "brand": "Brand", "price": "Price", "min": "From", "max": "To",
+      "availability": "Availability", "inStock": "In stock only", "onSale": "On sale only", "apply": "Show results",
+      "atLeast": "From {amount}", "atMost": "Up to {amount}", "active": "Active filters", "remove": "remove"
+    },
+    "sort": {
+      "label": "Sort by", "apply": "Sort", "relevance": "Best match", "newest": "Newest", "price": "Price: low to high",
+      "price-desc": "Price: high to low", "popular": "Best selling", "discount": "Biggest discount"
     },
     "cart": {
       "title": "Cart", "link": { "one": "Cart ({count} item)", "other": "Cart ({count} items)" },
@@ -27,13 +49,16 @@
       "missing": "That product is no longer available.", "chooseVariant": "Choose an option first.",
       "noStock": "There isn't enough stock for that quantity.", "product": "Product", "price": "Price",
       "quantity": "Quantity", "total": "Total", "update": "Update cart",
-      "shippingLater": "Shipping and tax are worked out at checkout."
+      "shippingLater": "Shipping and tax are worked out at checkout.",
+      "less": "One less", "more": "One more", "view": "View cart", "items": { "one": "{count} item", "other": "{count} items" },
+      "suggestions": "Popular right now", "remove": "Remove", "continue": "Continue shopping", "summary": "Order summary",
+      "removed": "The item was removed from your cart."
     },
     "coupon": {
-      "label": "Coupon code", "invalid": "That coupon code is not valid.", "expired": "That coupon has expired.",
+      "label": "Coupon code", "apply": "Apply", "invalid": "That coupon code is not valid.", "expired": "That coupon has expired.",
       "usedUp": "That coupon has been used up.", "minimum": "Your order is below this coupon's minimum."
     },
-    "totals": { "subtotal": "Subtotal", "discount": "Discount", "shipping": "Shipping", "tax": "Tax", "total": "Total" },
+    "totals": { "subtotal": "Subtotal", "discount": "Discount", "shipping": "Shipping", "tax": "Tax", "total": "Total", "estimate": "Estimated total" },
     "checkout": {
       "title": "Checkout", "go": "Go to checkout", "contact": "Contact", "name": "Full name", "email": "Email",
       "phone": "Phone", "address": "Shipping address", "street": "Street address", "city": "City",
@@ -43,11 +68,26 @@
       "noGateway": "No payment method is available yet. Please contact the shop.",
       "nameRequired": "Enter your name.", "emailRequired": "Enter a valid email address.",
       "addressRequired": "Enter your street, city and a two-letter country code.",
-      "shippingRequired": "Choose a shipping method.", "gatewayRequired": "Choose a payment method."
+      "shippingRequired": "Choose a shipping method.", "gatewayRequired": "Choose a payment method.",
+      "fixField": "Go to the field", "countryHelp": "Shipping methods and tax depend on the country.",
+      "optional": "(optional)", "free": "Free", "placeTotal": "Place order · {total}",
+      "secure": "Your payment is handled by the payment provider you choose.", "editCart": "Edit cart"
     },
     "order": {
       "title": "Order {number}", "notFound": "Order not found",
-      "failedHelp": "The payment didn't go through. Contact the shop if money was taken."
+      "failedHelp": "The payment didn't go through. Contact the shop if money was taken.",
+      "placedOn": "Placed {date}", "progress": "Order progress", "items": "Items"
+    },
+    "progress": { "Pending": "Placed", "Paid": "Paid", "Shipped": "Shipped", "Completed": "Delivered" },
+    "next": {
+      "Pending": "We are waiting for your payment. If you closed the payment page, you can place the order again from your cart.",
+      "Paid": "Thank you! Your payment was received and we are preparing your order.",
+      "Processing": "We are preparing your order.",
+      "Shipped": "Your order is on its way.",
+      "Completed": "Your order was delivered. Thank you for shopping with us.",
+      "Cancelled": "This order was cancelled.",
+      "Refunded": "This order was refunded.",
+      "Failed": "The payment didn't go through. Contact the shop if money was taken, or try again from your cart."
     },
     "status": {
       "Pending": "Waiting for payment", "Paid": "Paid", "Processing": "Processing", "Shipped": "Shipped",

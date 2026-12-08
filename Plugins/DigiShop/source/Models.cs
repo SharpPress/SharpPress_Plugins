@@ -9,6 +9,24 @@ namespace DigiShop
         [StringLength(128)] public string Slug { get; set; } = string.Empty;
         public int ParentId { get; set; }
         public int SortOrder { get; set; }
+        [StringLength(1000)] public string Description { get; set; } = string.Empty;
+        [StringLength(500)] public string ImageUrl { get; set; } = string.Empty;
+    }
+
+    public class ProductImage : FeatherData
+    {
+        public int ProductId { get; set; }
+        [StringLength(500)] public string Url { get; set; } = string.Empty;
+        [StringLength(200)] public string Alt { get; set; } = string.Empty;
+        public int SortOrder { get; set; }
+    }
+
+    public class ProductAttribute : FeatherData
+    {
+        public int ProductId { get; set; }
+        [StringLength(120)] public string Name { get; set; } = string.Empty;
+        [StringLength(200)] public string Value { get; set; } = string.Empty;
+        public int SortOrder { get; set; }
     }
 
     public class Product : FeatherData
@@ -28,8 +46,23 @@ namespace DigiShop
         public bool RequiresShipping { get; set; } = true;
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        [StringLength(120)] public string Brand { get; set; } = string.Empty;
+        public bool IsFeatured { get; set; }
+        public DateTime? SaleStartsAt { get; set; }
+        public DateTime? SaleEndsAt { get; set; }
+        public int SoldCount { get; set; }
 
-        public decimal PriceNow() => SalePrice is { } sale && sale >= 0 && sale < Price ? sale : Price;
+        public bool IsOnSale(DateTime now)
+            => SalePrice is { } sale && sale >= 0 && sale < Price
+               && (SaleStartsAt == null || SaleStartsAt <= now)
+               && (SaleEndsAt == null || SaleEndsAt > now);
+
+        public decimal PriceAt(DateTime now) => IsOnSale(now) ? SalePrice!.Value : Price;
+
+        public decimal PriceNow() => PriceAt(DateTime.UtcNow);
+
+        public int DiscountPercent(DateTime now)
+            => IsOnSale(now) && Price > 0 ? (int)Math.Round((Price - SalePrice!.Value) / Price * 100m, MidpointRounding.AwayFromZero) : 0;
     }
 
     public class ProductVariant : FeatherData
@@ -81,6 +114,7 @@ namespace DigiShop
         [StringLength(200)] public string TransactionId { get; set; } = string.Empty;
         public string PaymentMessage { get; set; } = string.Empty;
         public bool StockReserved { get; set; }
+        public bool SalesCounted { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? PaidAt { get; set; }
     }
