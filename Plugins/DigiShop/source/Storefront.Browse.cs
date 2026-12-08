@@ -49,7 +49,7 @@ namespace DigiShop
             var best = index.BestSellers(SectionSize);
             var featured = index.Featured(SectionSize);
             if (deals.Count > 0)
-                body.Append(Section(T["digishop.home.deals"], "/shop/all?sale=1&sort=discount", deals, index.DealsEnd(SectionSize)?.ToString("o", CultureInfo.InvariantCulture), "shop-section-deals"));
+                body.Append(Section(T["digishop.home.deals"], "/shop/all?sale=1&sort=discount", deals, (index.DealsEnd(SectionSize) is { } dealsEnd ? Iso(dealsEnd) : null), "shop-section-deals"));
             if (featured.Count > 0)
                 body.Append(Section(T["digishop.home.featured"], "/shop/all", featured));
             if (newest.Count > 0)

@@ -140,7 +140,7 @@ namespace DigiShop
                 return;
             }
 
-            var totals = await _shop.TotalsAsync(view, _shop.Settings.Country, string.Empty, 0);
+            var totals = await _shop.TotalsAsync(view, 0);
             body.Append("<div class=\"shop-cart-layout\">");
             body.Append($"<form method=\"post\" action=\"/shop/cart/update\" class=\"shop-cart\" id=\"shop-cart-form\">{Field(http)}<ul class=\"shop-lines\">");
             foreach (var line in view.Lines)

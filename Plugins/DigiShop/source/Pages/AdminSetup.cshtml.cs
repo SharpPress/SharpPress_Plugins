@@ -26,7 +26,7 @@ namespace DigiShop.Pages
                 EditingCategory = found;
             Coupons = (await Db.GetAllAsync<Coupon>()).OrderBy(coupon => coupon.Code).ToList();
             Shipping = (await Db.GetAllAsync<ShippingMethod>()).OrderBy(method => method.SortOrder).ToList();
-            Taxes = (await Db.GetAllAsync<TaxRate>()).OrderBy(rate => rate.Country).ThenBy(rate => rate.Region).ToList();
+            Taxes = (await Db.GetAllAsync<TaxRate>()).OrderBy(rate => rate.Id).ToList();
             return Page();
         }
 
@@ -135,14 +135,12 @@ namespace DigiShop.Pages
                 return Problem("digishop.setup.nameRequired", "shipping");
 
             var kind = Enum.TryParse<ShippingKind>(Request.Form["kind"], out var parsed) && Enum.IsDefined(parsed) ? parsed : ShippingKind.Flat;
-            var countries = string.Join(",", Text("countries", 200).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(code => code.Length == 2).Select(code => code.ToUpperInvariant()));
             await Db.SaveAsync(new ShippingMethod
             {
                 Name = name,
                 Kind = kind,
                 Cost = Math.Max(0, Decimal("cost")),
                 FreeOver = Math.Max(0, Decimal("freeOver")),
-                Countries = countries,
                 SortOrder = Int("sortOrder")
             });
             return Done("digishop.setup.added", "shipping");
@@ -157,12 +155,9 @@ namespace DigiShop.Pages
             if (rate < 0 || rate > 100)
                 return Problem("digishop.setup.rateRange", "taxes");
 
-            var country = Text("country", 2).ToUpperInvariant();
             await Db.SaveAsync(new TaxRate
             {
                 Name = Text("name", 120),
-                Country = country.Length == 2 ? country : string.Empty,
-                Region = Text("region", 120),
                 Rate = rate,
                 AppliesToShipping = Bool("appliesToShipping")
             });

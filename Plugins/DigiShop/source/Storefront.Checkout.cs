@@ -16,12 +16,6 @@ namespace DigiShop
             ["digishop.checkout.gatewayRequired"] = "gatewayId"
         };
 
-        private static string CountryOf(string? value, string fallback)
-        {
-            var code = (value ?? string.Empty).Trim().ToUpperInvariant();
-            return code.Length == 2 && code.All(char.IsAsciiLetter) ? code : fallback;
-        }
-
         private Task CheckoutAsync(HttpContext http) => CheckoutPageAsync(http, null, null);
 
         private async Task CheckoutPageAsync(HttpContext http, CheckoutForm? values, string? problem)
@@ -33,12 +27,11 @@ namespace DigiShop
                 return;
             }
 
-            var country = CountryOf(values?.Country ?? http.Request.Query["country"].ToString(), _shop.Settings.Country.ToUpperInvariant());
-            var methods = view.NeedsShipping ? await _shop.ShippingFor(country) : Array.Empty<ShippingMethod>();
+            var methods = view.NeedsShipping ? await _shop.ShippingMethodsAsync() : Array.Empty<ShippingMethod>();
             var chosenMethod = methods.FirstOrDefault(method => method.Id == values?.ShippingMethodId) ?? methods.FirstOrDefault();
             var gateways = _shop.Gateways();
             var chosenGateway = gateways.FirstOrDefault(gateway => gateway.Id == values?.GatewayId) ?? gateways.FirstOrDefault();
-            var totals = await _shop.TotalsAsync(view, country, values?.Region ?? string.Empty, chosenMethod?.Id ?? 0);
+            var totals = await _shop.TotalsAsync(view, chosenMethod?.Id ?? 0);
             var signedIn = http.User.Identity?.IsAuthenticated == true ? http.User.Identity.Name ?? string.Empty : string.Empty;
             var errorField = problem != null && ProblemFields.TryGetValue(problem, out var field) ? field : string.Empty;
             var crumbs = new[] { new PageLink(T["digishop.shop.title"], "/shop"), new PageLink(T["digishop.cart.title"], "/shop/cart"), new PageLink(T["digishop.checkout.title"], "/shop/checkout") };
@@ -52,8 +45,7 @@ namespace DigiShop
 
             body.Append("<div class=\"shop-checkout-layout\">");
             body.Append("<div class=\"shop-checkout-main\">");
-            body.Append($"<form method=\"get\" action=\"/shop/checkout\" class=\"shop-country\"><label for=\"shop-country-pick\">{E(T["digishop.checkout.country"])}</label><div class=\"shop-inline\"><input id=\"shop-country-pick\" name=\"country\" value=\"{E(country)}\" maxlength=\"2\" dir=\"ltr\" autocomplete=\"country\" /><button type=\"submit\" class=\"shop-button shop-button-quiet\">{E(T["digishop.checkout.updateCountry"])}</button></div><p class=\"shop-help\">{E(T["digishop.checkout.countryHelp"])}</p></form>");
-            body.Append($"<form method=\"post\" action=\"/shop/checkout\" class=\"shop-checkout\" novalidate>{Field(http)}<input type=\"hidden\" name=\"country\" value=\"{E(country)}\" />");
+            body.Append($"<form method=\"post\" action=\"/shop/checkout\" class=\"shop-checkout\" novalidate>{Field(http)}");
 
             void Input(string key, string label, string value, string type = "text", bool required = false, string dir = "auto", string autocomplete = "")
             {
@@ -121,7 +113,6 @@ namespace DigiShop
             body.Append("</div>");
 
             var checkoutData = TotalsData(totals);
-            checkoutData["country"] = country;
             checkoutData["name"] = values?.Name ?? signedIn;
             checkoutData["values"] = new Dictionary<string, object?>
             {
@@ -133,9 +124,8 @@ namespace DigiShop
             checkoutData["errorField"] = errorField;
             checkoutData["needsShipping"] = view.NeedsShipping;
             checkoutData["placeUrl"] = "/shop/checkout";
-            checkoutData["countryUrl"] = "/shop/checkout";
             checkoutData["blocked"] = blocked;
-            checkoutData["fields"] = new[] { "name", "email", "phone", "address", "city", "region", "postalCode", "notes", "country", "shippingMethodId", "gatewayId" };
+            checkoutData["fields"] = new[] { "name", "email", "phone", "address", "city", "region", "postalCode", "notes", "shippingMethodId", "gatewayId" };
             checkoutData["shippingMethods"] = Rows(methods, method => new Dictionary<string, object?>
             {
                 ["id"] = method.Id,
@@ -154,7 +144,7 @@ namespace DigiShop
             await Render(http, new[] { "checkout" }, T["digishop.checkout.title"], body.ToString(), checkoutData, problem == null ? 200 : StatusCodes.Status422UnprocessableEntity, robots: "noindex,nofollow", crumbs: crumbs);
         }
 
-        private static string BaseUrl(HttpContext http) => $"{http.Request.Scheme}://{http.Request.Host}";
+        private string BaseUrl(HttpContext http) => _context.Pages.SiteUrl(http).TrimEnd('/');
 
         private async Task PlaceOrderAsync(HttpContext http)
         {
@@ -169,7 +159,7 @@ namespace DigiShop
             }
             var checkout = new CheckoutForm(
                 Value("name", 120), Value("email", 200), Value("phone", 50), Value("address", 300),
-                Value("city", 120), Value("region", 120), Value("postalCode", 20), Value("country", 2),
+                Value("city", 120), Value("region", 120), Value("postalCode", 20),
                 Value("notes", 1000), FormInt(form, "shippingMethodId"), Value("gatewayId", 60));
 
             var cart = await CartFor(http, true);
@@ -318,7 +308,7 @@ namespace DigiShop
                 body.Append($"<li><span class=\"shop-mini-name\" dir=\"auto\">{E(item.Name)} <small>× {E(T.Number(item.Quantity))}</small></span><strong>{E(_shop.FormatMoney(item.LineTotal))}</strong></li>");
             body.Append("</ul>");
             if (order.Address.Length > 0)
-                body.Append($"<h2>{E(T["digishop.checkout.address"])}</h2><address dir=\"auto\">{E(order.CustomerName)}<br />{E(order.Address)}<br />{E(order.City)} {E(order.Region)} {E(order.PostalCode)}<br />{E(order.Country)}</address>");
+                body.Append($"<h2>{E(T["digishop.checkout.address"])}</h2><address dir=\"auto\">{E(order.CustomerName)}<br />{E(order.Address)}<br />{E(order.City)} {E(order.Region)} {E(order.PostalCode)}</address>");
             body.Append("</section><aside class=\"shop-summary\">");
             body.Append(TotalsTable(new Totals(order.Subtotal, order.Discount, order.Shipping, order.Tax, order.Total, null)));
             body.Append($"<a class=\"shop-button shop-button-block shop-button-quiet\" href=\"/shop\">{E(T["digishop.shop.back"])}</a></aside></div>");

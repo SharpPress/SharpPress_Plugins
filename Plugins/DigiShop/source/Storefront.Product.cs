@@ -71,7 +71,7 @@ namespace DigiShop
             body.Append($"<p class=\"shop-buy-price\">{PriceHtml(item)}</p>");
             if (product.IsOnSale(now) && product.SaleEndsAt is { } ends)
             {
-                var iso = ends.ToString("o", CultureInfo.InvariantCulture);
+                var iso = Iso(ends);
                 body.Append($"<p class=\"shop-countdown\" data-countdown=\"{E(iso)}\"><span>{E(T["digishop.product.saleEnds"])}</span> <time datetime=\"{E(iso)}\">{E(T.Date(ends, "g"))}</time></p>");
             }
 

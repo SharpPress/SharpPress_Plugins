@@ -8,9 +8,6 @@ namespace DigiShop
         [Display(Name = "digishop.settings.currency")]
         public string Currency { get; set; } = "USD";
 
-        [Display(Name = "digishop.settings.country")]
-        public string Country { get; set; } = "US";
-
         [Display(Name = "digishop.settings.lowStock")]
         public int LowStockThreshold { get; set; } = 5;
 
@@ -34,6 +31,26 @@ namespace DigiShop
             ["TRY"] = ("₺", 2),
             ["AED"] = ("د.إ", 2)
         };
+
+        private static readonly Dictionary<string, string> Aliases = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["ریال"] = "IRR",
+            ["ريال"] = "IRR",
+            ["rial"] = "IRR",
+            ["تومان"] = "IRT",
+            ["تومن"] = "IRT",
+            ["toman"] = "IRT",
+            ["$"] = "USD",
+            ["€"] = "EUR"
+        };
+
+        public static string Normalize(string? currency)
+        {
+            var value = (currency ?? string.Empty).Trim();
+            if (value.Length == 0)
+                return "USD";
+            return Aliases.TryGetValue(value, out var code) ? code : value.ToUpperInvariant();
+        }
 
         public static int Digits(string currency) => Known.TryGetValue(currency, out var known) ? known.Digits : 2;
 

@@ -189,11 +189,6 @@
                 <input id="s-free" name="freeOver" type="number" step="any" min="0" value="0" dir="ltr" />
             </div>
             <div class="field">
-                <label for="s-countries">@t["digishop.setup.countries"]</label>
-                <input id="s-countries" name="countries" placeholder="US, CA" dir="ltr" />
-                <p class="field-help">@t["digishop.setup.countriesHelp"]</p>
-            </div>
-            <div class="field">
                 <label for="s-order">@t["digishop.setup.order"]</label>
                 <input id="s-order" name="sortOrder" type="number" value="0" dir="ltr" />
             </div>
@@ -204,14 +199,13 @@
     {
         <div class="table-container">
             <table class="table-stack">
-                <thead><tr><th>@t["digishop.setup.name"]</th><th>@t["digishop.setup.cost"]</th><th>@t["digishop.setup.countries"]</th><th>@t["digishop.common.status"]</th><th>@t["digishop.common.actions"]</th></tr></thead>
+                <thead><tr><th>@t["digishop.setup.name"]</th><th>@t["digishop.setup.cost"]</th><th>@t["digishop.common.status"]</th><th>@t["digishop.common.actions"]</th></tr></thead>
                 <tbody>
                     @foreach (var method in Model.Shipping)
                     {
                         <tr>
                             <td class="cell-title" dir="auto">@method.Name</td>
-                            <td data-label="@t["digishop.setup.cost"]">@Model.Shop.FormatMoney(method.Cost)@(method.Kind == ShippingKind.PerKilogram ? " / kg" : "")@(method.FreeOver > 0 ? " Â· " + t.Get("digishop.setup.freeOverShort", new { amount = Model.Shop.FormatMoney(method.FreeOver) }) : "")</td>
-                            <td data-label="@t["digishop.setup.countries"]" dir="ltr">@(string.IsNullOrEmpty(method.Countries) ? t["digishop.setup.everywhere"] : method.Countries)</td>
+                            <td data-label="@t["digishop.setup.cost"]">@Model.Shop.FormatMoney(method.Cost)@(method.Kind == ShippingKind.PerKilogram ? " / kg" : "")@(method.FreeOver > 0 ? " · " + t.Get("digishop.setup.freeOverShort", new { amount = Model.Shop.FormatMoney(method.FreeOver) }) : "")</td>
                             <td data-label="@t["digishop.common.status"]"><span class="badge @(method.IsActive ? "badge-success" : "")">@t[method.IsActive ? "digishop.common.on" : "digishop.common.off"]</span></td>
                             <td>
                                 <div class="actions">
@@ -236,14 +230,6 @@
                 <input id="x-name" name="name" maxlength="120" dir="auto" />
             </div>
             <div class="field">
-                <label for="x-country">@t["digishop.setup.country"]</label>
-                <input id="x-country" name="country" maxlength="2" placeholder="US" dir="ltr" />
-            </div>
-            <div class="field">
-                <label for="x-region">@t["digishop.setup.region"]</label>
-                <input id="x-region" name="region" maxlength="120" dir="auto" />
-            </div>
-            <div class="field">
                 <label for="x-rate">@t["digishop.setup.rate"]</label>
                 <input id="x-rate" name="rate" type="number" step="any" min="0" max="100" value="0" dir="ltr" />
             </div>
@@ -259,7 +245,7 @@
             {
                 <li>
                     <span dir="auto">@(string.IsNullOrEmpty(rate.Name) ? t["digishop.setup.tax"] : rate.Name)</span>
-                    <span class="cell-muted" dir="ltr">@(string.IsNullOrEmpty(rate.Country) ? t["digishop.setup.everywhere"] : rate.Country) @rate.Region Â· @t.Number(rate.Rate)%</span>
+                    <span class="cell-muted">@t.Number(rate.Rate)%@(rate.AppliesToShipping ? " · " + t["digishop.setup.taxShipping"] : "")</span>
                     <form method="post" asp-page-handler="Delete" asp-route-kind="tax" asp-route-id="@rate.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = rate.Name })">
                         <button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button>
                     </form>

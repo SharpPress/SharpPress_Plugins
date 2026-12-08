@@ -14,13 +14,13 @@
     {
       "Id": "4",
       "Name": "DigiShop",
-      "Version": "2.0.0",
+      "Version": "2.0.1",
       "Author": "SharpPress Team",
       "Description": "A complete shop: a shop front with deals and best sellers, filters and sorting, product galleries and specifications, cart, checkout, orders, coupons, shipping, tax, and payment gateways from other plugins.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/DigiShop.zip",
       "MinVersion": "2.9.3",
-      "Sha256": "7F133F6331FA49222BAFF8B75EDBBE0EDF4D818760D8078B050A60F3491B10D2"
+      "Sha256": "DEDB7E52EB3B9DEF8A53D81CE6776989D06F9226AB441D2DF19F592570153FB4"
     },
     {
       "Id": "5",

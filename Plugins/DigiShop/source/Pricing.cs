@@ -48,20 +48,7 @@ namespace DigiShop
             };
         }
 
-        public static bool ShipsTo(ShippingMethod method, string country)
-        {
-            var list = method.Countries.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            return list.Length == 0 || list.Contains(country, StringComparer.OrdinalIgnoreCase);
-        }
-
-        public static TaxRate? RateFor(IEnumerable<TaxRate> rates, string country, string region)
-            => rates
-                .Where(rate => string.IsNullOrEmpty(rate.Country) || rate.Country.Equals(country, StringComparison.OrdinalIgnoreCase))
-                .Where(rate => string.IsNullOrEmpty(rate.Region) || rate.Region.Equals(region, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(rate => (string.IsNullOrEmpty(rate.Country) ? 0 : 2) + (string.IsNullOrEmpty(rate.Region) ? 0 : 1))
-                .FirstOrDefault();
-
-        public static Totals Calculate(IReadOnlyList<PricedLine> lines, Coupon? coupon, ShippingMethod? method, TaxRate? rate, DateTime now)
+        public static Totals Calculate(IReadOnlyList<PricedLine> lines, Coupon? coupon, ShippingMethod? method, IEnumerable<TaxRate> rates, DateTime now)
         {
             var subtotal = lines.Sum(line => line.Total);
             var problem = coupon == null ? null : CouponProblem(coupon, subtotal, now);
@@ -76,8 +63,7 @@ namespace DigiShop
 
             var afterDiscount = subtotal - discount;
             var shipping = active?.Kind == CouponKind.FreeShipping ? 0 : ShippingCost(method, lines, afterDiscount);
-            var taxable = afterDiscount + (rate?.AppliesToShipping == true ? shipping : 0);
-            var tax = rate == null ? 0 : Math.Round(taxable * rate.Rate / 100m, 2);
+            var tax = rates.Sum(rate => Math.Round((afterDiscount + (rate.AppliesToShipping ? shipping : 0)) * Math.Clamp(rate.Rate, 0, 100) / 100m, 2));
             return new Totals(subtotal, discount, shipping, tax, afterDiscount + shipping + tax, problem);
         }
     }

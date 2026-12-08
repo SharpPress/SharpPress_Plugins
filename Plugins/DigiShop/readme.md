@@ -14,7 +14,9 @@ A complete shop for SharpPress 2.9.3 or newer: products with variants, stock, ga
 | `/shop/order/{number}?key=…` | Order status, reachable only with the order's private key |
 | `/admin/shop/products`, `/admin/shop/orders`, `/admin/shop/setup` | Admin pages |
 
-The shop settings (currency, country, low-stock warning, backorders, products per page) are under **Plugins → Shop Settings**, and the currency and country are asked for in the setup step after installing.
+The shop settings (currency, low-stock warning, backorders, products per page) are under **Plugins → Shop Settings**, and the currency is asked for in the setup step after installing. The currency can be a code such as `IRT`, `IRR` or `USD`, or the words تومان, ریال, Toman or Rial.
+
+DigiShop sells within one country: checkout asks for an address without a country, every active shipping method is offered, and every tax rate is added to every order. Shipping methods and tax rates are set under **Shop setup**.
 
 ## Adding a payment gateway
 
@@ -95,7 +97,7 @@ The product page adds `description` (HTML), `gallery` (image addresses, main ima
 | `shop/category`, `shop/search`, `shop/all`, `shop/list` | `kind`, `title`, `description`, `category`, `categoryUrl`, `search`, `products`, `total`, `page`, `pages`, `pager`, `prevUrl`, `nextUrl`, `categories`, `subcategories`, `facets` (list: `key`, `name`, `param`, `values` with `value`, `count`, `selected`, `url`), `sorts` (list: `name`, `label`, `selected`, `url`), `active`, `filtered`, `clearUrl`, `path`, `min`, `max`, `onSaleOnly`, `inStockOnly`, `priceFloor`, `priceCeiling`, `keep` |
 | `shop/product` | the product above |
 | `shop/cart` | `lines` (list: `key`, `name`, `option`, `fullName`, `url`, `image`, `price`, `quantity`, `quantityField`, `max`, `total`), `coupon`, `count`, totals, `updateUrl`, `checkoutUrl` |
-| `shop/checkout` | `lines`, `shippingMethods` (list: `id`, `name`, `cost`, `selected`), `gateways` (list: `id`, `name`, `description`, `selected`), `country`, `name`, `values`, `problem`, `errorField`, `needsShipping`, `blocked`, totals, `placeUrl`, `countryUrl`, `fields` |
+| `shop/checkout` | `lines`, `shippingMethods` (list: `id`, `name`, `cost`, `selected`), `gateways` (list: `id`, `name`, `description`, `selected`), `name`, `values`, `problem`, `errorField`, `needsShipping`, `blocked`, totals, `placeUrl`, `fields` |
 | `shop/order` | `number`, `status`, `statusText`, `nextText`, `failed`, `paymentMessage`, `customer`, `email`, `address`, `city`, `placed`, `progress`, `items` (list: `name`, `quantity`, `price`, `total`), totals |
 | `shop/notfound` | `title`, `products` |
 

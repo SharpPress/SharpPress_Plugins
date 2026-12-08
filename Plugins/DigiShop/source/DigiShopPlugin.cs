@@ -14,7 +14,7 @@ namespace DigiShop
         private const string SetupIcon = "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h18M3 12h18M3 17h18\"/><circle cx=\"8\" cy=\"7\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/></svg>";
 
         public string Name => "DigiShop";
-        public string Version => "2.0.0";
+        public string Version => "2.1.1";
         public string Author => "SharpPress Team";
         public string? Description => "digishop.description";
 
@@ -46,7 +46,7 @@ namespace DigiShop
             Shop = shop;
 
             context.Settings.Expose<ShopSettings>("digishop.settings.title");
-            context.Settings.Setup(nameof(ShopSettings.Currency), nameof(ShopSettings.Country));
+            context.Settings.Setup(nameof(ShopSettings.Currency));
             context.Plugins.Provide<IShop>(shop);
 
             new Storefront(context, shop).Map();

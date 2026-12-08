@@ -33,6 +33,8 @@ namespace DigiShop
         public static string SafeUrl(string? url)
             => !string.IsNullOrWhiteSpace(url) && ((url.StartsWith('/') && !url.StartsWith("//")) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) ? url : string.Empty;
 
+        public static string Iso(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture);
+
         public static string ProductUrl(Product product) => "/shop/product/" + Uri.EscapeDataString(product.Slug);
 
         public static string CategoryUrl(ShopCategory category) => "/shop/category/" + Uri.EscapeDataString(category.Slug);
@@ -237,7 +239,7 @@ namespace DigiShop
                 ["onSale"] = product.IsOnSale(now),
                 ["discount"] = product.DiscountPercent(now),
                 ["discountText"] = product.DiscountPercent(now) > 0 ? T.Get("digishop.product.percentOff", new { percent = T.Number(product.DiscountPercent(now)) }) : string.Empty,
-                ["saleEnds"] = product.IsOnSale(now) && product.SaleEndsAt is { } ends ? ends.ToString("o", CultureInfo.InvariantCulture) : string.Empty,
+                ["saleEnds"] = product.IsOnSale(now) && product.SaleEndsAt is { } ends ? Iso(ends) : string.Empty,
                 ["inStock"] = inStock,
                 ["lowStock"] = product.TrackStock && inStock && item.Stock > 0 && item.Stock <= _shop.Settings.LowStockThreshold,
                 ["stock"] = item.Stock,
@@ -291,7 +293,7 @@ namespace DigiShop
             return new Dictionary<string, object?>
             {
                 ["deals"] = ProductRows(deals),
-                ["dealsEnd"] = index.DealsEnd(SectionSize)?.ToString("o", CultureInfo.InvariantCulture) ?? string.Empty,
+                ["dealsEnd"] = index.DealsEnd(SectionSize) is { } dealsEnd ? Iso(dealsEnd) : string.Empty,
                 ["dealsUrl"] = "/shop/all?sale=1&sort=discount",
                 ["newest"] = ProductRows(index.Newest(SectionSize)),
                 ["newestUrl"] = "/shop/all?sort=newest",

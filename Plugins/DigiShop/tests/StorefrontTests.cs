@@ -5,6 +5,13 @@ namespace DigiShop.Tests
     public class StorefrontTests
     {
         [Fact]
+        public void SaleTimesAreSentAsUtc()
+        {
+            Assert.Equal("2026-12-08T23:44:31.0000000Z", Storefront.Iso(new DateTime(2026, 12, 8, 23, 44, 31, DateTimeKind.Unspecified)));
+            Assert.EndsWith("Z", Storefront.Iso(DateTime.UtcNow));
+        }
+
+        [Fact]
         public void PageNumbersShowGapsAroundTheCurrentPage()
         {
             var numbers = Storefront.PageNumbers(6, 12, page => "/p" + page);

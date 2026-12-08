@@ -3,7 +3,7 @@
     {
       "Id": "simple-blog",
       "Name": "Simple blog",
-      "Version": "1.0.0",
+      "Version": "1.0.1",
       "Author": "SharpPress Team",
       "Description": "A calm blog with a green look, a main menu and About and Contact pages.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/icon.svg",
@@ -22,7 +22,7 @@
       },
       "Widgets": {
         "sidebar": [
-          { "Type": "recent", "Title": "Recent posts", "Settings": { "count": "5" } }
+          { "Type": "recent-posts", "Title": "Recent posts", "Settings": { "count": "5" } }
         ]
       },
       "Pages": [

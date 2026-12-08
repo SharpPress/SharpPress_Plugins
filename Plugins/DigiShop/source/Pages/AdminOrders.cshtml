@@ -35,7 +35,7 @@
             }
             @if (!string.IsNullOrEmpty(order.Address))
             {
-                <dt>@t["digishop.checkout.address"]</dt><dd dir="auto">@order.Address, @order.City @order.Region @order.PostalCode, @order.Country</dd>
+                <dt>@t["digishop.checkout.address"]</dt><dd dir="auto">@order.Address، @order.City @order.Region @order.PostalCode</dd>
                 <dt>@t["digishop.checkout.shipping"]</dt><dd dir="auto">@order.ShippingMethod</dd>
             }
             <dt>@t["digishop.checkout.payment"]</dt><dd dir="ltr">@order.GatewayId @(string.IsNullOrEmpty(order.TransactionId) ? "" : "· " + order.TransactionId)</dd>

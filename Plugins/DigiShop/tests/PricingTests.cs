@@ -33,7 +33,7 @@ namespace DigiShop.Tests
             var flat = new ShippingMethod { Kind = ShippingKind.Flat, Cost = 5 };
             var rate = new TaxRate { Rate = 10, AppliesToShipping = true };
 
-            var totals = Pricing.Calculate(lines, percent, flat, rate, Now);
+            var totals = Pricing.Calculate(lines, percent, flat, new[] { rate }, Now);
             Assert.Equal(50m, totals.Subtotal);
             Assert.Equal(5m, totals.Discount);
             Assert.Equal(5m, totals.Shipping);
@@ -45,11 +45,11 @@ namespace DigiShop.Tests
             Assert.Equal(0m, Pricing.ShippingCost(new ShippingMethod { Cost = 5, FreeOver = 40 }, lines, 45));
             Assert.Equal(0m, Pricing.ShippingCost(flat, new[] { Line(10, 1, shipping: false) }, 10));
 
-            var free = Pricing.Calculate(lines, new Coupon { Kind = CouponKind.FreeShipping }, flat, null, Now);
+            var free = Pricing.Calculate(lines, new Coupon { Kind = CouponKind.FreeShipping }, flat, Array.Empty<TaxRate>(), Now);
             Assert.Equal(0m, free.Shipping);
             Assert.Equal(50m, free.Total);
 
-            var fixedOff = Pricing.Calculate(lines, new Coupon { Kind = CouponKind.Fixed, Amount = 500 }, null, null, Now);
+            var fixedOff = Pricing.Calculate(lines, new Coupon { Kind = CouponKind.Fixed, Amount = 500 }, null, Array.Empty<TaxRate>(), Now);
             Assert.Equal(50m, fixedOff.Discount);
             Assert.Equal(0m, fixedOff.Total);
         }
@@ -58,29 +58,28 @@ namespace DigiShop.Tests
         public void BadCouponsAreIgnoredWithAReason()
         {
             var lines = new[] { Line(20, 1) };
-            Assert.Equal("digishop.coupon.expired", Pricing.Calculate(lines, new Coupon { Amount = 10, ExpiresAt = Now.AddDays(-1) }, null, null, Now).CouponProblem);
+            Assert.Equal("digishop.coupon.expired", Pricing.Calculate(lines, new Coupon { Amount = 10, ExpiresAt = Now.AddDays(-1) }, null, Array.Empty<TaxRate>(), Now).CouponProblem);
             Assert.Equal("digishop.coupon.usedUp", Pricing.CouponProblem(new Coupon { UsageLimit = 1, Used = 1 }, 20, Now));
             Assert.Equal("digishop.coupon.minimum", Pricing.CouponProblem(new Coupon { MinimumSubtotal = 30 }, 20, Now));
             Assert.Equal("digishop.coupon.invalid", Pricing.CouponProblem(null, 20, Now));
-            Assert.Equal(0m, Pricing.Calculate(lines, new Coupon { Amount = 10, IsActive = false }, null, null, Now).Discount);
+            Assert.Equal(0m, Pricing.Calculate(lines, new Coupon { Amount = 10, IsActive = false }, null, Array.Empty<TaxRate>(), Now).Discount);
         }
 
         [Fact]
-        public void TheMostSpecificTaxRateAndMatchingShippingWin()
+        public void EveryTaxRateAppliesToEveryOrder()
         {
+            var lines = new[] { Line(100, 1) };
+            var post = new ShippingMethod { Cost = 20 };
             var rates = new[]
             {
-                new TaxRate { Rate = 5 },
-                new TaxRate { Country = "US", Rate = 7 },
-                new TaxRate { Country = "US", Region = "CA", Rate = 9 }
+                new TaxRate { Name = "VAT", Rate = 9, AppliesToShipping = true },
+                new TaxRate { Name = "City", Rate = 1, Country = "US", Region = "CA" },
+                new TaxRate { Name = "Broken", Rate = 250 }
             };
-            Assert.Equal(9m, Pricing.RateFor(rates, "us", "ca")!.Rate);
-            Assert.Equal(7m, Pricing.RateFor(rates, "US", "NY")!.Rate);
-            Assert.Equal(5m, Pricing.RateFor(rates, "DE", "")!.Rate);
 
-            Assert.True(Pricing.ShipsTo(new ShippingMethod(), "IR"));
-            Assert.True(Pricing.ShipsTo(new ShippingMethod { Countries = "US, ca" }, "CA"));
-            Assert.False(Pricing.ShipsTo(new ShippingMethod { Countries = "US" }, "IR"));
+            var totals = Pricing.Calculate(lines, null, post, rates, Now);
+            Assert.Equal(10.8m + 1m + 100m, totals.Tax);
+            Assert.Equal(0m, Pricing.Calculate(lines, null, post, Array.Empty<TaxRate>(), Now).Tax);
         }
 
         [Fact]
@@ -90,15 +89,21 @@ namespace DigiShop.Tests
             Assert.Equal("۱٬۲۳۵ ریال", Money.Format(1234.5m, "IRR", CultureInfo.GetCultureInfo("fa-IR")));
             Assert.Equal("10.00 CHF", Money.Format(10m, "chf", CultureInfo.GetCultureInfo("en-US")));
             Assert.Equal(1235m, Money.Round(1234.5m, "IRR"));
+            Assert.Equal("IRR", Money.Normalize(" ریال "));
+            Assert.Equal("IRR", Money.Normalize("Rial"));
+            Assert.Equal("IRT", Money.Normalize("تومان"));
+            Assert.Equal("EUR", Money.Normalize("eur"));
+            Assert.Equal("USD", Money.Normalize(null));
+            Assert.Equal("۱۱۹٬۹۹۴ ریال", Money.Format(119994m, Money.Normalize("ريال"), CultureInfo.GetCultureInfo("fa-IR")));
         }
 
         [Fact]
         public void CheckoutFormsAreChecked()
         {
-            var good = new CheckoutForm("Sara", "sara@example.test", "", "1 Main St", "Springfield", "", "", "US", "", 1, "test");
+            var good = new CheckoutForm("Sara", "sara@example.test", "", "1 Main St", "Springfield", "", "", "", 1, "test");
             Assert.Null(ShopService.Validate(good, true));
             Assert.Equal("digishop.checkout.emailRequired", ShopService.Validate(good with { Email = "nope" }, true));
-            Assert.Equal("digishop.checkout.addressRequired", ShopService.Validate(good with { Country = "USA" }, true));
+            Assert.Equal("digishop.checkout.addressRequired", ShopService.Validate(good with { City = " " }, true));
             Assert.Null(ShopService.Validate(good with { Address = "", ShippingMethodId = 0 }, false));
             Assert.Equal("digishop.checkout.gatewayRequired", ShopService.Validate(good with { GatewayId = "" }, false));
         }

@@ -6,7 +6,7 @@ using SharpPress.Plugins;
 
 namespace DigiShop
 {
-    public sealed record CheckoutForm(string Name, string Email, string Phone, string Address, string City, string Region, string PostalCode, string Country, string Notes, int ShippingMethodId, string GatewayId);
+    public sealed record CheckoutForm(string Name, string Email, string Phone, string Address, string City, string Region, string PostalCode, string Notes, int ShippingMethodId, string GatewayId);
 
     public sealed record CartView(IReadOnlyList<PricedLine> Lines, string CouponCode)
     {
@@ -46,7 +46,7 @@ namespace DigiShop
 
         public string AssetsHead => Storefront.AssetsHead;
 
-        public string Currency => string.IsNullOrWhiteSpace(Settings.Currency) ? "USD" : Settings.Currency.Trim().ToUpperInvariant();
+        public string Currency => Money.Normalize(Settings.Currency);
 
         public string FormatMoney(decimal amount) => Money.Format(amount, Currency, CultureInfo.CurrentUICulture);
 
@@ -86,8 +86,8 @@ namespace DigiShop
         public async Task<IReadOnlyList<ShopCategory>> CategoriesAsync()
             => (await Db.GetAllAsync<ShopCategory>()).OrderBy(category => category.SortOrder).ThenBy(category => category.Name).ToList();
 
-        public async Task<IReadOnlyList<ShippingMethod>> ShippingFor(string country)
-            => (await Db.WhereAsync<ShippingMethod>(method => method.IsActive)).Where(method => Pricing.ShipsTo(method, country)).OrderBy(method => method.SortOrder).ToList();
+        public async Task<IReadOnlyList<ShippingMethod>> ShippingMethodsAsync()
+            => (await Db.WhereAsync<ShippingMethod>(method => method.IsActive)).OrderBy(method => method.SortOrder).ThenBy(method => method.Id).ToList();
 
         public IReadOnlyList<IPaymentGateway> Gateways(PaymentRequest? request = null)
             => _context.Plugins.GetAll<IPaymentGateway>().Where(gateway => request == null || gateway.IsAvailable(request)).ToList();
@@ -209,12 +209,11 @@ namespace DigiShop
             return (await Db.WhereAsync<Coupon>(coupon => coupon.IsActive)).FirstOrDefault(coupon => coupon.Code.Equals(upper, StringComparison.OrdinalIgnoreCase));
         }
 
-        public async Task<Totals> TotalsAsync(CartView view, string country, string region, int shippingMethodId)
+        public async Task<Totals> TotalsAsync(CartView view, int shippingMethodId)
         {
             var coupon = await FindCouponAsync(view.CouponCode);
-            var method = shippingMethodId > 0 ? (await ShippingFor(country)).FirstOrDefault(item => item.Id == shippingMethodId) : null;
-            var rate = Pricing.RateFor(await Db.GetAllAsync<TaxRate>(), country, region);
-            var totals = Pricing.Calculate(view.Lines, coupon, method, rate, DateTime.UtcNow);
+            var method = shippingMethodId > 0 ? (await ShippingMethodsAsync()).FirstOrDefault(item => item.Id == shippingMethodId) : null;
+            var totals = Pricing.Calculate(view.Lines, coupon, method, await Db.GetAllAsync<TaxRate>(), DateTime.UtcNow);
             return totals with
             {
                 Discount = Money.Round(totals.Discount, Currency),
@@ -237,7 +236,7 @@ namespace DigiShop
                 return "digishop.checkout.nameRequired";
             if (string.IsNullOrWhiteSpace(form.Email) || !form.Email.Contains('@') || form.Email.Length > 200)
                 return "digishop.checkout.emailRequired";
-            if (needsShipping && (string.IsNullOrWhiteSpace(form.Address) || string.IsNullOrWhiteSpace(form.City) || form.Country.Trim().Length != 2))
+            if (needsShipping && (string.IsNullOrWhiteSpace(form.Address) || string.IsNullOrWhiteSpace(form.City)))
                 return "digishop.checkout.addressRequired";
             if (needsShipping && form.ShippingMethodId <= 0)
                 return "digishop.checkout.shippingRequired";
@@ -262,8 +261,7 @@ namespace DigiShop
                 if (Gateways().All(gateway => gateway.Id != form.GatewayId))
                     return (null, "digishop.checkout.gatewayRequired");
 
-                var country = form.Country.Trim().ToUpperInvariant();
-                var methods = view.NeedsShipping ? await ShippingFor(country) : Array.Empty<ShippingMethod>();
+                var methods = view.NeedsShipping ? await ShippingMethodsAsync() : Array.Empty<ShippingMethod>();
                 var method = methods.FirstOrDefault(item => item.Id == form.ShippingMethodId);
                 if (view.NeedsShipping && method == null)
                     return (null, "digishop.checkout.shippingRequired");
@@ -274,7 +272,7 @@ namespace DigiShop
                         return (null, "digishop.cart.noStock");
                 }
 
-                var totals = await TotalsAsync(view, country, form.Region.Trim(), method?.Id ?? 0);
+                var totals = await TotalsAsync(view, method?.Id ?? 0);
                 var order = new ShopOrder
                 {
                     Number = DateTime.UtcNow.ToString("yyMMdd", CultureInfo.InvariantCulture) + "-" + NewToken(3).ToUpperInvariant(),
@@ -287,7 +285,6 @@ namespace DigiShop
                     City = form.City.Trim(),
                     Region = form.Region.Trim(),
                     PostalCode = form.PostalCode.Trim(),
-                    Country = country,
                     Notes = form.Notes.Trim(),
                     Currency = Currency,
                     Subtotal = totals.Subtotal,

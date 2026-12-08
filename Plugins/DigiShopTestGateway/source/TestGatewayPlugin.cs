@@ -14,7 +14,7 @@ namespace DigiShopTestGateway
     public class TestGatewayPlugin : IPlugin
     {
         public string Name => "DigiShop Test Gateway";
-        public string Version => "1.0.1";
+        public string Version => "1.0.2";
         public string Author => "SharpPress Team";
         public string? Description => "testpay.description";
 
@@ -75,7 +75,7 @@ namespace DigiShopTestGateway
             var t = _context.Translations;
             var order = http.Request.Query["order"].ToString();
             var returnUrl = http.Request.Query["return"].ToString();
-            var site = $"{http.Request.Scheme}://{http.Request.Host}";
+            var site = _context.Pages.SiteUrl(http).TrimEnd('/');
             var amountText = http.Request.Query["amount"].ToString();
             if (order.Length == 0
                 || !decimal.TryParse(amountText, NumberStyles.Number, CultureInfo.InvariantCulture, out var amount)
