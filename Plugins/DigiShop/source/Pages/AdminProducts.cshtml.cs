@@ -12,6 +12,8 @@ namespace DigiShop.Pages
         public IReadOnlyList<Product> Products { get; private set; } = Array.Empty<Product>();
         public IReadOnlyList<ShopCategory> Categories { get; private set; } = Array.Empty<ShopCategory>();
         public Product? Editing { get; private set; }
+        public static readonly string[] ProductTabs = { "details", "stock", "variants", "gallery", "specs" };
+        public string ActiveTab { get; private set; } = "details";
         public IReadOnlyList<ProductVariant> Variants { get; private set; } = Array.Empty<ProductVariant>();
         public IReadOnlyList<ProductImage> Images { get; private set; } = Array.Empty<ProductImage>();
         public IReadOnlyList<ProductAttribute> Attributes { get; private set; } = Array.Empty<ProductAttribute>();
@@ -20,12 +22,13 @@ namespace DigiShop.Pages
 
         public int StockOf(Product product) => ShopService.StockOf(product, AllVariants[product.Id]);
 
-        public async Task<IActionResult> OnGetAsync(int? id, bool create = false, bool lowStock = false)
+        public async Task<IActionResult> OnGetAsync(int? id, bool create = false, bool lowStock = false, string? tab = null)
         {
             if (!await IsAdminAsync())
                 return RedirectToPage("/Login");
 
             Categories = await Shop.CategoriesAsync();
+            ActiveTab = AdminTabs.Pick(tab, "details", ProductTabs);
             if (create)
                 Editing = new Product();
             else if (id is { } productId)
@@ -48,11 +51,12 @@ namespace DigiShop.Pages
             return Page();
         }
 
-        public async Task<IActionResult> OnPostSaveAsync(int id)
+        public async Task<IActionResult> OnPostSaveAsync(int id, string? tab = null)
         {
             if (!await IsAdminAsync())
                 return RedirectToPage("/Login");
 
+            var activeTab = AdminTabs.Pick(tab, "details", ProductTabs);
             var product = id > 0 ? await Db.GetAsync<Product>(id) : new Product();
             if (product == null)
                 return RedirectToPage();
@@ -62,13 +66,13 @@ namespace DigiShop.Pages
             if (name.Length == 0)
             {
                 FlashError = T["digishop.products.nameRequired"];
-                return RedirectToPage(new { id = id > 0 ? id : (int?)null, create = id == 0 });
+                return RedirectToPage(new { id = id > 0 ? id : (int?)null, create = id == 0, tab = activeTab });
             }
 
             if (!IsSafeImage(image) || Request.Form["galleryUrl"].Any(url => !IsSafeImage(url?.Trim() ?? string.Empty)))
             {
                 FlashError = T["digishop.products.badImage"];
-                return RedirectToPage(new { id = id > 0 ? id : (int?)null, create = id == 0 });
+                return RedirectToPage(new { id = id > 0 ? id : (int?)null, create = id == 0, tab = activeTab });
             }
 
             var slug = Slugify(Text("slug", 200) is { Length: > 0 } custom ? custom : name);
@@ -97,7 +101,7 @@ namespace DigiShop.Pages
             if (product.SaleStartsAt is { } starts && product.SaleEndsAt is { } ends && ends <= starts)
             {
                 FlashError = T["digishop.products.badSaleDates"];
-                return RedirectToPage(new { id = id > 0 ? id : (int?)null, create = id == 0 });
+                return RedirectToPage(new { id = id > 0 ? id : (int?)null, create = id == 0, tab = activeTab });
             }
             await Db.SaveAsync(product);
 
@@ -105,7 +109,7 @@ namespace DigiShop.Pages
             await SaveImagesAsync(product.Id);
             await SaveAttributesAsync(product.Id);
             Flash = T["digishop.products.saved"];
-            return RedirectToPage(new { id = product.Id });
+            return RedirectToPage(new { id = product.Id, tab = activeTab });
         }
 
         private async Task SaveVariantsAsync(int productId)

@@ -14,13 +14,18 @@ namespace DigiShop.Pages
         public IReadOnlyList<ShippingMethod> Shipping { get; private set; } = Array.Empty<ShippingMethod>();
         public IReadOnlyList<TaxRate> Taxes { get; private set; } = Array.Empty<TaxRate>();
 
+        public static readonly string[] Tabs = { "categories", "coupons", "shipping", "taxes" };
+
+        public string ActiveTab { get; private set; } = "categories";
+
         public ShopCategory EditingCategory { get; private set; } = new();
 
-        public async Task<IActionResult> OnGetAsync(int? category)
+        public async Task<IActionResult> OnGetAsync(int? category, string? tab)
         {
             if (!await IsAdminAsync())
                 return RedirectToPage("/Login");
 
+            ActiveTab = AdminTabs.Pick(tab, "categories", Tabs);
             Categories = await Shop.CategoriesAsync();
             if (category is { } categoryId && Categories.FirstOrDefault(item => item.Id == categoryId) is { } found)
                 EditingCategory = found;
@@ -33,13 +38,13 @@ namespace DigiShop.Pages
         private IActionResult Done(string key, string section)
         {
             Flash = T[key];
-            return Redirect("/admin/shop/setup#" + section);
+            return Redirect("/admin/shop/setup?tab=" + section);
         }
 
         private IActionResult Problem(string key, string section)
         {
             FlashError = T[key];
-            return Redirect("/admin/shop/setup#" + section);
+            return Redirect("/admin/shop/setup?tab=" + section);
         }
 
         public IEnumerable<ShopCategory> ParentChoices(ShopCategory editing)

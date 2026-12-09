@@ -4,7 +4,7 @@
 		<AssemblyName>DigiShop</AssemblyName>
 		<RootNamespace>DigiShop</RootNamespace>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
-		<Version>2.1.2</Version>
+		<Version>2.2.2</Version>
 	</PropertyGroup>
 
 	<ItemGroup>

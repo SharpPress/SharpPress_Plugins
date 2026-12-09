@@ -11,19 +11,21 @@
     <h1>@t["digishop.menu.orders"]</h1>
 </header>
 
-@if (!string.IsNullOrEmpty(Model.Flash))
-{
-    <div class="alert alert-success" role="status">@Model.Flash</div>
-}
-@if (!string.IsNullOrEmpty(Model.FlashError))
-{
-    <div class="alert alert-danger" role="alert">@Model.FlashError</div>
-}
 
 @if (order != null)
 {
+    <nav class="tabs" aria-label="@t["digishop.menu.orders"]">
+        <a class="tab" href="/admin/shop/orders">@t["digishop.menu.orders"]</a>
+        <a class="tab" href="/admin/shop/orders?number=@order.Number" aria-current="page">@t.Get("digishop.order.title", new { number = order.Number })</a>
+    </nav>
     <section class="card">
         <h2>@t.Get("digishop.order.title", new { number = order.Number })</h2>
+        <nav class="tabs" aria-label="@t["digishop.menu.orders"]">
+            <a class="tab" href="/admin/shop/orders?number=@order.Number&amp;tab=details" aria-current="@(Model.ActiveTab == "details" ? "page" : null)">@t["digishop.orders.details"]</a>
+            <a class="tab" href="/admin/shop/orders?number=@order.Number&amp;tab=items" aria-current="@(Model.ActiveTab == "items" ? "page" : null)">@t["digishop.orders.itemsAndTotals"]</a>
+            <a class="tab" href="/admin/shop/orders?number=@order.Number&amp;tab=status" aria-current="@(Model.ActiveTab == "status" ? "page" : null)">@t["digishop.orders.changeStatus"]</a>
+        </nav>
+        <div hidden="@(Model.ActiveTab != "details")">
         <dl class="details">
             <dt>@t["digishop.common.status"]</dt><dd><span class="badge">@t["digishop.status." + order.Status]</span></dd>
             <dt>@t["digishop.orders.placed"]</dt><dd>@t.Date(order.CreatedAt, "g")</dd>
@@ -48,7 +50,9 @@
                 <dt>@t["digishop.checkout.notes"]</dt><dd dir="auto">@order.Notes</dd>
             }
         </dl>
+        </div>
 
+        <div hidden="@(Model.ActiveTab != "items")">
         <div class="table-container">
             <table class="table-stack">
                 <thead>
@@ -78,7 +82,9 @@
             <dt>@t["digishop.totals.tax"]</dt><dd>@Model.Shop.FormatMoney(order.Tax)</dd>
             <dt>@t["digishop.totals.total"]</dt><dd><strong>@Model.Shop.FormatMoney(order.Total)</strong></dd>
         </dl>
+        </div>
 
+        <div hidden="@(Model.ActiveTab != "status")">
         <form method="post" asp-page-handler="Status" asp-route-number="@order.Number" class="form-actions">
             <label for="order-status">@t["digishop.orders.changeStatus"]</label>
             <select id="order-status" name="status">
@@ -90,9 +96,12 @@
             <button type="submit" class="btn btn-primary">@t["digishop.common.save"]</button>
             <a href="/admin/shop/orders" class="btn">@t["digishop.common.close"]</a>
         </form>
+        </div>
     </section>
 }
 
+@if (order == null)
+{
 <div class="filters">
     <a href="/admin/shop/orders" class="btn" aria-current="@(Model.Filter == null ? "page" : null)">@t["digishop.orders.all"]</a>
     @foreach (var status in Enum.GetValues<OrderStatus>())
@@ -132,4 +141,5 @@ else
             </tbody>
         </table>
     </div>
+}
 }

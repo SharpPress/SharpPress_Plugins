@@ -97,7 +97,7 @@
       "toShip": "سفارش‌های آمادهٔ ارسال", "lowStock": "محصولات کم‌موجودی"
     },
     "products": {
-      "new": "محصول تازه", "edit": "ویرایش محصول", "name": "نام", "slug": "نشانی وب", "price": "قیمت",
+      "details": "جزئیات", "new": "محصول تازه", "edit": "ویرایش محصول", "name": "نام", "slug": "نشانی وب", "price": "قیمت",
       "salePrice": "قیمت حراج (اختیاری)", "sku": "شناسهٔ کالا", "category": "دسته", "noCategory": "بدون دسته",
       "image": "نشانی تصویر", "summary": "خلاصهٔ کوتاه", "description": "توضیحات",
       "descriptionHelp": "HTML مجاز است.", "stockAndShipping": "موجودی و ارسال",
@@ -121,7 +121,7 @@
     },
     "orders": {
       "all": "همهٔ سفارش‌ها", "empty": "هنوز سفارشی نیست.", "number": "سفارش", "placed": "ثبت‌شده در",
-      "changeStatus": "وضعیت", "updated": "سفارش به‌روز شد.", "notFound": "این سفارش دیگر وجود ندارد."
+      "changeStatus": "وضعیت", "details": "جزئیات", "itemsAndTotals": "کالاها و جمع کل", "updated": "سفارش به‌روز شد.", "notFound": "این سفارش دیگر وجود ندارد."
     },
     "setup": {
       "categories": "دسته‌ها", "coupons": "کدهای تخفیف", "shipping": "روش‌های ارسال", "taxes": "نرخ‌های مالیات",

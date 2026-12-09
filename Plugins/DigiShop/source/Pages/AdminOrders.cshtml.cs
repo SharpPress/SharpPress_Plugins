@@ -13,8 +13,10 @@ namespace DigiShop.Pages
         public ShopOrder? Order { get; private set; }
         public IReadOnlyList<ShopOrderItem> Items { get; private set; } = Array.Empty<ShopOrderItem>();
         public OrderStatus? Filter { get; private set; }
+        public static readonly string[] OrderTabs = { "details", "items", "status" };
+        public string ActiveTab { get; private set; } = "details";
 
-        public async Task<IActionResult> OnGetAsync(string? number, OrderStatus? status)
+        public async Task<IActionResult> OnGetAsync(string? number, OrderStatus? status, string? tab = null)
         {
             if (!await IsAdminAsync())
                 return RedirectToPage("/Login");
@@ -26,6 +28,7 @@ namespace DigiShop.Pages
                     Items = await Shop.OrderItemsAsync(Order.Id);
             }
 
+            ActiveTab = AdminTabs.Pick(tab, "details", OrderTabs);
             Filter = status;
             Orders = (await Db.GetAllAsync<ShopOrder>())
                 .Where(order => status == null || order.Status == status)
@@ -44,7 +47,7 @@ namespace DigiShop.Pages
                 FlashError = T["digishop.orders.notFound"];
             else
                 Flash = T["digishop.orders.updated"];
-            return RedirectToPage(new { number });
+            return RedirectToPage(new { number, tab = "status" });
         }
     }
 }

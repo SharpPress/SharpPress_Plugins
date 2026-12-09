@@ -97,7 +97,7 @@
       "toShip": "Orders to ship", "lowStock": "Products low on stock"
     },
     "products": {
-      "new": "New product", "edit": "Edit product", "name": "Name", "slug": "Web address", "price": "Price",
+      "details": "Details", "new": "New product", "edit": "Edit product", "name": "Name", "slug": "Web address", "price": "Price",
       "salePrice": "Sale price (optional)", "sku": "SKU", "category": "Category", "noCategory": "No category",
       "image": "Image address", "summary": "Short summary", "description": "Description",
       "descriptionHelp": "HTML is allowed.", "stockAndShipping": "Stock and shipping",
@@ -121,7 +121,7 @@
     },
     "orders": {
       "all": "All orders", "empty": "No orders yet.", "number": "Order", "placed": "Placed",
-      "changeStatus": "Status", "updated": "Order updated.", "notFound": "That order no longer exists."
+      "changeStatus": "Status", "details": "Details", "itemsAndTotals": "Items and totals", "updated": "Order updated.", "notFound": "That order no longer exists."
     },
     "setup": {
       "categories": "Categories", "coupons": "Coupons", "shipping": "Shipping methods", "taxes": "Tax rates",

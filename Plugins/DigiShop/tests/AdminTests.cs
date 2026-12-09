@@ -5,6 +5,28 @@ namespace DigiShop.Tests
 {
     public class AdminTests
     {
+        [Theory]
+        [InlineData(null, "categories")]
+        [InlineData("coupons", "coupons")]
+        [InlineData(" TAXES ", "taxes")]
+        [InlineData("products", "categories")]
+        public void SetupTabsOnlyAcceptKnownNames(string? tab, string expected)
+            => Assert.Equal(expected, AdminTabs.Pick(tab, "categories", AdminSetupModel.Tabs));
+
+        [Theory]
+        [InlineData("variants", "variants")]
+        [InlineData("Gallery", "gallery")]
+        [InlineData("../etc", "details")]
+        public void ProductTabsOnlyAcceptKnownNames(string? tab, string expected)
+            => Assert.Equal(expected, AdminTabs.Pick(tab, "details", AdminProductsModel.ProductTabs));
+
+        [Theory]
+        [InlineData("status", "status")]
+        [InlineData("items", "items")]
+        [InlineData(null, "details")]
+        public void OrderTabsOnlyAcceptKnownNames(string? tab, string expected)
+            => Assert.Equal(expected, AdminTabs.Pick(tab, "details", AdminOrdersModel.OrderTabs));
+
         [Fact]
         public void CategoryParentsCannotFormALoop()
         {
