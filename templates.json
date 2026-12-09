@@ -87,6 +87,7 @@
       "Plugins": [
         {
           "Name": "DigiShop",
+          "MinVersion": "2.1.1",
           "Settings": { "Currency": "IRT" },
           "SkipSetup": true,
           "Content": {
@@ -208,6 +209,7 @@
       "Plugins": [
         {
           "Name": "DigiShop",
+          "MinVersion": "2.1.1",
           "Settings": { "Currency": "IRT" },
           "SkipSetup": true,
           "Content": {
