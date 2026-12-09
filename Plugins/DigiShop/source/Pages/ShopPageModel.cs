@@ -66,9 +66,9 @@ namespace DigiShop.Pages
         protected bool Bool(string key) => Request.Form[key].Contains("true");
 
         protected DateTime? Date(string key)
-            => DateTime.TryParse(Request.Form[key], CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var value) ? value : null;
+            => DateTime.TryParse(Request.Form[key], CultureInfo.InvariantCulture, DateTimeStyles.None, out var value) ? SharpPress.Localization.SiteTime.FromSite(value) : null;
 
-        public static string DateValue(DateTime? value) => value is { } date ? date.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture) : string.Empty;
+        public static string DateValue(DateTime? value) => SharpPress.Localization.SiteTime.Input(value);
 
         protected string Item(string key, int index, int max)
         {

@@ -112,7 +112,7 @@ namespace DigiShop.Pages
             if (kind == CouponKind.Percent && amount > 100)
                 return Problem("digishop.setup.percentTooHigh", "coupons");
 
-            DateTime? expires = DateTime.TryParse(Request.Form["expiresAt"], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out var date) ? date.Date.AddDays(1).AddTicks(-1) : null;
+            DateTime? expires = DateTime.TryParse(Request.Form["expiresAt"], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date) ? SharpPress.Localization.SiteTime.FromSite(date.Date.AddDays(1)).AddTicks(-1) : null;
             await Db.SaveAsync(new Coupon
             {
                 Code = code,
