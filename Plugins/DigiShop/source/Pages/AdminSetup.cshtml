@@ -1,4 +1,4 @@
-﻿@page "/admin/shop/setup"
+@page "/admin/shop/setup"
 @model DigiShop.Pages.AdminSetupModel
 @{
     Layout = "_AdminLayout";
@@ -12,13 +12,13 @@
 </header>
 
 <nav class="tabs" aria-label="@t["digishop.menu.setup"]">
-    <a class="tab" href="/admin/shop/setup?tab=categories" aria-current="@(Model.ActiveTab == "categories" ? "page" : null)">@t["digishop.setup.categories"]</a>
-    <a class="tab" href="/admin/shop/setup?tab=coupons" aria-current="@(Model.ActiveTab == "coupons" ? "page" : null)">@t["digishop.setup.coupons"]</a>
-    <a class="tab" href="/admin/shop/setup?tab=shipping" aria-current="@(Model.ActiveTab == "shipping" ? "page" : null)">@t["digishop.setup.shipping"]</a>
-    <a class="tab" href="/admin/shop/setup?tab=taxes" aria-current="@(Model.ActiveTab == "taxes" ? "page" : null)">@t["digishop.setup.taxes"]</a>
+    <a class="tab" href="/admin/shop/setup?tab=categories" data-tab="categories" aria-current="@(Model.ActiveTab == "categories" ? "page" : null)">@t["digishop.setup.categories"]</a>
+    <a class="tab" href="/admin/shop/setup?tab=coupons" data-tab="coupons" aria-current="@(Model.ActiveTab == "coupons" ? "page" : null)">@t["digishop.setup.coupons"]</a>
+    <a class="tab" href="/admin/shop/setup?tab=shipping" data-tab="shipping" aria-current="@(Model.ActiveTab == "shipping" ? "page" : null)">@t["digishop.setup.shipping"]</a>
+    <a class="tab" href="/admin/shop/setup?tab=taxes" data-tab="taxes" aria-current="@(Model.ActiveTab == "taxes" ? "page" : null)">@t["digishop.setup.taxes"]</a>
 </nav>
 
-<section class="card" id="categories" hidden="@(Model.ActiveTab != "categories")">
+<section class="card" id="categories" data-tab-panel="categories" hidden="@(Model.ActiveTab != "categories")">
     <h2>@t["digishop.setup.categories"]</h2>
     @{ var editingCategory = Model.EditingCategory; }
     <form method="post" asp-page-handler="Category" asp-route-id="@editingCategory.Id">
@@ -94,7 +94,7 @@
     }
 </section>
 
-<section class="card" id="coupons" hidden="@(Model.ActiveTab != "coupons")">
+<section class="card" id="coupons" data-tab-panel="coupons" hidden="@(Model.ActiveTab != "coupons")">
     <h2>@t["digishop.setup.coupons"]</h2>
     <form method="post" asp-page-handler="Coupon">
         <div class="field-row">
@@ -159,7 +159,7 @@
     }
 </section>
 
-<section class="card" id="shipping" hidden="@(Model.ActiveTab != "shipping")">
+<section class="card" id="shipping" data-tab-panel="shipping" hidden="@(Model.ActiveTab != "shipping")">
     <h2>@t["digishop.setup.shipping"]</h2>
     <form method="post" asp-page-handler="Shipping">
         <div class="field-row">
@@ -219,7 +219,7 @@
     }
 </section>
 
-<section class="card" id="taxes" hidden="@(Model.ActiveTab != "taxes")">
+<section class="card" id="taxes" data-tab-panel="taxes" hidden="@(Model.ActiveTab != "taxes")">
     <h2>@t["digishop.setup.taxes"]</h2>
     <form method="post" asp-page-handler="Tax">
         <div class="field-row">

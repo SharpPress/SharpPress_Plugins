@@ -21,15 +21,16 @@
         <a class="tab" href="/admin/shop/products?@editorQuery" aria-current="page">@(editing.Id > 0 ? t["digishop.products.edit"] : t["digishop.products.new"])</a>
     </nav>
     <form method="post" asp-page-handler="Save" asp-route-id="@editing.Id" asp-route-tab="@Model.ActiveTab" class="card">
+        <input type="hidden" name="tab" value="@Model.ActiveTab" />
         <h2>@(editing.Id > 0 ? t["digishop.products.edit"] : t["digishop.products.new"])</h2>
         <nav class="tabs" aria-label="@t["digishop.menu.products"]">
-            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=details" aria-current="@(Model.ActiveTab == "details" ? "page" : null)">@t["digishop.products.details"]</a>
-            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=stock" aria-current="@(Model.ActiveTab == "stock" ? "page" : null)">@t["digishop.products.stockAndShipping"]</a>
-            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=variants" aria-current="@(Model.ActiveTab == "variants" ? "page" : null)">@t["digishop.products.variants"]</a>
-            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=gallery" aria-current="@(Model.ActiveTab == "gallery" ? "page" : null)">@t["digishop.products.gallery"]</a>
-            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=specs" aria-current="@(Model.ActiveTab == "specs" ? "page" : null)">@t["digishop.products.specs"]</a>
+            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=details" data-tab="details" aria-current="@(Model.ActiveTab == "details" ? "page" : null)">@t["digishop.products.details"]</a>
+            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=stock" data-tab="stock" aria-current="@(Model.ActiveTab == "stock" ? "page" : null)">@t["digishop.products.stockAndShipping"]</a>
+            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=variants" data-tab="variants" aria-current="@(Model.ActiveTab == "variants" ? "page" : null)">@t["digishop.products.variants"]</a>
+            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=gallery" data-tab="gallery" aria-current="@(Model.ActiveTab == "gallery" ? "page" : null)">@t["digishop.products.gallery"]</a>
+            <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=specs" data-tab="specs" aria-current="@(Model.ActiveTab == "specs" ? "page" : null)">@t["digishop.products.specs"]</a>
         </nav>
-        <div hidden="@(Model.ActiveTab != "details")">
+        <div data-tab-panel="details" hidden="@(Model.ActiveTab != "details")">
         <div class="field-row">
             <div class="field">
                 <label for="p-name">@t["digishop.products.name"]</label>
@@ -97,7 +98,7 @@
         </div>
         </div>
 
-        <fieldset class="customize-group" hidden="@(Model.ActiveTab != "stock")">
+        <fieldset class="customize-group" data-tab-panel="stock" hidden="@(Model.ActiveTab != "stock")">
             <legend>@t["digishop.products.stockAndShipping"]</legend>
             <label class="check"><input type="checkbox" name="trackStock" value="true" checked="@editing.TrackStock" /> @t["digishop.products.trackStock"]</label>
             <div class="field-row">
@@ -114,7 +115,7 @@
             <label class="check"><input type="checkbox" name="isActive" value="true" checked="@editing.IsActive" /> @t["digishop.products.active"]</label>
         </fieldset>
 
-        <fieldset class="customize-group" hidden="@(Model.ActiveTab != "variants")">
+        <fieldset class="customize-group" data-tab-panel="variants" hidden="@(Model.ActiveTab != "variants")">
             <legend>@t["digishop.products.variants"]</legend>
             <p class="field-help">@t["digishop.products.variantsHelp"]</p>
             <div class="table-container">
@@ -142,7 +143,7 @@
             </div>
         </fieldset>
 
-        <fieldset class="customize-group" hidden="@(Model.ActiveTab != "gallery")">
+        <fieldset class="customize-group" data-tab-panel="gallery" hidden="@(Model.ActiveTab != "gallery")">
             <legend>@t["digishop.products.gallery"]</legend>
             <p class="field-help">@t["digishop.products.galleryHelp"]</p>
             <div class="table-container">
@@ -166,7 +167,7 @@
             </div>
         </fieldset>
 
-        <fieldset class="customize-group" hidden="@(Model.ActiveTab != "specs")">
+        <fieldset class="customize-group" data-tab-panel="specs" hidden="@(Model.ActiveTab != "specs")">
             <legend>@t["digishop.products.specs"]</legend>
             <p class="field-help">@t["digishop.products.specsHelp"]</p>
             <div class="table-container">

@@ -42,7 +42,7 @@ namespace DigiShop
                 {
                     body.Append($"<ul class=\"shop-thumbs\" aria-label=\"{E(T["digishop.product.photos"])}\">");
                     for (var i = 0; i < gallery.Count; i++)
-                        body.Append($"<li><a href=\"{E(gallery[i])}\" data-gallery-thumb aria-current=\"{(i == 0 ? "true" : "false")}\" aria-label=\"{E(T.Get("digishop.product.photo", new { number = T.Number(i + 1) }))}\"><img src=\"{E(gallery[i])}\" alt=\"\" width=\"80\" height=\"80\" loading=\"lazy\" decoding=\"async\" /></a></li>");
+                        body.Append($"<li><a href=\"{E(gallery[i])}\" data-gallery-thumb hx-boost=\"false\" aria-current=\"{(i == 0 ? "true" : "false")}\" aria-label=\"{E(T.Get("digishop.product.photo", new { number = T.Number(i + 1) }))}\"><img src=\"{E(gallery[i])}\" alt=\"\" width=\"80\" height=\"80\" loading=\"lazy\" decoding=\"async\" /></a></li>");
                     body.Append("</ul>");
                 }
             }
@@ -84,7 +84,7 @@ namespace DigiShop
 
             if (inStock)
             {
-                body.Append($"<form method=\"post\" action=\"/shop/cart/add\" class=\"shop-buy\" id=\"shop-buy\" data-shop-add>{Field(http)}<input type=\"hidden\" name=\"productId\" value=\"{product.Id}\" />");
+                body.Append($"<form method=\"post\" action=\"/shop/cart/add\" class=\"shop-buy\" id=\"shop-buy\" data-shop-add hx-boost=\"false\">{Field(http)}<input type=\"hidden\" name=\"productId\" value=\"{product.Id}\" />");
                 if (item.Variants.Count > 0)
                 {
                     body.Append($"<fieldset class=\"shop-variants\"><legend>{E(T["digishop.product.option"])}</legend>");

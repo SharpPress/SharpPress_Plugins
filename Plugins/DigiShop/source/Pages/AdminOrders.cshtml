@@ -21,11 +21,11 @@
     <section class="card">
         <h2>@t.Get("digishop.order.title", new { number = order.Number })</h2>
         <nav class="tabs" aria-label="@t["digishop.menu.orders"]">
-            <a class="tab" href="/admin/shop/orders?number=@order.Number&amp;tab=details" aria-current="@(Model.ActiveTab == "details" ? "page" : null)">@t["digishop.orders.details"]</a>
-            <a class="tab" href="/admin/shop/orders?number=@order.Number&amp;tab=items" aria-current="@(Model.ActiveTab == "items" ? "page" : null)">@t["digishop.orders.itemsAndTotals"]</a>
-            <a class="tab" href="/admin/shop/orders?number=@order.Number&amp;tab=status" aria-current="@(Model.ActiveTab == "status" ? "page" : null)">@t["digishop.orders.changeStatus"]</a>
+            <a class="tab" href="/admin/shop/orders?number=@order.Number&amp;tab=details" data-tab="details" aria-current="@(Model.ActiveTab == "details" ? "page" : null)">@t["digishop.orders.details"]</a>
+            <a class="tab" href="/admin/shop/orders?number=@order.Number&amp;tab=items" data-tab="items" aria-current="@(Model.ActiveTab == "items" ? "page" : null)">@t["digishop.orders.itemsAndTotals"]</a>
+            <a class="tab" href="/admin/shop/orders?number=@order.Number&amp;tab=status" data-tab="status" aria-current="@(Model.ActiveTab == "status" ? "page" : null)">@t["digishop.orders.changeStatus"]</a>
         </nav>
-        <div hidden="@(Model.ActiveTab != "details")">
+        <div data-tab-panel="details" hidden="@(Model.ActiveTab != "details")">
         <dl class="details">
             <dt>@t["digishop.common.status"]</dt><dd><span class="badge">@t["digishop.status." + order.Status]</span></dd>
             <dt>@t["digishop.orders.placed"]</dt><dd>@t.Date(order.CreatedAt, "g")</dd>
@@ -52,7 +52,7 @@
         </dl>
         </div>
 
-        <div hidden="@(Model.ActiveTab != "items")">
+        <div data-tab-panel="items" hidden="@(Model.ActiveTab != "items")">
         <div class="table-container">
             <table class="table-stack">
                 <thead>
@@ -84,7 +84,7 @@
         </dl>
         </div>
 
-        <div hidden="@(Model.ActiveTab != "status")">
+        <div data-tab-panel="status" hidden="@(Model.ActiveTab != "status")">
         <form method="post" asp-page-handler="Status" asp-route-number="@order.Number" class="form-actions">
             <label for="order-status">@t["digishop.orders.changeStatus"]</label>
             <select id="order-status" name="status">
