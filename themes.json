@@ -7,10 +7,11 @@
       "Author": "SharpPress Team",
       "Description": "A calm and warm journal look with serif headings, a welcome section, category sections and an editorial post list.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/icon.svg",
-      "Screenshot": "",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/screenshot.png",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/forest.zip",
       "MinVersion": "2.8.3",
-      "Sha256": "9EA463678C008143F5ACEF8273A792CDAB0BA01A159B583058E9F4ECBF4C5656"
+      "Sha256": "9EA463678C008143F5ACEF8273A792CDAB0BA01A159B583058E9F4ECBF4C5656",
+      "Translations": { "fa": { "Name": "جنگل", "Description": "ظاهری آرام و گرم مثل یک دفترچه، با تیترهای سریف، بخش خوش‌آمد، بخش دسته‌ها و فهرست نوشته‌های مجله‌ای." } }
     },
     {
       "Id": "redstore",
@@ -19,11 +20,12 @@
       "Author": "SharpPress Team",
       "Description": "A shop-only marketplace theme for DigiShop: red brand color, search-led header, category strip, deals rail with a countdown, dense product cards and a bottom bar on phones.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/icon.svg",
-      "Screenshot": "",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/screenshot.png",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/redstore.zip",
       "MinVersion": "2.11.3",
       "Requires": { "DigiShop": "2.0.0" },
-      "Sha256": "12977EF7989B0D7F8597936B390BE541626B28BCB9A3D35767E6C5C4AAD766A3"
+      "Sha256": "12977EF7989B0D7F8597936B390BE541626B28BCB9A3D35767E6C5C4AAD766A3",
+      "Translations": { "fa": { "Name": "ردستور", "Description": "پوستهٔ فروشگاهی ویژهٔ دیجی‌شاپ: رنگ قرمز، سربرگ با جست‌وجوی بزرگ، نوار دسته‌ها، نوار پیشنهادهای ویژه با شمارش معکوس، کارت‌های فشردهٔ کالا و نوار پایین در گوشی." } }
     }
   ]
 }

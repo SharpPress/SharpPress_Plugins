@@ -9,7 +9,8 @@
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/HookIt/icon.png",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/HookIt/HookIt.zip",
       "MinVersion": "2.5.3",
-      "Sha256": "E3DE008369E8E9C9D4EE3414A77D5A940710D29AA7DB74A592E3ECF922A6BBBB"
+      "Sha256": "E3DE008369E8E9C9D4EE3414A77D5A940710D29AA7DB74A592E3ECF922A6BBBB",
+      "Translations": { "fa": { "Name": "HookIt", "Description": "هر بار که رویدادی در شارپ‌پرس رخ می‌دهد، یک وب‌هوک به هر نشانی که بخواهید بفرستید." } }
     },
     {
       "Id": "4",
@@ -20,7 +21,8 @@
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/DigiShop.zip",
       "MinVersion": "2.11.3",
-      "Sha256": "EAC528AA93062BA65D66EDC8E1A014D603D2BEDCFC184D164B2920B988D74BA5"
+      "Sha256": "EAC528AA93062BA65D66EDC8E1A014D603D2BEDCFC184D164B2920B988D74BA5",
+      "Translations": { "fa": { "Name": "دیجی‌شاپ", "Description": "یک فروشگاه کامل: ویترین با پیشنهادهای ویژه و پرفروش‌ها، فیلتر و مرتب‌سازی، گالری و مشخصات کالا، سبد خرید، تسویه حساب، سفارش‌ها، کد تخفیف، ارسال، مالیات و درگاه‌های پرداخت از افزونه‌های دیگر." } }
     },
     {
       "Id": "5",
@@ -32,7 +34,8 @@
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShopTestGateway/DigiShopTestGateway.zip",
       "MinVersion": "2.11.3",
       "Sha256": "C23358A0B21F34FA7B2437F8B765EA8C19BC6767ADFC60D919842C0BBC8CDE6E",
-      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.1.1" } ]
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.1.1" } ],
+      "Translations": { "fa": { "Name": "درگاه آزمایشی دیجی‌شاپ", "Description": "پرداخت کارتی ساختگی برای امتحان تسویه حساب دیجی‌شاپ. در فروشگاه واقعی آن را خاموش کنید." } }
     }
   ]
 }
