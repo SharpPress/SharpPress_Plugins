@@ -1,0 +1,41 @@
+{
+  "theme": {
+    "redstore": {
+      "name": "RedStore",
+      "description": "A marketplace shopping theme for DigiShop with a search-led header, category strip, deals rail with a countdown, dense product cards and a bottom bar on phones.",
+      "primary": "Brand color (buttons, prices on sale)",
+      "home": "Store home",
+      "footer": "Footer",
+      "empty": "The store has no products yet.",
+      "heroImage": "Banner image (about 1336 × 400)",
+      "heroLink": "Banner link",
+      "heroAlt": "Banner image description",
+      "showCategories": "Show the category strip",
+      "showDeals": "Show the deals rail",
+      "dealsTitle": "Deals heading",
+      "showNewest": "Show newest products",
+      "showBestSellers": "Show best sellers",
+      "showFeatured": "Show picked for you",
+      "trust1": "Footer promise 1",
+      "trust2": "Footer promise 2",
+      "trust3": "Footer promise 3",
+      "trust4": "Footer promise 4",
+      "searchShop": "Search products",
+      "categories": "Categories",
+      "cart": "Cart",
+      "cartCount": "Cart, {count} items",
+      "account": "My account",
+      "signIn": "Sign in",
+      "quickNav": "Quick links",
+      "deals": "Today's deals",
+      "endsIn": "Ends in",
+      "seeAll": "See all",
+      "featured": "Picked for you",
+      "newest": "Newest",
+      "bestSellers": "Best sellers",
+      "browseAll": "Browse all products",
+      "soldOut": "Sold out",
+      "wasPrice": "Was "
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="@Model.Lang" dir="@Model.Dir">
+<head>
+    @{ await IncludeAsync("partials/head.cshtml", Model); }
+</head>
+<body class="theme-default theme-@Model.ThemeId layout-default @Model.BodyClass">
+    @{ await IncludeAsync("partials/announcement.cshtml", Model); }
+    @{ await IncludeAsync("partials/header.cshtml", Model); }
+
+    <div class="container site-body">
+        <main class="site-main" id="content" tabindex="-1">
+            @Raw(Model.Body)
+        </main>
+    </div>
+
+    @{ await IncludeAsync("partials/footer.cshtml", Model); }
+</body>
+</html>

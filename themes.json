@@ -11,6 +11,19 @@
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/forest.zip",
       "MinVersion": "2.8.3",
       "Sha256": "9EA463678C008143F5ACEF8273A792CDAB0BA01A159B583058E9F4ECBF4C5656"
+    },
+    {
+      "Id": "redstore",
+      "Name": "RedStore",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A shop-only marketplace theme for DigiShop: red brand color, search-led header, category strip, deals rail with a countdown, dense product cards and a bottom bar on phones.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/icon.svg",
+      "Screenshot": "",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/redstore.zip",
+      "MinVersion": "2.11.3",
+      "Requires": { "DigiShop": "2.0.0" },
+      "Sha256": "12977EF7989B0D7F8597936B390BE541626B28BCB9A3D35767E6C5C4AAD766A3"
     }
   ]
 }

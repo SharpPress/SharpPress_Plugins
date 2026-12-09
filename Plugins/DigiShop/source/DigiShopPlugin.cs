@@ -48,6 +48,12 @@ namespace DigiShop
             context.Settings.Expose<ShopSettings>("digishop.settings.title");
             context.Settings.Setup(nameof(ShopSettings.Currency));
             context.Plugins.Provide<IShop>(shop);
+            context.Templates.OnApply(async template =>
+            {
+                var problems = await new ShopImporter(db).ImportAsync(template.Data);
+                shop.NotifyCatalogChanged();
+                return problems;
+            });
 
             new Storefront(context, shop).Map();
 

@@ -1,0 +1,112 @@
+@{
+    var primary = Model.Menu("primary");
+    var logo = Model.Setting("logo");
+    var isHome = Model.Template == "home" && (Model.Pager == null || Model.Pager.Page == 1);
+    var hasShop = Model.HasPlugin("DigiShop");
+    var cart = hasShop ? await Model.SharedMapAsync("digishop.cart") : new Dictionary<string, object?>();
+    var cartCount = SharpPress.Services.Themes.ThemeView.Text(cart, "count");
+    var cartCountText = SharpPress.Services.Themes.ThemeView.Text(cart, "countText");
+    var categories = hasShop && await Model.SharedAsync("digishop.categories") is IEnumerable<IReadOnlyDictionary<string, object?>> rows ? rows.ToList() : new List<IReadOnlyDictionary<string, object?>>();
+    var searchAction = hasShop ? "/shop/search" : "/search";
+    var query = Model.Archive?.Kind == "search" ? Model.Archive.Query : null;
+}
+<a class="skip-link" href="#content">@Model.T("theme.nav.skip")</a>
+<header class="site-header rs-header">
+    <div class="container rs-header-top">
+        <a class="rs-brand" href="/" rel="home" dir="auto" aria-current="@(isHome ? "page" : null)">
+            @if (!string.IsNullOrEmpty(logo))
+            {
+                <img src="@logo" alt="@Model.Site.Name" class="brand-logo" height="36" />
+            }
+            else
+            {
+                <span>@Model.Site.Name</span>
+            }
+        </a>
+        <form class="rs-search" action="@searchAction" method="get" role="search">
+            <label class="visually-hidden" for="rs-search-input">@Model.T("theme.search.label")</label>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <input id="rs-search-input" type="search" name="q" value="@query" placeholder="@Model.T(hasShop ? "theme.redstore.searchShop" : "theme.search.placeholder")" maxlength="100" />
+            <button type="submit" class="visually-hidden">@Model.T("theme.search.submit")</button>
+        </form>
+        <div class="rs-actions">
+            @if (Model.IsOn("showThemeToggle"))
+            {
+                <button type="button" class="icon-button rs-hide-small" data-theme-toggle aria-label="@Model.T("theme.toggle")" title="@Model.T("theme.toggle")">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+                </button>
+            }
+            <a class="rs-account rs-hide-small" href="@(Model.User.IsSignedIn ? "/admin" : "/login")">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                <span>@Model.T(Model.User.IsSignedIn ? "theme.redstore.account" : "theme.redstore.signIn")</span>
+            </a>
+            @if (hasShop)
+            {
+                <a class="rs-cart" href="/shop/cart" aria-label="@Model.T("theme.redstore.cartCount", new { count = string.IsNullOrEmpty(cartCountText) ? "0" : cartCountText })">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="10" cy="20" r="1.4" fill="currentColor" /><circle cx="17" cy="20" r="1.4" fill="currentColor" /></svg>
+                    @if (!string.IsNullOrEmpty(cartCount) && cartCount != "0")
+                    {
+                        <span class="rs-badge" data-cart-count>@cartCountText</span>
+                    }
+                </a>
+            }
+        </div>
+    </div>
+    <div class="rs-header-nav">
+        <div class="container rs-header-nav-inner">
+            @if (categories.Count > 0)
+            {
+                <details class="rs-categories" id="rs-categories">
+                    <summary>
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                        <span>@Model.T("theme.redstore.categories")</span>
+                    </summary>
+                    <div class="rs-categories-panel">
+                        <ul>
+                            @foreach (var category in categories)
+                            {
+                                var children = SharpPress.Services.Themes.ThemeView.ItemsOf(category, "children");
+                                <li>
+                                    <a href="@SharpPress.Services.Themes.ThemeView.Text(category, "url")" dir="auto">@SharpPress.Services.Themes.ThemeView.Text(category, "name")</a>
+                                    @if (children.Count > 0)
+                                    {
+                                        <ul>
+                                            @foreach (var child in children)
+                                            {
+                                                <li><a href="@SharpPress.Services.Themes.ThemeView.Text(child, "url")" dir="auto">@SharpPress.Services.Themes.ThemeView.Text(child, "name")</a></li>
+                                            }
+                                        </ul>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </details>
+            }
+            @if (primary.Count > 0)
+            {
+                <nav class="rs-nav" aria-label="@Model.T("theme.nav.main")">
+                    <ul>
+                        @foreach (var item in primary)
+                        {
+                            <li><a href="@item.Url" aria-current="@(item.IsCurrent ? "page" : null)">@item.Label</a></li>
+                        }
+                    </ul>
+                </nav>
+            }
+            @if (Model.Languages.Count > 1)
+            {
+                <nav class="language-switch rs-languages" aria-label="@Model.T("theme.nav.languages")">
+                    @foreach (var language in Model.Languages)
+                    {
+                        <a href="@language.Url" lang="@language.Code" hreflang="@language.Code" aria-current="@(language.IsCurrent ? "true" : null)">@language.Name</a>
+                    }
+                </nav>
+            }
+        </div>
+    </div>
+</header>
+@if (Model.HasRegion("header"))
+{
+    <div class="header-widgets"><div class="container">@Raw(Model.Region("header"))</div></div>
+}

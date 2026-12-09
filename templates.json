@@ -3,16 +3,29 @@
     {
       "Id": "simple-blog",
       "Name": "Simple blog",
-      "Version": "1.0.1",
+      "Version": "1.1.0",
       "Author": "SharpPress Team",
-      "Description": "A calm blog with a green look, a main menu and About and Contact pages.",
+      "Description": "A calm blog with a green look, a main menu, two categories, three sample posts with pictures, and About and Contact pages.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/icon.svg",
-      "MinVersion": "2.5.3",
+      "MinVersion": "2.11.3",
+      "Labels": [ "blog" ],
+      "Languages": [ "en" ],
       "Theme": {
         "Id": "forest",
         "Settings": { "showBanner": "true", "bannerText": "Welcome to my blog" }
       },
       "Plugins": [],
+      "Site": { "Tagline": "Notes from a small garden and a quiet desk", "PostsPerPage": 6 },
+      "Media": [
+        { "Name": "spring-seeds", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/simple-blog/media/spring-seeds.png", "Sha256": "432C6D067C2CCDC845401D441103506B6E62E7661133B80176A2FC2DCEFB3377", "Alt": "Tomato seedlings in small pots" },
+        { "Name": "reading-nook", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/simple-blog/media/reading-nook.png", "Sha256": "52693A4E9C6A93174269BA89F38C6365113A48DE8255A7E4D7E9E73095D79A42", "Alt": "An open book on a shelf by the window" },
+        { "Name": "harvest", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/simple-blog/media/harvest.png", "Sha256": "F3CCBC89DCFFB8AC6B088ECAED36F982F6C9AA8CAE09400CDF93EF1C4B8CABF7", "Alt": "A basket of apples and a rising sun" }
+      ],
+      "Categories": [
+        { "Name": "Garden notes", "Slug": "garden-notes", "Description": "Notes from the beds and the pots." },
+        { "Name": "Reading", "Slug": "reading", "Description": "Books and quiet corners." }
+      ],
+      "Tags": [ { "Name": "spring" }, { "Name": "autumn" } ],
       "Menus": {
         "primary": [
           { "Label": "Home", "Url": "/" },
@@ -28,6 +41,246 @@
       "Pages": [
         { "Title": "About", "Slug": "about", "Content": "<p>Write a few lines about yourself here.</p>" },
         { "Title": "Contact", "Slug": "contact", "Content": "<p>Tell visitors how to reach you.</p>" }
+      ],
+      "Posts": [
+        {
+          "Title": "Starting seeds indoors",
+          "Slug": "starting-seeds-indoors",
+          "Excerpt": "Tomatoes and basil need an early start.",
+          "Content": "<p>Fill small trays with compost, press in the seeds and keep them somewhere bright.</p><p>Water from below and wait for the first true leaves before you move them outside.</p>",
+          "Categories": [ "Garden notes" ],
+          "Tags": [ "spring" ],
+          "Image": "media:spring-seeds",
+          "Featured": true
+        },
+        {
+          "Title": "A reading corner for autumn",
+          "Slug": "reading-corner-autumn",
+          "Excerpt": "Three things that make a corner worth sitting in.",
+          "Content": "<p>A chair near a window, a lamp that does not glare and a shelf within reach.</p><p>Add a blanket and the rest of the season takes care of itself.</p>",
+          "Categories": [ "Reading" ],
+          "Tags": [ "autumn" ],
+          "Image": "media:reading-nook"
+        },
+        {
+          "Title": "Notes from the harvest",
+          "Slug": "notes-from-the-harvest",
+          "Excerpt": "What we kept, what we gave away and what we will plant again.",
+          "Content": "<p>The beans did better than expected. The squash needed more room than we gave it.</p>",
+          "Categories": [ "Garden notes" ],
+          "Tags": [ "autumn" ],
+          "Image": "media:harvest"
+        }
+      ]
+    },
+    {
+      "Id": "online-shop",
+      "Name": "Online shop",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A shop with two categories, eleven products with pictures, a shipping method and the shop as the home page. Uses DigiShop and the default theme.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
+      "MinVersion": "2.11.3",
+      "Labels": [ "shop" ],
+      "Languages": [ "fa", "en" ],
+      "Theme": { "Id": "default" },
+      "Plugins": [
+        {
+          "Name": "DigiShop",
+          "Settings": { "Currency": "IRT" },
+          "SkipSetup": true,
+          "Content": {
+            "categories": [
+              { "name": "آشپزخانه", "slug": "kitchen", "description": "ظروف، ابزار و وسایل آشپزخانه.", "sortOrder": 1 },
+              { "name": "خانه و باغ", "slug": "home-garden", "description": "گلدان، چراغ و وسایل خانه.", "sortOrder": 2 }
+            ],
+            "shippingMethods": [
+              { "name": "ارسال پستی", "kind": "flat", "cost": 40000, "freeOver": 1000000, "sortOrder": 1 }
+            ],
+            "products": [
+              { "name": "کاسه سرامیکی", "slug": "ceramic-bowl", "category": "kitchen", "summary": "کاسه‌ای سبک برای سالاد و میان‌وعده.", "description": "کاسه‌ای سرامیکی با لعاب مات، مناسب سرو سالاد، میوه و میان‌وعده.", "image": "media:bowl-ceramic", "price": 180000, "brand": "سفال", "stock": 20, "trackStock": true, "specifications": { "جنس": "سرامیک", "ظرفیت": "۵۰۰ میلی‌لیتر" } },
+              { "name": "گلدان سفالی سفید", "slug": "white-clay-vase", "category": "home-garden", "summary": "گلدانی بلند برای شاخه‌های گل.", "description": "گلدان سفالی سفید با دهانهٔ باریک، مناسب شاخه‌های گل و گیاهان کوچک.", "image": "media:ceramic-vase", "price": 650000, "brand": "سفال", "stock": 8, "trackStock": true, "specifications": { "جنس": "سفال", "ارتفاع": "۲۵ سانتی‌متر" } },
+              { "name": "چاقوی آشپزی", "slug": "chef-knife", "category": "kitchen", "summary": "تیغهٔ فولادی با دستهٔ چوبی.", "description": "چاقوی آشپزی با تیغهٔ فولادی و دستهٔ چوبی، برای برش سبزی، گوشت و نان.", "image": "media:chef-knife", "price": 720000, "salePrice": 590000, "brand": "پولاد", "stock": 12, "trackStock": true, "featured": true, "specifications": { "جنس تیغه": "فولاد", "طول تیغه": "۲۰ سانتی‌متر" } },
+              { "name": "ماگ سرامیکی", "slug": "ceramic-mug", "category": "kitchen", "summary": "ماگی بزرگ برای چای و قهوه.", "description": "ماگ سرامیکی با دستهٔ راحت و ظرفیت ۳۵۰ میلی‌لیتر.", "image": "media:mug-ceramic", "price": 210000, "brand": "سفال", "stock": 30, "trackStock": true, "specifications": { "ظرفیت": "۳۵۰ میلی‌لیتر" } },
+              { "name": "گلدان گیاه", "slug": "plant-pot", "category": "home-garden", "summary": "گلدانی ساده برای گیاهان آپارتمانی.", "description": "گلدان گیاه با زهکش، مناسب گیاهان آپارتمانی و کاکتوس.", "image": "media:plant-pot", "price": 320000, "brand": "سفال", "stock": 15, "trackStock": true, "specifications": { "جنس": "سفال" } },
+              { "name": "چراغ رومیزی", "slug": "desk-lamp", "category": "home-garden", "summary": "نور گرم برای میز کار و کتاب‌خوانی.", "description": "چراغ رومیزی با سایهٔ پارچه‌ای و نور گرم، مناسب میز کار و مطالعه.", "image": "media:desk-lamp", "price": 980000, "salePrice": 850000, "brand": "روشنا", "stock": 6, "trackStock": true, "featured": true, "specifications": { "نوع لامپ": "LED", "ارتفاع": "۴۰ سانتی‌متر" } },
+              { "name": "تخته برش چوب بلوط", "slug": "oak-cutting-board", "category": "kitchen", "summary": "تخته‌ای از چوب بلوط برای برش و سرو.", "description": "تخته برش از چوب بلوط، با سطحی صاف و دوام بالا.", "image": "media:oak-board", "price": 540000, "brand": "چوب", "stock": 10, "trackStock": true, "specifications": { "جنس": "چوب بلوط" } },
+              { "name": "کتری فلزی", "slug": "metal-kettle", "category": "kitchen", "summary": "کتری با بدنهٔ فلزی و دستهٔ عایق.", "description": "کتری فلزی با ظرفیت ۱.۵ لیتر و دستهٔ عایق.", "image": "media:kettle", "price": 1250000, "brand": "سپهر", "stock": 5, "trackStock": true, "specifications": { "ظرفیت": "۱.۵ لیتر" } },
+              { "name": "جاگلدانی چوبی", "slug": "wood-planter", "category": "home-garden", "summary": "جاگلدانی چوبی برای گیاهان کوچک.", "description": "جاگلدانی چوبی با سه جایگاه گلدان، مناسب کنار پنجره.", "image": "media:wood-planter", "price": 480000, "brand": "چوب", "stock": 9, "trackStock": true, "featured": true, "specifications": { "جنس": "چوب", "تعداد جایگاه": "۳" } },
+              { "name": "حوله پنبه‌ای", "slug": "cotton-towel", "category": "home-garden", "summary": "حوله‌ای نرم از پنبهٔ خالص.", "description": "حوله پنبه‌ای با بافت نرم و جذب بالا.", "image": "media:cotton-towel", "price": 260000, "brand": "پنبه", "stock": 40, "trackStock": true, "specifications": { "جنس": "پنبهٔ خالص" } },
+              { "name": "سینی سرو", "slug": "serving-tray", "category": "kitchen", "summary": "سینی گرد برای سرو چای و میوه.", "description": "سینی سرو گرد با لبهٔ کوتاه، مناسب چای و میوه.", "image": "media:serving-tray", "price": 390000, "brand": "سپهر", "stock": 14, "trackStock": true, "specifications": { "قطر": "۳۵ سانتی‌متر" } }
+            ]
+          }
+        }
+      ],
+      "Site": {
+        "Name": "فروشگاه من",
+        "Tagline": "خانه و آشپزخانه، با ارسال به سراسر کشور",
+        "DefaultLanguage": "fa",
+        "EnabledLanguages": [ "fa", "en" ],
+        "PostsPerPage": 12,
+        "HomePage": "/shop"
+      },
+      "Media": [
+        { "Name": "bowl-ceramic", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/bowl-ceramic.png", "Sha256": "3CE417A06B7583A30496F4849035DF03F9266E32C17F4BC0E93520792ACA055A", "Alt": "کاسهٔ سرامیکی" },
+        { "Name": "ceramic-vase", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/ceramic-vase.png", "Sha256": "22BEC3F0E3D429F6628AC2E77A8FE28069C04A6E094529AEBB3532460D062941", "Alt": "گلدان سفالی سفید" },
+        { "Name": "chef-knife", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/chef-knife.png", "Sha256": "5221823193A802E42D458E1A90538E2483E2C5A24BA66D920E11D71E3B9C1472", "Alt": "چاقوی آشپزی" },
+        { "Name": "cotton-towel", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/cotton-towel.png", "Sha256": "6EECDAE30A8B279591D624B88DBA969C81873B1A6621B39BB3A76CA2E733F65B", "Alt": "حوله پنبه‌ای" },
+        { "Name": "desk-lamp", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/desk-lamp.png", "Sha256": "1761104E1D36EB5E95AE89CA61F465C803E1A586969FF3C4FEE2FF6416EA8FE8", "Alt": "چراغ رومیزی" },
+        { "Name": "kettle", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/kettle.png", "Sha256": "1AF46B7374AA9AF3FD9F068596F44F3F94AE03789486AE0CFC9DC0E17A572BC6", "Alt": "کتری فلزی" },
+        { "Name": "mug-ceramic", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/mug-ceramic.png", "Sha256": "E30D5253A7E1F65709598244B800C1011FD2EF16A597F47889D53DC97FD22561", "Alt": "ماگ سرامیکی" },
+        { "Name": "oak-board", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/oak-board.png", "Sha256": "BEB2DC89051946F68B10EF887733737E8E688576B9F763E8169028656822B9DF", "Alt": "تخته برش چوب بلوط" },
+        { "Name": "plant-pot", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/plant-pot.png", "Sha256": "70C7BF9BD1C03C4CBF4FCED8E1A587EF135695DD62D19DAECE9B3CA92CE7B843", "Alt": "گلدان گیاه" },
+        { "Name": "serving-tray", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/serving-tray.png", "Sha256": "B9E85554094920C1127F15741B3FFA0CC143453F5CB2CAA88A9ADD5447748DFD", "Alt": "سینی سرو" },
+        { "Name": "wood-planter", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/online-shop/media/wood-planter.png", "Sha256": "E29B943EDE57464A9060C0A01672E27BB9E751EB1CCF71ACCA9C9730B4275F14", "Alt": "جاگلدانی چوبی" }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "فروشگاه", "Url": "/shop" },
+          { "Label": "همهٔ محصولات", "Url": "/shop/all" },
+          { "Label": "سبد خرید", "Url": "/shop/cart" },
+          { "Label": "درباره ما", "Url": "/page/about" }
+        ]
+      },
+      "Pages": [
+        { "Title": "درباره ما", "Slug": "about", "Content": "<p>این فروشگاه ظروف، ابزار و وسایل خانه را با ارسال به سراسر کشور عرضه می‌کند.</p>" }
+      ]
+    },
+    {
+      "Id": "business",
+      "Name": "Business",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A company site with Home, Services, About and Contact pages, using the default theme.",
+      "MinVersion": "2.11.3",
+      "Labels": [ "business" ],
+      "Languages": [ "en" ],
+      "Theme": {
+        "Id": "default",
+        "Settings": { "tagline": "Practical work, done on time", "announcement": "Free first consultation this month." }
+      },
+      "Site": {
+        "Name": "My business",
+        "Tagline": "Practical work, done on time",
+        "DefaultLanguage": "en",
+        "EnabledLanguages": [ "en" ],
+        "HomePage": "home"
+      },
+      "Menus": {
+        "primary": [
+          { "Label": "Home", "Url": "/page/home" },
+          { "Label": "Services", "Url": "/page/services" },
+          { "Label": "About", "Url": "/page/about" },
+          { "Label": "Contact", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "Home", "Slug": "home", "Content": "<p>We help small teams plan, build and look after what they need.</p><p>Tell us what you are working on and we will reply within two working days.</p>" },
+        { "Title": "Services", "Slug": "services", "Content": "<h2>Planning</h2><p>We agree the goals, the budget and the first milestone before any work starts.</p><h2>Building</h2><p>We deliver in small steps and show you each one.</p><h2>Support</h2><p>After launch we keep things running and answer your questions.</p>" },
+        { "Title": "About", "Slug": "about", "Content": "<p>Write a few lines about the company, the people and how you work.</p>" },
+        { "Title": "Contact", "Slug": "contact", "Content": "<p>Write your address, phone number and opening hours here.</p>" }
+      ]
+    },
+    {
+      "Id": "redstore-shop",
+      "Name": "RedStore shop",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A shop-only digital store in Persian: the RedStore theme, six categories with pictures, thirteen products with deals, a banner, two shipping methods and the store as the home page. Uses DigiShop.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/icon.svg",
+      "MinVersion": "2.11.3",
+      "Labels": [ "shop" ],
+      "Languages": [ "fa" ],
+      "Theme": {
+        "Id": "redstore",
+        "SkipSetup": true,
+        "Settings": {
+          "heroImage": "media:rs-hero",
+          "heroLink": "/shop/all?sale=1&sort=discount",
+          "heroAlt": "حراج کالاهای دیجیتال",
+          "dealsTitle": "پیشنهادهای ویژهٔ امروز",
+          "trust1": "ارسال سریع به سراسر کشور",
+          "trust2": "۷ روز ضمانت بازگشت کالا",
+          "trust3": "پرداخت امن اینترنتی",
+          "trust4": "ضمانت اصالت کالا"
+        }
+      },
+      "Plugins": [
+        {
+          "Name": "DigiShop",
+          "Settings": { "Currency": "IRT" },
+          "SkipSetup": true,
+          "Content": {
+            "categories": [
+              { "name": "موبایل و تبلت", "slug": "mobile", "description": "گوشی هوشمند و تبلت.", "image": "media:rs-phone-blue", "sortOrder": 1 },
+              { "name": "لپ‌تاپ", "slug": "laptop", "description": "لپ‌تاپ برای کار و درس.", "image": "media:rs-laptop", "sortOrder": 2 },
+              { "name": "صوتی", "slug": "audio", "description": "هدفون، هندزفری و اسپیکر.", "image": "media:rs-headphones", "sortOrder": 3 },
+              { "name": "ساعت هوشمند", "slug": "wearables", "description": "ساعت و مچ‌بند هوشمند.", "image": "media:rs-smartwatch", "sortOrder": 4 },
+              { "name": "لوازم جانبی", "slug": "accessories", "description": "شارژر، پاوربانک، ماوس و کیبورد.", "image": "media:rs-powerbank", "sortOrder": 5 },
+              { "name": "دوربین", "slug": "camera", "description": "دوربین عکاسی و فیلم‌برداری.", "image": "media:rs-camera", "sortOrder": 6 }
+            ],
+            "shippingMethods": [
+              { "name": "ارسال عادی", "kind": "flat", "cost": 45000, "freeOver": 2000000, "sortOrder": 1 },
+              { "name": "ارسال فوری", "kind": "flat", "cost": 120000, "sortOrder": 2 }
+            ],
+            "products": [
+              { "name": "گوشی هوشمند نوا ۸ قرمز", "slug": "nova-8-red", "category": "mobile", "summary": "صفحهٔ ۶.۵ اینچی، ۱۲۸ گیگابایت.", "description": "گوشی هوشمند با صفحهٔ ۶.۵ اینچی، حافظهٔ ۱۲۸ گیگابایت و باتری ۵۰۰۰ میلی‌آمپر ساعت.", "image": "media:rs-phone-red", "price": 18500000, "salePrice": 16900000, "brand": "نوا", "stock": 12, "trackStock": true, "featured": true, "specifications": { "صفحه": "۶.۵ اینچ", "حافظه": "۱۲۸ گیگابایت", "باتری": "۵۰۰۰ میلی‌آمپر ساعت" } },
+              { "name": "گوشی هوشمند نوا ۸ آبی", "slug": "nova-8-blue", "category": "mobile", "summary": "صفحهٔ ۶.۵ اینچی، ۲۵۶ گیگابایت.", "description": "گوشی هوشمند با صفحهٔ ۶.۵ اینچی، حافظهٔ ۲۵۶ گیگابایت و دوربین ۵۰ مگاپیکسل.", "image": "media:rs-phone-blue", "price": 21900000, "brand": "نوا", "stock": 8, "trackStock": true, "specifications": { "صفحه": "۶.۵ اینچ", "حافظه": "۲۵۶ گیگابایت", "دوربین": "۵۰ مگاپیکسل" } },
+              { "name": "تبلت آفتاب ۱۱ اینچ", "slug": "aftab-tab-11", "category": "mobile", "summary": "صفحهٔ بزرگ برای فیلم و درس.", "description": "تبلت ۱۱ اینچی با حافظهٔ ۱۲۸ گیگابایت، مناسب فیلم، کتاب و کلاس آنلاین.", "image": "media:rs-tablet", "price": 14800000, "salePrice": 12900000, "brand": "آفتاب", "stock": 6, "trackStock": true, "specifications": { "صفحه": "۱۱ اینچ", "حافظه": "۱۲۸ گیگابایت" } },
+              { "name": "لپ‌تاپ کارا ۱۵", "slug": "kara-15", "category": "laptop", "summary": "۱۶ گیگابایت رم، ۵۱۲ گیگابایت SSD.", "description": "لپ‌تاپ ۱۵.۶ اینچی با ۱۶ گیگابایت رم و حافظهٔ ۵۱۲ گیگابایت SSD، برای کار و درس.", "image": "media:rs-laptop", "price": 48500000, "brand": "کارا", "stock": 4, "trackStock": true, "featured": true, "specifications": { "صفحه": "۱۵.۶ اینچ", "رم": "۱۶ گیگابایت", "حافظه": "۵۱۲ گیگابایت SSD" } },
+              { "name": "هدفون بی‌سیم آوا", "slug": "ava-headphones", "category": "audio", "summary": "حذف نویز و ۴۰ ساعت شارژدهی.", "description": "هدفون بی‌سیم با حذف فعال نویز، بلوتوث ۵.۳ و ۴۰ ساعت شارژدهی.", "image": "media:rs-headphones", "price": 4200000, "salePrice": 3290000, "brand": "آوا", "stock": 20, "trackStock": true, "featured": true, "specifications": { "اتصال": "بلوتوث ۵.۳", "شارژدهی": "۴۰ ساعت" } },
+              { "name": "هندزفری بی‌سیم آوا مینی", "slug": "ava-mini-earbuds", "category": "audio", "summary": "سبک، با کیس شارژ.", "description": "هندزفری بی‌سیم سبک با کیس شارژ و ۲۴ ساعت شارژدهی با کیس.", "image": "media:rs-earbuds", "price": 1850000, "salePrice": 1490000, "brand": "آوا", "stock": 35, "trackStock": true, "specifications": { "اتصال": "بلوتوث ۵.۲", "شارژدهی با کیس": "۲۴ ساعت" } },
+              { "name": "اسپیکر قابل حمل موج", "slug": "moj-speaker", "category": "audio", "summary": "ضد آب، صدای بلند.", "description": "اسپیکر بلوتوثی قابل حمل، ضد آب و با ۱۲ ساعت پخش.", "image": "media:rs-speaker", "price": 2600000, "brand": "موج", "stock": 15, "trackStock": true, "specifications": { "مقاومت در برابر آب": "IPX7", "پخش": "۱۲ ساعت" } },
+              { "name": "ساعت هوشمند گام", "slug": "gam-watch", "category": "wearables", "summary": "ضربان قلب، قدم‌شمار و اعلان‌ها.", "description": "ساعت هوشمند با سنجش ضربان قلب، قدم‌شمار، پایش خواب و نمایش اعلان‌های گوشی.", "image": "media:rs-smartwatch", "price": 3900000, "salePrice": 3350000, "brand": "گام", "stock": 18, "trackStock": true, "featured": true, "specifications": { "صفحه": "۱.۸ اینچ", "شارژدهی": "۷ روز" } },
+              { "name": "پاوربانک ۲۰۰۰۰ نیرو", "slug": "niroo-powerbank", "category": "accessories", "summary": "شارژ سریع، دو خروجی.", "description": "پاوربانک ۲۰۰۰۰ میلی‌آمپر ساعت با شارژ سریع و دو خروجی USB.", "image": "media:rs-powerbank", "price": 1450000, "salePrice": 1190000, "brand": "نیرو", "stock": 40, "trackStock": true, "specifications": { "ظرفیت": "۲۰۰۰۰ میلی‌آمپر ساعت", "خروجی": "۲ عدد" } },
+              { "name": "شارژر دیواری ۳۰ وات نیرو", "slug": "niroo-charger-30w", "category": "accessories", "summary": "شارژ سریع با درگاه USB-C.", "description": "شارژر دیواری ۳۰ وات با درگاه USB-C و پشتیبانی از شارژ سریع.", "image": "media:rs-charger", "price": 690000, "brand": "نیرو", "stock": 50, "trackStock": true, "specifications": { "توان": "۳۰ وات", "درگاه": "USB-C" } },
+              { "name": "ماوس بی‌سیم کارا", "slug": "kara-mouse", "category": "accessories", "summary": "بی‌صدا، با باتری قلمی.", "description": "ماوس بی‌سیم با کلیک بی‌صدا و یک سال کار با یک باتری قلمی.", "image": "media:rs-mouse", "price": 520000, "salePrice": 430000, "brand": "کارا", "stock": 30, "trackStock": true, "specifications": { "اتصال": "بی‌سیم ۲.۴ گیگاهرتز" } },
+              { "name": "کیبورد بی‌سیم کارا", "slug": "kara-keyboard", "category": "accessories", "summary": "کلیدهای فارسی و انگلیسی.", "description": "کیبورد بی‌سیم کم‌حجم با حروف فارسی و انگلیسی.", "image": "media:rs-keyboard", "price": 980000, "brand": "کارا", "stock": 0, "trackStock": true, "specifications": { "اتصال": "بلوتوث", "حروف": "فارسی و انگلیسی" } },
+              { "name": "دوربین عکاسی نگاه", "slug": "negah-camera", "category": "camera", "summary": "۲۴ مگاپیکسل، فیلم 4K.", "description": "دوربین عکاسی ۲۴ مگاپیکسلی با فیلم‌برداری 4K و لنز ۱۸ تا ۵۵ میلی‌متر.", "image": "media:rs-camera", "price": 36500000, "brand": "نگاه", "stock": 3, "trackStock": true, "specifications": { "حسگر": "۲۴ مگاپیکسل", "فیلم": "4K" } }
+            ]
+          }
+        }
+      ],
+      "Site": {
+        "Name": "سرخ‌کالا",
+        "Tagline": "فروشگاه کالای دیجیتال",
+        "DefaultLanguage": "fa",
+        "EnabledLanguages": [ "fa" ],
+        "PostsPerPage": 12
+      },
+      "Media": [
+        { "Name": "rs-hero", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/hero.png", "Sha256": "5AB09146BE5FF204A0885426E9919618E976A27FDA103602150E5D01A659A9C7", "Alt": "حراج کالاهای دیجیتال" },
+        { "Name": "rs-phone-red", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/phone-red.png", "Sha256": "26FD024B2C66DAD1610B302C9A4D43C089E6ACBBD75A3EC58BA2ACF7BFDB31EE", "Alt": "گوشی هوشمند قرمز" },
+        { "Name": "rs-phone-blue", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/phone-blue.png", "Sha256": "89F9BB897B46C11C850ABAE95CC0B90076355E041BD2CE8C69CC5A7475B6CB5E", "Alt": "گوشی هوشمند آبی" },
+        { "Name": "rs-tablet", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/tablet.png", "Sha256": "5A924723B9AF723CB17335264158D1EE7D8190D6B6EEF137DD9A00B9CBEEF5D8", "Alt": "تبلت" },
+        { "Name": "rs-laptop", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/laptop.png", "Sha256": "28DA7E30EDF3FD264A468B5B2021829604CF5E8CE15FC2322D529E33B9304978", "Alt": "لپ‌تاپ" },
+        { "Name": "rs-headphones", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/headphones.png", "Sha256": "AC456192ACCC498863BA9D4F239ED876B9A2C2DBD7F4768E363D8AB27643FF87", "Alt": "هدفون بی‌سیم" },
+        { "Name": "rs-earbuds", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/earbuds.png", "Sha256": "DEBD4DE40464BF605AC947774A8D59A14B52278821D15B5468BBE6B1048C1495", "Alt": "هندزفری بی‌سیم" },
+        { "Name": "rs-speaker", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/speaker.png", "Sha256": "948F5002BA5D0237EDF11CB83A49830CAF7000B85CFEC6FABA3341F68D17C6BF", "Alt": "اسپیکر قابل حمل" },
+        { "Name": "rs-smartwatch", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/smartwatch.png", "Sha256": "9E30E5F708B0F2B00EA09F4FB1569BA87B0BE1B3C21EB3ECCF788258D511ADF5", "Alt": "ساعت هوشمند" },
+        { "Name": "rs-powerbank", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/powerbank.png", "Sha256": "893BB8F75ADDCC495AAC4B95AD8DC929E94D37E7CB367AD31244C9C7322AD848", "Alt": "پاوربانک" },
+        { "Name": "rs-charger", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/charger.png", "Sha256": "D853FCB714A0344A0DD00BEBA145B36B9C2A910406321DA132A73F43509AF6F0", "Alt": "شارژر دیواری" },
+        { "Name": "rs-mouse", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/mouse.png", "Sha256": "BDB757D68AF98F3431F020513DAE78521AD80660422148405F789236DB20079C", "Alt": "ماوس بی‌سیم" },
+        { "Name": "rs-keyboard", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/keyboard.png", "Sha256": "37D9B3BD8ACF7B3A3395303A84471C437EDD1A60BDEE65C2B866026FDCEF736B", "Alt": "کیبورد بی‌سیم" },
+        { "Name": "rs-camera", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/redstore-shop/media/camera.png", "Sha256": "0582A23B1CB5B144BE200B9E2EF81FA76056D6BEED6C3618AC5FD8A0391FE701", "Alt": "دوربین عکاسی" }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "همهٔ کالاها", "Url": "/shop/all" },
+          { "Label": "پیشنهادهای ویژه", "Url": "/shop/all?sale=1&sort=discount" },
+          { "Label": "درباره ما", "Url": "/page/about" },
+          { "Label": "تماس با ما", "Url": "/page/contact" }
+        ],
+        "footer": [
+          { "Label": "درباره ما", "Url": "/page/about" },
+          { "Label": "شرایط بازگشت کالا", "Url": "/page/returns" },
+          { "Label": "تماس با ما", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "درباره ما", "Slug": "about", "Content": "<p>سرخ‌کالا فروشگاه اینترنتی کالای دیجیتال است: گوشی، لپ‌تاپ، صوتی و لوازم جانبی، با ارسال به سراسر کشور.</p><p>این متن نمونه است؛ آن را با معرفی فروشگاه خودتان عوض کنید.</p>" },
+        { "Title": "شرایط بازگشت کالا", "Slug": "returns", "Content": "<p>تا هفت روز پس از تحویل می‌توانید کالای سالم و در بستهٔ اصلی را بازگردانید.</p><p>این متن نمونه است؛ آن را با قوانین فروشگاه خودتان عوض کنید.</p>" },
+        { "Title": "تماس با ما", "Slug": "contact", "Content": "<p>نشانی، شمارهٔ تماس و ساعت پاسخ‌گویی فروشگاه را اینجا بنویسید.</p>" }
       ]
     }
   ]

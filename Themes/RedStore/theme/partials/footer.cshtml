@@ -1,0 +1,92 @@
+@{
+    var footerMenu = Model.Menu("footer");
+    var footerText = Model.Setting("footerText");
+    var hasShop = Model.HasPlugin("DigiShop");
+    var cart = hasShop ? await Model.SharedMapAsync("digishop.cart") : new Dictionary<string, object?>();
+    var cartCount = SharpPress.Services.Themes.ThemeView.Text(cart, "count");
+    var cartCountText = SharpPress.Services.Themes.ThemeView.Text(cart, "countText");
+    var trust = new[] { "trust1", "trust2", "trust3", "trust4" }.Select(key => Model.Setting(key)).Where(text => !string.IsNullOrWhiteSpace(text)).ToList();
+}
+<footer class="site-footer rs-footer">
+    <div class="container">
+        @if (trust.Count > 0)
+        {
+            <ul class="rs-trust">
+                @foreach (var text in trust)
+                {
+                    <li dir="auto">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                        <span>@text</span>
+                    </li>
+                }
+            </ul>
+        }
+        @if (Model.HasRegion("footer"))
+        {
+            <div class="footer-widgets">@Raw(Model.Region("footer"))</div>
+        }
+        <div class="footer-bottom">
+            <div class="footer-about">
+                <p class="footer-brand">@Model.Site.Name</p>
+                @if (!string.IsNullOrEmpty(footerText))
+                {
+                    <p class="footer-text">@footerText</p>
+                }
+                else if (!string.IsNullOrEmpty(Model.Site.Description))
+                {
+                    <p class="footer-text">@Model.Site.Description</p>
+                }
+            </div>
+            @if (footerMenu.Count > 0)
+            {
+                <nav class="footer-nav" aria-label="@Model.T("theme.nav.footer")">
+                    <ul>
+                        @foreach (var item in footerMenu)
+                        {
+                            <li><a href="@item.Url">@item.Label</a></li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+        <div class="footer-legal">
+            <p>@Raw("&copy;") @DateTime.UtcNow.Year @Model.Site.Name</p>
+        </div>
+    </div>
+</footer>
+<nav class="rs-bottom-bar" aria-label="@Model.T("theme.redstore.quickNav")">
+    <a href="/" aria-current="@(Model.Path == "/" ? "page" : null)">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+        <span>@Model.T("theme.nav.home")</span>
+    </a>
+    @if (hasShop)
+    {
+        <a href="/shop" aria-current="@(Model.Path == "/shop" ? "page" : null)">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+            <span>@Model.T("theme.redstore.categories")</span>
+        </a>
+        <a href="/shop/cart" aria-current="@(Model.Path == "/shop/cart" ? "page" : null)">
+            <span class="rs-bottom-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="10" cy="20" r="1.4" fill="currentColor" /><circle cx="17" cy="20" r="1.4" fill="currentColor" /></svg>
+                @if (!string.IsNullOrEmpty(cartCount) && cartCount != "0")
+                {
+                    <span class="rs-badge" data-cart-count>@cartCountText</span>
+                }
+            </span>
+            <span>@Model.T("theme.redstore.cart")</span>
+        </a>
+    }
+    else
+    {
+        <a href="/search">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <span>@Model.T("theme.search.title")</span>
+        </a>
+    }
+    <a href="@(Model.User.IsSignedIn ? "/admin" : "/login")">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        <span>@Model.T(Model.User.IsSignedIn ? "theme.redstore.account" : "theme.redstore.signIn")</span>
+    </a>
+</nav>
+<script src="@Model.Asset("assets/redstore.js")?v=@Model.ThemeVersion" defer></script>
+@Raw(Model.Footer)

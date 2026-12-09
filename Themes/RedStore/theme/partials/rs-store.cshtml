@@ -1,0 +1,140 @@
+@using SharpPress.Services.Themes
+@{
+    var onShopPage = Model.Data.ContainsKey("deals");
+    var sections = onShopPage ? Model.Data : await Model.SharedMapAsync("digishop.sections");
+    var categories = onShopPage
+        ? Model.Items("categories")
+        : await Model.SharedAsync("digishop.categories") is IEnumerable<IReadOnlyDictionary<string, object?>> rows ? rows.ToList() : (IReadOnlyList<IReadOnlyDictionary<string, object?>>)Array.Empty<IReadOnlyDictionary<string, object?>>();
+    var heroImage = Model.Setting("heroImage");
+    var heroLink = Model.Setting("heroLink");
+    var deals = ThemeView.ItemsOf(sections, "deals");
+    var dealsEnd = ThemeView.Text(sections, "dealsEnd");
+    var lists = new List<(string Key, string Title, string Url, IReadOnlyList<IReadOnlyDictionary<string, object?>> Items)>();
+    if (Model.Setting("showFeatured", "true") == "true")
+        lists.Add(("featured", Model.T("theme.redstore.featured"), ThemeView.Text(sections, "allUrl"), ThemeView.ItemsOf(sections, "featured")));
+    if (Model.Setting("showNewest", "true") == "true")
+        lists.Add(("newest", Model.T("theme.redstore.newest"), ThemeView.Text(sections, "newestUrl"), ThemeView.ItemsOf(sections, "newest")));
+    if (Model.Setting("showBestSellers", "true") == "true")
+        lists.Add(("best", Model.T("theme.redstore.bestSellers"), ThemeView.Text(sections, "bestSellersUrl"), ThemeView.ItemsOf(sections, "bestSellers")));
+
+    var soldOutText = Model.T("theme.redstore.soldOut");
+    var wasText = Model.T("theme.redstore.wasPrice");
+    Func<IReadOnlyDictionary<string, object?>, string> card = product =>
+    {
+        string E(string value) => System.Net.WebUtility.HtmlEncode(value);
+        var image = ThemeView.Text(product, "image");
+        var inStock = product.TryGetValue("inStock", out var stock) && stock is true;
+        var onSale = product.TryGetValue("onSale", out var sale) && sale is true;
+        var discount = ThemeView.Text(product, "discountText");
+        var html = new System.Text.StringBuilder();
+        html.Append("<article class=\"rs-card").Append(inStock ? string.Empty : " is-sold-out").Append("\">");
+        html.Append("<a class=\"rs-card-link\" href=\"").Append(E(ThemeView.Text(product, "url"))).Append("\"><span class=\"rs-card-media\">");
+        if (image.Length > 0)
+            html.Append("<img src=\"").Append(E(image)).Append("\" alt=\"\" width=\"240\" height=\"240\" loading=\"lazy\" decoding=\"async\" />");
+        html.Append("</span><span class=\"rs-card-name\" dir=\"auto\">").Append(E(ThemeView.Text(product, "name"))).Append("</span></a><div class=\"rs-card-price\">");
+        if (!inStock)
+        {
+            html.Append("<span class=\"rs-sold-out\">").Append(E(soldOutText)).Append("</span>");
+        }
+        else
+        {
+            if (onSale && discount.Length > 0)
+                html.Append("<span class=\"rs-discount\">").Append(E(discount)).Append("</span>");
+            html.Append("<span class=\"rs-prices\"><span class=\"rs-price-now\">").Append(E(ThemeView.Text(product, "price"))).Append("</span>");
+            if (onSale)
+                html.Append("<s class=\"rs-price-was\"><span class=\"visually-hidden\">").Append(E(wasText)).Append("</span>").Append(E(ThemeView.Text(product, "regularPrice"))).Append("</s>");
+            html.Append("</span>");
+        }
+        html.Append("</div></article>");
+        return html.ToString();
+    };
+}
+<div class="rs-store">
+    @Raw(Model.Text("notice"))
+    @if (heroImage.Length > 0)
+    {
+        <div class="rs-hero">
+            @if (heroLink.Length > 0)
+            {
+                <a href="@heroLink"><img src="@heroImage" alt="@Model.Setting("heroAlt")" width="1336" height="400" fetchpriority="high" /></a>
+            }
+            else
+            {
+                <img src="@heroImage" alt="@Model.Setting("heroAlt")" width="1336" height="400" fetchpriority="high" />
+            }
+        </div>
+    }
+
+    @if (Model.Setting("showCategories", "true") == "true" && categories.Count > 0)
+    {
+        <nav class="rs-category-strip" aria-label="@Model.T("theme.redstore.categories")">
+            <ul data-rs-drag>
+                @foreach (var category in categories)
+                {
+                    var image = ThemeView.Text(category, "image");
+                    var name = ThemeView.Text(category, "name");
+                    <li>
+                        <a href="@ThemeView.Text(category, "url")">
+                            <span class="rs-category-icon">
+                                @if (image.Length > 0)
+                                {
+                                    <img src="@image" alt="" width="72" height="72" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span aria-hidden="true">@(name.Length > 0 ? name[..1] : "?")</span>
+                                }
+                            </span>
+                            <span dir="auto">@name</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+
+    @if (Model.Setting("showDeals", "true") == "true" && deals.Count > 0)
+    {
+        <section class="rs-deals" aria-labelledby="rs-deals-title">
+            <div class="rs-deals-head">
+                <h2 id="rs-deals-title">@Model.Setting("dealsTitle", Model.T("theme.redstore.deals"))</h2>
+                @if (dealsEnd.Length > 0)
+                {
+                    <p class="rs-countdown" data-rs-countdown="@dealsEnd"><span>@Model.T("theme.redstore.endsIn")</span> <time datetime="@dealsEnd" dir="ltr"></time></p>
+                }
+                <a class="rs-deals-all" href="@ThemeView.Text(sections, "dealsUrl")">@Model.T("theme.redstore.seeAll")</a>
+            </div>
+            <ul class="rs-rail" data-rs-drag>
+                @foreach (var product in deals)
+                {
+                    <li>@Raw(card(product))</li>
+                }
+            </ul>
+        </section>
+    }
+
+    @foreach (var list in lists.Where(list => list.Items.Count > 0))
+    {
+        <section class="rs-section" aria-labelledby="rs-@list.Key-title">
+            <div class="rs-section-head">
+                <h2 id="rs-@list.Key-title">@list.Title</h2>
+                @if (list.Url.Length > 0)
+                {
+                    <a href="@list.Url">@Model.T("theme.redstore.seeAll")</a>
+                }
+            </div>
+            <ul class="rs-grid">
+                @foreach (var product in list.Items)
+                {
+                    <li>@Raw(card(product))</li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (deals.Count == 0 && lists.All(list => list.Items.Count == 0) && categories.Count == 0)
+    {
+        <p class="rs-empty">@Model.T("theme.redstore.empty")</p>
+    }
+    <p class="rs-browse-all"><a class="button" href="/shop/all">@Model.T("theme.redstore.browseAll")</a></p>
+</div>
