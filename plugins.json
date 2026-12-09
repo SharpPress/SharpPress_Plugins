@@ -3,37 +3,37 @@
     {
       "Id": "3",
       "Name": "HookIt",
-      "Version": "2.0.0",
+      "Version": "2.0.1",
       "Author": "SharpPress Team",
       "Description": "Send a webhook to any address when a SharpPress event happens.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/HookIt/icon.png",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/HookIt/HookIt.zip",
       "MinVersion": "2.5.3",
-      "Sha256": "E3DE008369E8E9C9D4EE3414A77D5A940710D29AA7DB74A592E3ECF922A6BBBB",
+      "Sha256": "0311DF41FA379F55BC0E31A4955627A5792A338E0BDAA29F9E9699D786860E4F",
       "Translations": { "fa": { "Name": "HookIt", "Description": "هر بار که رویدادی در شارپ‌پرس رخ می‌دهد، یک وب‌هوک به هر نشانی که بخواهید بفرستید." } }
     },
     {
       "Id": "4",
       "Name": "DigiShop",
-      "Version": "2.3.2",
+      "Version": "2.3.3",
       "Author": "SharpPress Team",
       "Description": "A complete shop: a shop front with deals and best sellers, filters and sorting, product galleries and specifications, cart, checkout, orders, coupons, shipping, tax, and payment gateways from other plugins.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/DigiShop.zip",
       "MinVersion": "2.12.4",
-      "Sha256": "5DE3C07A23CF1561A06958CD1479BC367081CFF32702A4E907E853FDEC34DA52",
+      "Sha256": "C5E5118D9F06200C1606FF6C563C5DF861367AB415EC0F51B2CB66D981C2BEAA",
       "Translations": { "fa": { "Name": "دیجی‌شاپ", "Description": "یک فروشگاه کامل: ویترین با پیشنهادهای ویژه و پرفروش‌ها، فیلتر و مرتب‌سازی، گالری و مشخصات کالا، سبد خرید، تسویه حساب، سفارش‌ها، کد تخفیف، ارسال، مالیات و درگاه‌های پرداخت از افزونه‌های دیگر." } }
     },
     {
       "Id": "5",
       "Name": "DigiShop Test Gateway",
-      "Version": "1.0.2",
+      "Version": "1.0.3",
       "Author": "SharpPress Team",
       "Description": "A pretend card payment for trying DigiShop's checkout. Turn it off on a live shop.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShopTestGateway/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShopTestGateway/DigiShopTestGateway.zip",
       "MinVersion": "2.11.3",
-      "Sha256": "C23358A0B21F34FA7B2437F8B765EA8C19BC6767ADFC60D919842C0BBC8CDE6E",
+      "Sha256": "A257C4CE6369F9097538D2B2A3311661C68402467BB9298105FDCEC0C2DAFAD4",
       "Requires": [ { "Name": "DigiShop", "MinVersion": "2.1.1" } ],
       "Translations": { "fa": { "Name": "درگاه آزمایشی دیجی‌شاپ", "Description": "پرداخت کارتی ساختگی برای امتحان تسویه حساب دیجی‌شاپ. در فروشگاه واقعی آن را خاموش کنید." } }
     }
