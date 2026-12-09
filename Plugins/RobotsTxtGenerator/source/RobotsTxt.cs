@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using SharpPress.Plugins;
 
 [assembly: PluginApiVersion(2)]
@@ -9,7 +9,7 @@ namespace RobotsTxt
     {
         public string Name => "Robots Txt Generator";
         public string? Description => "robots.description";
-        public string Version => "2.0.0";
+        public string Version => System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(RobotsTxtPlugin).Assembly)?.InformationalVersion.Split('+')[0] ?? string.Empty;
         public string Author => "SharpPress Team";
 
         public Task OnLoadAsync(IPluginContext context)

@@ -1,6 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
+		<Version>2.0.1</Version>
 		<AssemblyName>RobotsTxt</AssemblyName>
 		<RootNamespace>RobotsTxt</RootNamespace>
 	</PropertyGroup>

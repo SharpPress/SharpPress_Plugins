@@ -14,7 +14,7 @@ namespace DigiShop
         private const string SetupIcon = "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h18M3 12h18M3 17h18\"/><circle cx=\"8\" cy=\"7\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/></svg>";
 
         public string Name => "DigiShop";
-        public string Version => "2.1.1";
+        public string Version => System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(DigiShopPlugin).Assembly)?.InformationalVersion.Split('+')[0] ?? string.Empty;
         public string Author => "SharpPress Team";
         public string? Description => "digishop.description";
 

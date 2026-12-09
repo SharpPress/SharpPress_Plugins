@@ -14,7 +14,7 @@ namespace DigiShopTestGateway
     public class TestGatewayPlugin : IPlugin
     {
         public string Name => "DigiShop Test Gateway";
-        public string Version => "1.0.2";
+        public string Version => System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(TestGatewayPlugin).Assembly)?.InformationalVersion.Split('+')[0] ?? string.Empty;
         public string Author => "SharpPress Team";
         public string? Description => "testpay.description";
 
