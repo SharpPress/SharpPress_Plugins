@@ -68,7 +68,7 @@
             </div>
             <div class="field">
                 <label for="p-image">@t["digishop.products.image"]</label>
-                <input id="p-image" name="imageUrl" value="@editing.ImageUrl" placeholder="/media/photo.jpg" dir="ltr" />
+                <input id="p-image" name="imageUrl" value="@editing.ImageUrl" placeholder="/media/photo.jpg" dir="ltr" data-media-picker="image" />
             </div>
             <div class="field">
                 <label for="p-brand">@t["digishop.products.brand"]</label>
@@ -158,7 +158,7 @@
                         @foreach (var image in Model.Images.Append(new ProductImage()).Append(new ProductImage()))
                         {
                             <tr>
-                                <td><input name="galleryUrl" value="@image.Url" maxlength="500" placeholder="/media/photo.jpg" aria-label="@t["digishop.products.imageAddress"]" dir="ltr" /></td>
+                                <td><input name="galleryUrl" value="@image.Url" maxlength="500" placeholder="/media/photo.jpg" aria-label="@t["digishop.products.imageAddress"]" dir="ltr" data-media-picker="image" data-media-alt="galleryAlt" /></td>
                                 <td data-label="@t["digishop.products.imageAlt"]"><input name="galleryAlt" value="@image.Alt" maxlength="200" aria-label="@t["digishop.products.imageAlt"]" dir="auto" /></td>
                             </tr>
                         }
