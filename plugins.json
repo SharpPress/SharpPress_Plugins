@@ -15,13 +15,13 @@
     {
       "Id": "4",
       "Name": "DigiShop",
-      "Version": "2.3.4",
+      "Version": "2.4.4",
       "Author": "SharpPress Team",
       "Description": "A complete shop: a shop front with deals and best sellers, filters and sorting, product galleries and specifications, cart, checkout, orders, coupons, shipping, tax, and payment gateways from other plugins.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/DigiShop.zip",
-      "MinVersion": "2.12.4",
-      "Sha256": "9B46D1C4AB5B087546FFE36772A46B56BE7F7222868F0EE573805B81871C4DB8",
+      "MinVersion": "2.15.8",
+      "Sha256": "AFF70CFA8F262629F3FDD4DBEE776B445E282F54F8A0176D6D63BA1554BAD458",
       "Translations": { "fa": { "Name": "دیجی‌شاپ", "Description": "یک فروشگاه کامل: ویترین با پیشنهادهای ویژه و پرفروش‌ها، فیلتر و مرتب‌سازی، گالری و مشخصات کالا، سبد خرید، تسویه حساب، سفارش‌ها، کد تخفیف، ارسال، مالیات و درگاه‌های پرداخت از افزونه‌های دیگر." } }
     },
     {
