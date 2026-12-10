@@ -31,7 +31,10 @@ namespace DigiShop.Pages
         public override void OnPageHandlerExecuted(Microsoft.AspNetCore.Mvc.Filters.PageHandlerExecutedContext context)
         {
             if (Microsoft.AspNetCore.Http.HttpMethods.IsPost(Request.Method))
+            {
+                DigiShopPlugin.Shop?.RememberSite($"{Request.Scheme}://{Request.Host.Value}");
                 DigiShopPlugin.Shop?.NotifyCatalogChanged();
+            }
             base.OnPageHandlerExecuted(context);
         }
 
@@ -64,6 +67,12 @@ namespace DigiShop.Pages
         protected int Int(string key, int fallback = 0) => int.TryParse(Request.Form[key], out var value) ? value : fallback;
 
         protected bool Bool(string key) => Request.Form[key].Contains("true");
+
+        protected ProductTrash Trash => new(Db, () => DateTime.UtcNow);
+
+        public static bool TryMoney(string? raw, out decimal value)
+            => decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out value)
+               || decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentUICulture, out value);
 
         protected DateTime? Date(string key)
             => DateTime.TryParse(Request.Form[key], CultureInfo.InvariantCulture, DateTimeStyles.None, out var value) ? SharpPress.Localization.SiteTime.FromSite(value) : null;

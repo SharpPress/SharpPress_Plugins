@@ -1,0 +1,95 @@
+@page "/admin/shop/reports"
+@model DigiShop.Pages.AdminReportsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["digishop.reports.title"];
+    var report = Model.Report;
+    var periodLabels = new Dictionary<string, string>
+    {
+        ["7"] = t["digishop.reports.last7"],
+        ["30"] = t["digishop.reports.last30"],
+        ["90"] = t["digishop.reports.last90"],
+        ["year"] = t["digishop.reports.year"]
+    };
+}
+
+<header class="page-header">
+    <h1>@t["digishop.reports.title"]</h1>
+    <a class="btn" href="?handler=Csv&amp;days=@Model.Period">@t["digishop.reports.csv"]</a>
+</header>
+
+<form method="get" class="field-row">
+    <div class="field">
+        <label for="r-days">@t["digishop.reports.period"]</label>
+        <select id="r-days" name="days">
+            @foreach (var option in AdminReportsModel.Periods)
+            {
+                <option value="@option" selected="@(option == Model.Period)">@periodLabels[option]</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <button type="submit" class="btn">@t["digishop.reports.period"]</button>
+    </div>
+</form>
+
+<dl class="details">
+    <dt>@t["digishop.reports.orders"]</dt><dd>@t.Number(report.Orders)</dd>
+    <dt>@t["digishop.reports.revenue"]</dt><dd>@Model.Shop.FormatMoney(report.Revenue)</dd>
+    <dt>@t["digishop.reports.average"]</dt><dd>@Model.Shop.FormatMoney(report.AverageOrder)</dd>
+</dl>
+
+@if (report.OtherCurrency > 0)
+{
+    <p class="field-help">@t.Get("digishop.reports.otherCurrency", new { count = t.Number(report.OtherCurrency) })</p>
+}
+
+<h2>@t["digishop.reports.day"]</h2>
+@if (report.Orders == 0)
+{
+    <div class="empty"><p>@t["digishop.reports.empty"]</p></div>
+}
+<div class="table-container">
+    <table class="table-stack">
+        <thead>
+            <tr><th scope="col">@t["digishop.reports.day"]</th><th scope="col">@t["digishop.reports.orders"]</th><th scope="col">@t["digishop.reports.revenue"]</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var day in report.Days)
+            {
+                <tr>
+                    <td data-label="@t["digishop.reports.day"]">@t.Date(day.Day.ToDateTime(TimeOnly.MinValue), "d")</td>
+                    <td data-label="@t["digishop.reports.orders"]">@t.Number(day.Orders)</td>
+                    <td data-label="@t["digishop.reports.revenue"]">@Model.Shop.FormatMoney(day.Revenue)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2>@t["digishop.reports.top"]</h2>
+@if (report.TopProducts.Count == 0)
+{
+    <div class="empty"><p>@t["digishop.reports.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr><th scope="col">@t["digishop.products.name"]</th><th scope="col">@t["digishop.reports.quantity"]</th><th scope="col">@t["digishop.reports.revenue"]</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var product in report.TopProducts)
+                {
+                    <tr>
+                        <td data-label="@t["digishop.products.name"]" dir="auto">@product.Name</td>
+                        <td data-label="@t["digishop.reports.quantity"]">@t.Number(product.Quantity)</td>
+                        <td data-label="@t["digishop.reports.revenue"]">@Model.Shop.FormatMoney(product.Revenue)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

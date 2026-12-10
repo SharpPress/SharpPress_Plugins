@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Microsoft.AspNetCore.Http;
 using SharpPress.Plugins;
 
 namespace DigiShop
@@ -28,7 +29,16 @@ namespace DigiShop
             return list;
         }
 
-        private string Toolbar(string search, string action = "/shop/search")
+        public static string AccountUrl(string pathBase) => pathBase + "/shop/account";
+
+        public static string LoginUrl(string pathBase) => pathBase + "/login?returnUrl=" + Uri.EscapeDataString(AccountUrl(pathBase));
+
+        public static string AccountLink(string pathBase, bool signedIn, string accountLabel, string signInLabel)
+            => signedIn
+                ? $"<a class=\"shop-account-link\" href=\"{E(AccountUrl(pathBase))}\">{E(accountLabel)}</a>"
+                : $"<a class=\"shop-account-link\" href=\"{E(LoginUrl(pathBase))}\">{E(signInLabel)}</a>";
+
+        private string Toolbar(HttpContext http, string search, string action = "/shop/search")
         {
             var html = new StringBuilder();
             html.Append("<div class=\"shop-toolbar\">");
@@ -36,6 +46,7 @@ namespace DigiShop
             html.Append($"<label class=\"shop-sr\" for=\"shop-q\">{E(T["digishop.shop.search"])}</label>");
             html.Append($"<input id=\"shop-q\" type=\"search\" name=\"q\" value=\"{E(search)}\" placeholder=\"{E(T["digishop.shop.search"])}\" maxlength=\"100\" autocomplete=\"off\" />");
             html.Append($"<button type=\"submit\">{E(T["digishop.shop.searchButton"])}</button></form>");
+            html.Append(AccountLink(http.Request.PathBase.Value ?? string.Empty, SignedInName(http).Length > 0, T["digishop.account.title"], T["digishop.account.signIn"]));
             html.Append($"<a class=\"shop-cart-link\" href=\"/shop/cart\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"20\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"17\" cy=\"20\" r=\"1.4\" fill=\"currentColor\"/></svg>");
             html.Append($"<span>{E(T["digishop.cart.title"])}</span><span class=\"shop-count\" data-shop-cart-count hidden></span></a>");
             html.Append("</div>");
@@ -95,6 +106,8 @@ namespace DigiShop
             if (product.Brand.Length > 0)
                 html.Append($"<span class=\"shop-card-brand\" dir=\"auto\">{E(product.Brand)}</span>");
             html.Append($"<span class=\"shop-card-name\" dir=\"auto\">{E(product.Name)}</span></a>");
+            if (item.Rating.Count > 0)
+                html.Append($"<span class=\"shop-card-rating\">{RatingHtml(item.Rating)} <span class=\"shop-sr\">{E(T.Plural("digishop.reviews.summary", item.Rating.Count, new { average = T.Number(item.Rating.Average, "N1"), count = T.Number(item.Rating.Count) }))}</span></span>");
             html.Append($"<div class=\"shop-card-foot\">{PriceHtml(item)}</div>");
             return html.Append("</article></li>").ToString();
         }

@@ -27,6 +27,11 @@ namespace DigiShop
                 return;
             }
 
+            var account = SignedInName(http);
+            var addresses = account.Length > 0 ? await Store().AddressesAsync(account) : Array.Empty<ShopAddress>();
+            if (values == null && addresses.FirstOrDefault(address => address.IsDefault) is { } preferred)
+                values = new CheckoutForm(preferred.CustomerName, string.Empty, preferred.Phone, preferred.Address, preferred.City, preferred.Region, preferred.PostalCode, string.Empty, 0, string.Empty);
+
             var methods = view.NeedsShipping ? await _shop.ShippingMethodsAsync() : Array.Empty<ShippingMethod>();
             var chosenMethod = methods.FirstOrDefault(method => method.Id == values?.ShippingMethodId) ?? methods.FirstOrDefault();
             var gateways = _shop.Gateways();
@@ -69,6 +74,14 @@ namespace DigiShop
             if (view.NeedsShipping)
             {
                 body.Append($"<fieldset class=\"shop-step-box\">{Legend("digishop.checkout.address")}");
+                if (addresses.Count > 0)
+                {
+                    body.Append($"<div class=\"shop-field\"><label for=\"shop-saved-address\">{E(T["digishop.account.savedAddress"])}</label><select id=\"shop-saved-address\">");
+                    foreach (var address in addresses)
+                        body.Append($"<option value=\"{address.Id}\"{(address.IsDefault ? " selected" : "")} data-name=\"{E(address.CustomerName)}\" data-phone=\"{E(address.Phone)}\" data-address=\"{E(address.Address)}\" data-city=\"{E(address.City)}\" data-region=\"{E(address.Region)}\" data-postal-code=\"{E(address.PostalCode)}\">{E(address.Label.Length > 0 ? address.Label : address.CustomerName)}</option>");
+                    body.Append("</select></div>");
+                }
+
                 Input("address", "digishop.checkout.street", values?.Address ?? string.Empty, required: true, autocomplete: "street-address");
                 body.Append("<div class=\"shop-field-row\">");
                 Input("city", "digishop.checkout.city", values?.City ?? string.Empty, required: true, autocomplete: "address-level2");
@@ -94,6 +107,9 @@ namespace DigiShop
                 body.Append($"<label class=\"shop-choice\"><input type=\"radio\" name=\"gatewayId\" value=\"{E(gateway.Id)}\"{(gateway == chosenGateway ? " checked" : "")} required /> <span class=\"shop-choice-name\">{E(gateway.Name)}</span> <span class=\"shop-help\" dir=\"auto\">{E(gateway.Description)}</span></label>");
             body.Append("</fieldset>");
 
+            var saveChecked = http.Request.Method == HttpMethods.Post ? http.Request.Form["saveAddress"] == "1" : addresses.Count == 0;
+            if (account.Length > 0 && addresses.Count < Accounts.MaxAddresses)
+                body.Append($"<label class=\"shop-check\"><input type=\"checkbox\" name=\"saveAddress\" value=\"1\"{(saveChecked ? " checked" : "")} /> {E(T["digishop.account.saveThis"])}</label>");
             body.Append($"<div class=\"shop-field\"><label for=\"shop-notes\">{E(T["digishop.checkout.notes"])}</label><textarea id=\"shop-notes\" name=\"notes\" rows=\"3\" dir=\"auto\" maxlength=\"1000\">{E(values?.Notes)}</textarea></div>");
             var blocked = gateways.Count == 0 || (view.NeedsShipping && methods.Count == 0);
             body.Append($"<button type=\"submit\" class=\"shop-button shop-button-block shop-place\"{(blocked ? " disabled" : "")}>{E(T.Get("digishop.checkout.placeTotal", new { total = _shop.FormatMoney(totals.Total) }))}</button>");
@@ -163,7 +179,8 @@ namespace DigiShop
                 Value("notes", 1000), FormInt(form, "shippingMethodId"), Value("gatewayId", 60));
 
             var cart = await CartFor(http, true);
-            var (order, problem) = await _shop.PlaceOrderAsync(cart, checkout, http.User.Identity?.IsAuthenticated == true ? http.User.Identity.Name ?? string.Empty : string.Empty);
+            var username = SignedInName(http);
+            var (order, problem) = await _shop.PlaceOrderAsync(cart, checkout, username);
             if (order == null)
             {
                 if (problem == "digishop.cart.empty")
@@ -174,6 +191,24 @@ namespace DigiShop
 
                 await CheckoutPageAsync(http, checkout, problem);
                 return;
+            }
+
+            _shop.RememberSite(BaseUrl(http));
+            await _shop.MailPlacedAsync(order);
+
+            if (username.Length > 0 && form["saveAddress"] == "1")
+            {
+                var saved = await Store().SaveAddressAsync(username, new ShopAddress
+                {
+                    CustomerName = checkout.Name,
+                    Phone = checkout.Phone,
+                    Address = checkout.Address,
+                    City = checkout.City,
+                    Region = checkout.Region,
+                    PostalCode = checkout.PostalCode
+                });
+                if (saved.Problem is { } savedProblem && !savedProblem.StartsWith("digishop.checkout.", StringComparison.Ordinal))
+                    _context.Logger.LogError($"DigiShop: the checkout address for {username} was not saved: {savedProblem}");
             }
 
             var gateway = _shop.Gateways().First(item => item.Id == order.GatewayId);
@@ -283,6 +318,23 @@ namespace DigiShop
                 return;
             }
 
+            var (title, body, data) = await OrderViewAsync(order);
+            await Render(http, new[] { "order" }, title, body + ClaimHtml(http, order, SignedInName(http)), data, robots: "noindex,nofollow");
+        }
+
+        private string ClaimHtml(HttpContext http, ShopOrder order, string username)
+        {
+            if (username.Length == 0)
+                return string.Empty;
+            if (order.Username.Length == 0)
+                return $"<section class=\"shop-claim\"><form method=\"post\" action=\"{E(Local(http, "/shop/order/" + Uri.EscapeDataString(order.Number) + "/claim"))}\">{Field(http)}<input type=\"hidden\" name=\"key\" value=\"{E(order.AccessKey)}\" /><button type=\"submit\" class=\"shop-button\">{E(T["digishop.account.claim"])}</button></form></section>";
+            if (Accounts.Owns(order.Username, username))
+                return $"<p><a class=\"shop-button shop-button-quiet\" href=\"{E(OrderLinkUrl(http, order))}\">{E(T["digishop.account.inAccount"])}</a></p>";
+            return string.Empty;
+        }
+
+        private async Task<(string Title, string Body, Dictionary<string, object?> Data)> OrderViewAsync(ShopOrder order)
+        {
             var items = await _shop.OrderItemsAsync(order.Id);
             var title = T.Get("digishop.order.title", new { number = order.Number });
             var body = new StringBuilder();
@@ -333,7 +385,7 @@ namespace DigiShop
                 ["price"] = _shop.FormatMoney(item.UnitPrice),
                 ["total"] = _shop.FormatMoney(item.LineTotal)
             });
-            await Render(http, new[] { "order" }, title, body.ToString(), orderData, robots: "noindex,nofollow");
+            return (title, body.ToString(), orderData);
         }
     }
 }

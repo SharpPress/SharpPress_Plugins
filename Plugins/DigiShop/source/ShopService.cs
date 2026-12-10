@@ -2,7 +2,9 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using DigiShop.Payments;
+using Microsoft.Extensions.DependencyInjection;
 using SharpPress.Plugins;
+using SharpPress.Services;
 
 namespace DigiShop
 {
@@ -31,14 +33,29 @@ namespace DigiShop
         public CatalogCache Catalog { get; }
 
         private async Task<CatalogIndex> LoadCatalogAsync()
-            => new CatalogIndex(
-                await Db.WhereAsync<Product>(product => product.IsActive),
+        {
+            var index = new CatalogIndex(
+                await Db.WhereAsync<Product>(product => product.IsActive && product.TrashedAt == null),
                 await Db.GetAllAsync<ProductVariant>(),
                 await Db.GetAllAsync<ProductImage>(),
                 await Db.GetAllAsync<ProductAttribute>(),
                 await Db.GetAllAsync<ShopCategory>(),
                 DateTime.UtcNow,
-                Settings.AllowBackorders);
+                Settings.AllowBackorders,
+                Reviews.ByProduct(await new ReviewStore(Db).ApprovedAllAsync()));
+            _sitemap = SitemapPathsFor(index);
+            return index;
+        }
+
+        private volatile IReadOnlyList<string> _sitemap = Array.Empty<string>();
+
+        public IReadOnlyList<string> SitemapPaths => _sitemap;
+
+        public static IReadOnlyList<string> SitemapPathsFor(CatalogIndex index)
+            => new[] { "/shop" }
+                .Concat(index.Categories.Select(Storefront.CategoryUrl))
+                .Concat(index.Products.Select(item => Storefront.ProductUrl(item.Product)))
+                .ToList();
 
         private IPluginDatabase Db => _context.Database;
 
@@ -52,7 +69,7 @@ namespace DigiShop
 
         public async Task<IReadOnlyList<Product>> ProductsAsync(int? categoryId = null, string? search = null)
         {
-            var products = await Db.WhereAsync<Product>(product => product.IsActive);
+            var products = await Db.WhereAsync<Product>(product => product.IsActive && product.TrashedAt == null);
             return products
                 .Where(product => categoryId == null || product.CategoryId == categoryId)
                 .Where(product => string.IsNullOrWhiteSpace(search) || product.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
@@ -60,7 +77,7 @@ namespace DigiShop
                 .ToList();
         }
 
-        public Task<Product?> ProductBySlugAsync(string slug) => Db.FindAsync<Product>(product => product.Slug == slug);
+        public Task<Product?> ProductBySlugAsync(string slug) => Db.FindAsync<Product>(product => product.Slug == slug && product.TrashedAt == null);
 
         public async Task<IReadOnlyList<ProductVariant>> VariantsAsync(int productId)
             => (await Db.WhereAsync<ProductVariant>(variant => variant.ProductId == productId)).OrderBy(variant => variant.SortOrder).ThenBy(variant => variant.Id).ToList();
@@ -123,7 +140,7 @@ namespace DigiShop
             foreach (var line in LinesOf(cart))
             {
                 var product = await Db.GetAsync<Product>(line.ProductId);
-                if (product == null || !product.IsActive)
+                if (product == null || !product.IsActive || product.TrashedAt != null)
                     continue;
 
                 ProductVariant? variant = null;
@@ -143,7 +160,7 @@ namespace DigiShop
         public async Task<string?> AddAsync(ShopCart cart, int productId, int variantId, int quantity)
         {
             var product = await Db.GetAsync<Product>(productId);
-            if (product == null || !product.IsActive)
+            if (product == null || !product.IsActive || product.TrashedAt != null)
                 return "digishop.cart.missing";
 
             var variants = await VariantsAsync(product.Id);
@@ -230,14 +247,20 @@ namespace DigiShop
             await Db.SaveAsync(cart);
         }
 
+        public static string? NameProblem(string name)
+            => string.IsNullOrWhiteSpace(name) || name.Length > 120 ? "digishop.checkout.nameRequired" : null;
+
+        public static string? AddressProblem(string address, string city)
+            => string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(city) ? "digishop.checkout.addressRequired" : null;
+
         public static string? Validate(CheckoutForm form, bool needsShipping)
         {
-            if (string.IsNullOrWhiteSpace(form.Name) || form.Name.Length > 120)
-                return "digishop.checkout.nameRequired";
+            if (NameProblem(form.Name) is { } nameProblem)
+                return nameProblem;
             if (string.IsNullOrWhiteSpace(form.Email) || !form.Email.Contains('@') || form.Email.Length > 200)
                 return "digishop.checkout.emailRequired";
-            if (needsShipping && (string.IsNullOrWhiteSpace(form.Address) || string.IsNullOrWhiteSpace(form.City)))
-                return "digishop.checkout.addressRequired";
+            if (needsShipping && AddressProblem(form.Address, form.City) is { } addressProblem)
+                return addressProblem;
             if (needsShipping && form.ShippingMethodId <= 0)
                 return "digishop.checkout.shippingRequired";
             if (string.IsNullOrWhiteSpace(form.GatewayId))
@@ -378,6 +401,7 @@ namespace DigiShop
                     order.PaidAt = DateTime.UtcNow;
                     await CountSalesAsync(order);
                     await Db.SaveAsync(order);
+                    await MailStatusAsync(order, OrderStatus.Paid);
                     await _context.Events.PublishAsync(new OrderPaidEvent(order.Number, order.Total, order.Currency, gatewayId));
                     return true;
                 case PaymentStatus.Failed or PaymentStatus.Cancelled when order.Status == OrderStatus.Pending:
@@ -408,10 +432,50 @@ namespace DigiShop
 
             if (status == OrderStatus.Paid && order.PaidAt == null)
                 order.PaidAt = DateTime.UtcNow;
+            var changed = order.Status != status;
             order.Status = status;
             await CountSalesAsync(order);
             await Db.SaveAsync(order);
+            if (changed)
+                await MailStatusAsync(order, status);
             return true;
+        }
+
+        public string SiteUrl { get; private set; } = string.Empty;
+
+        public void RememberSite(string url) => SiteUrl = url.TrimEnd('/');
+
+        private OrderMail Mailer()
+            => new(SendHtmlAsync, _context.Translations, Settings, () => _context.Translations["digishop.shop.title"], () => SiteUrl, message => _context.Logger.LogError($"DigiShop: {message}"));
+
+        private async Task SendHtmlAsync(string to, string subject, string body)
+        {
+            var email = _context.ServiceProvider.GetService<IEmailService>() ?? throw new InvalidOperationException("No email service is available.");
+            await email.SendAsync(to, subject, body, true);
+        }
+
+        private async Task MailStatusAsync(ShopOrder order, OrderStatus status)
+            => await Mailer().CustomerAsync(order, await OrderItemsAsync(order.Id), status);
+
+        public async Task MailPlacedAsync(ShopOrder order)
+        {
+            var items = await OrderItemsAsync(order.Id);
+            var mail = Mailer();
+            await mail.CustomerAsync(order, items, OrderStatus.Pending);
+            await mail.OwnerAsync(order, items);
+        }
+
+        public async Task<string?> SendTestAsync(string to, string shopName)
+        {
+            try
+            {
+                await SendHtmlAsync(to, _context.Translations.Get("digishop.mail.test.subject", new { shop = shopName }), _context.Translations["digishop.mail.test.body"]).WaitAsync(OrderMail.SendTimeout);
+                return null;
+            }
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
         }
 
         public event Action? CatalogChanged;

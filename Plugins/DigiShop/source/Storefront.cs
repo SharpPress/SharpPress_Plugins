@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using SharpPress.Localization;
 using SharpPress.Plugins;
+using SharpPress.Services;
 
 namespace DigiShop
 {
@@ -39,9 +40,24 @@ namespace DigiShop
 
         public static string CategoryUrl(ShopCategory category) => "/shop/category/" + Uri.EscapeDataString(category.Slug);
 
-        public static string AssetsHead { get; } = AssetLinks(typeof(Storefront).Assembly.GetName().Version?.ToString() ?? "1");
+        private static readonly byte[] ShopCss = EmbeddedBytes("DigiShop.shop.css");
 
-        public static string AssetLinks(string version) => $"<link rel=\"stylesheet\" href=\"/digishop-assets/shop.css?v={E(version)}\" />\n<script src=\"/digishop-assets/shop.js?v={E(version)}\" defer></script>\n";
+        private static readonly byte[] ShopJs = EmbeddedBytes("DigiShop.shop.js");
+
+        public static string AssetsHead { get; } = AssetLinks(ShopCss, ShopJs);
+
+        public static string AssetLinks(byte[] css, byte[] js) => $"<link rel=\"stylesheet\" href=\"/digishop-assets/shop.css?v={AssetFingerprint.Of(css)}\" />\n<script src=\"/digishop-assets/shop.js?v={AssetFingerprint.Of(js)}\" defer></script>\n";
+
+        private static byte[] EmbeddedBytes(string name)
+        {
+            using var stream = typeof(Storefront).Assembly.GetManifestResourceStream(name);
+            if (stream == null)
+                return Array.Empty<byte>();
+
+            using var memory = new MemoryStream();
+            stream.CopyTo(memory);
+            return memory.ToArray();
+        }
 
         public string Head => AssetsHead;
 
@@ -52,6 +68,7 @@ namespace DigiShop
             _context.MapGet("/shop/search", SearchAsync);
             _context.MapGet("/shop/category/{slug}", CategoryAsync);
             _context.MapGet("/shop/product/{slug}", ProductAsync);
+            _context.MapPost("/shop/product/{slug}/review", ReviewAsync);
             _context.MapPost("/shop/cart/add", AddAsync);
             _context.MapGet("/shop/cart", CartAsync);
             _context.MapGet("/shop/cart/summary", SummaryAsync);
@@ -62,20 +79,17 @@ namespace DigiShop
             _context.MapPost("/shop/pay/{gateway}/return", ReturnAsync);
             _context.MapPost("/shop/pay/{gateway}/notify", NotifyAsync);
             _context.MapGet("/shop/order/{number}", OrderAsync);
+            MapAccount();
             MapAssets();
             ShareData();
         }
 
         private void MapAssets()
         {
-            static string Read(string name)
-            {
-                using var stream = typeof(Storefront).Assembly.GetManifestResourceStream(name);
-                return stream == null ? string.Empty : new StreamReader(stream).ReadToEnd();
-            }
+            static string Text(byte[] bytes) => new StreamReader(new MemoryStream(bytes)).ReadToEnd();
 
-            var css = Read("DigiShop.shop.css");
-            var js = Read("DigiShop.shop.js");
+            var css = Text(ShopCss);
+            var js = Text(ShopJs);
 
             async Task Serve(HttpContext http, string body, string type)
             {
@@ -166,7 +180,7 @@ namespace DigiShop
         }
 
         private async Task Render(HttpContext http, string[] templates, string title, string body, Dictionary<string, object?> data, int status = 200,
-            string? robots = null, string? canonical = null, IReadOnlyList<PageLink>? crumbs = null, string? description = null, string? image = null, string? ogType = null)
+            string? robots = null, string? canonical = null, IReadOnlyList<PageLink>? crumbs = null, string? description = null, string? image = null, string? ogType = null, IReadOnlyList<object>? structuredData = null)
         {
             var html = $"<div class=\"digishop\">{body}</div>";
             data["html"] = html;
@@ -178,6 +192,9 @@ namespace DigiShop
             data["shopUrl"] = "/shop";
             data["searchUrl"] = "/shop/search";
             data["assetsHead"] = Head;
+            data["accountUrl"] = AccountUrl(http.Request.PathBase.Value ?? string.Empty);
+            data["signedIn"] = SignedInName(http).Length > 0;
+            _shop.RememberSite(BaseUrl(http));
 
             await _context.Pages.WritePageAsync(http, new PluginPage
             {
@@ -193,7 +210,8 @@ namespace DigiShop
                 Breadcrumbs = crumbs ?? Array.Empty<PageLink>(),
                 Description = description,
                 Image = image,
-                OgType = ogType
+                OgType = ogType,
+                StructuredData = structuredData ?? Array.Empty<object>()
             });
         }
 
@@ -204,7 +222,7 @@ namespace DigiShop
         {
             var index = await _shop.Catalog.IndexAsync();
             var body = new StringBuilder();
-            body.Append(Toolbar(string.Empty));
+            body.Append(Toolbar(http, string.Empty));
             body.Append($"<div class=\"shop-empty\"><h1>{E(T[titleKey])}</h1><p>{E(T["digishop.shop.notFoundHelp"])}</p><p><a class=\"shop-button\" href=\"/shop\">{E(T["digishop.shop.back"])}</a></p></div>");
             var newest = index.Newest(4);
             if (newest.Count > 0)
@@ -246,6 +264,8 @@ namespace DigiShop
                 ["hasVariants"] = item.Variants.Count > 0,
                 ["featured"] = product.IsFeatured,
                 ["sold"] = product.SoldCount,
+                ["rating"] = item.Rating.Average,
+                ["ratingCount"] = item.Rating.Count,
                 ["amount"] = lowest,
                 ["addUrl"] = "/shop/cart/add"
             };

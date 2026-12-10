@@ -51,6 +51,7 @@ namespace DigiShop
         public DateTime? SaleStartsAt { get; set; }
         public DateTime? SaleEndsAt { get; set; }
         public int SoldCount { get; set; }
+        public DateTime? TrashedAt { get; set; }
 
         public bool IsOnSale(DateTime now)
             => SalePrice is { } sale && sale >= 0 && sale < Price
@@ -182,6 +183,42 @@ namespace DigiShop
         public string Lines { get; set; } = "[]";
         [StringLength(50)] public string CouponCode { get; set; } = string.Empty;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    public class ShopAddress : FeatherData
+    {
+        [StringLength(50)] public string Username { get; set; } = string.Empty;
+        [StringLength(60)] public string Label { get; set; } = string.Empty;
+        [StringLength(120)] public string CustomerName { get; set; } = string.Empty;
+        [StringLength(50)] public string Phone { get; set; } = string.Empty;
+        [StringLength(300)] public string Address { get; set; } = string.Empty;
+        [StringLength(120)] public string City { get; set; } = string.Empty;
+        [StringLength(120)] public string Region { get; set; } = string.Empty;
+        [StringLength(20)] public string PostalCode { get; set; } = string.Empty;
+        [StringLength(2)] public string Country { get; set; } = string.Empty;
+        public bool IsDefault { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    public enum ReviewStatus
+    {
+        Pending,
+        Approved,
+        Rejected
+    }
+
+    public class ProductReview : FeatherData
+    {
+        public int ProductId { get; set; }
+        [StringLength(50)] public string Username { get; set; } = string.Empty;
+        [StringLength(120)] public string AuthorName { get; set; } = string.Empty;
+        [StringLength(200)] public string Email { get; set; } = string.Empty;
+        public int Rating { get; set; }
+        [StringLength(150)] public string Title { get; set; } = string.Empty;
+        public string Body { get; set; } = string.Empty;
+        public ReviewStatus Status { get; set; } = ReviewStatus.Pending;
+        public bool VerifiedBuyer { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 
     public sealed class CartLine

@@ -16,6 +16,7 @@
     <a class="tab" href="/admin/shop/setup?tab=coupons" data-tab="coupons" aria-current="@(Model.ActiveTab == "coupons" ? "page" : null)">@t["digishop.setup.coupons"]</a>
     <a class="tab" href="/admin/shop/setup?tab=shipping" data-tab="shipping" aria-current="@(Model.ActiveTab == "shipping" ? "page" : null)">@t["digishop.setup.shipping"]</a>
     <a class="tab" href="/admin/shop/setup?tab=taxes" data-tab="taxes" aria-current="@(Model.ActiveTab == "taxes" ? "page" : null)">@t["digishop.setup.taxes"]</a>
+    <a class="tab" href="/admin/shop/setup?tab=emails" data-tab="emails" aria-current="@(Model.ActiveTab == "emails" ? "page" : null)">@t["digishop.mail.tab"]</a>
 </nav>
 
 <section class="card" id="categories" data-tab-panel="categories" hidden="@(Model.ActiveTab != "categories")">
@@ -251,4 +252,28 @@
             }
         </ul>
     }
+</section>
+
+<section class="card" id="emails" data-tab-panel="emails" hidden="@(Model.ActiveTab != "emails")">
+    <h2>@t["digishop.mail.tab"]</h2>
+    <form method="post" asp-page-handler="Emails">
+        <label class="check"><input type="checkbox" name="emailCustomers" value="true" checked="@Model.Shop.Settings.EmailCustomers" /> @t["digishop.settings.emailCustomers"]</label>
+        <label class="check"><input type="checkbox" name="emailOwner" value="true" checked="@Model.Shop.Settings.EmailOwner" /> @t["digishop.settings.emailOwner"]</label>
+        <div class="field">
+            <label for="e-owner">@t["digishop.settings.ownerEmail"]</label>
+            <input id="e-owner" name="ownerEmail" type="email" value="@Model.Shop.Settings.OwnerEmail" maxlength="200" dir="ltr" />
+        </div>
+        <fieldset class="field">
+            <legend>@t["digishop.settings.emailOnStatuses"]</legend>
+            @{ var selectedStatuses = OrderMail.ConfiguredStatuses(Model.Shop.Settings.EmailOnStatuses); }
+            @foreach (var status in Enum.GetValues<OrderStatus>())
+            {
+                <label class="check"><input type="checkbox" name="statuses" value="@status" checked="@selectedStatuses.Contains(status)" /> @t["digishop.status." + status]</label>
+            }
+        </fieldset>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.save"]</button></div>
+    </form>
+    <form method="post" asp-page-handler="TestEmail" class="form-actions">
+        <button type="submit" class="btn">@t["digishop.mail.test.button"]</button>
+    </form>
 </section>

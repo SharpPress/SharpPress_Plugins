@@ -1,0 +1,84 @@
+@using SharpPress.Services.Themes
+@{
+    var data = Model.Data;
+    var soldOut = Model.T("theme.forest.shop.soldOut");
+    var wasText = Model.T("theme.forest.shop.wasPrice");
+    var searchUrl = Model.Text("searchUrl");
+    var sections = new List<(string Title, string Url, IReadOnlyList<IReadOnlyDictionary<string, object?>> Items)>
+    {
+        (Model.T("theme.forest.shop.deals"), Model.Text("dealsUrl"), ThemeView.ItemsOf(data, "deals")),
+        (Model.T("theme.forest.shop.featured"), Model.Text("allUrl"), ThemeView.ItemsOf(data, "featured")),
+        (Model.T("theme.forest.shop.newest"), Model.Text("newestUrl"), ThemeView.ItemsOf(data, "newest")),
+        (Model.T("theme.forest.shop.bestSellers"), Model.Text("bestSellersUrl"), ThemeView.ItemsOf(data, "bestSellers"))
+    };
+    var number = 0;
+}
+<div class="digishop forest-shop">
+    <header class="forest-shop-hero">
+        <p class="forest-shop-kicker">@Model.Site.Name</p>
+        <h1>@Model.T("theme.forest.shop.title")</h1>
+        <p class="forest-shop-lead">@Model.T("theme.forest.shop.lead")</p>
+        <form class="forest-shop-search" method="get" action="@(searchUrl.Length > 0 ? searchUrl : "/shop/search")" role="search">
+            <label class="visually-hidden" for="forest-shop-q">@Model.T("theme.forest.shop.search")</label>
+            <input id="forest-shop-q" type="search" name="q" maxlength="100" autocomplete="off" placeholder="@Model.T("theme.forest.shop.search")" />
+            <button type="submit">@Model.T("theme.forest.shop.searchButton")</button>
+        </form>
+    </header>
+
+    @foreach (var group in sections)
+    {
+        @if (group.Items.Count > 0)
+        {
+            number++;
+            var headingId = "forest-shop-group-" + number;
+            <section class="forest-shop-section" aria-labelledby="@headingId">
+                <header class="forest-shop-section-head">
+                    <h2 id="@headingId">@group.Title</h2>
+                    <a class="forest-see-all" href="@group.Url">@Model.T("theme.forest.shop.seeAll")</a>
+                </header>
+                <ul class="forest-shop-grid">
+                    @foreach (var product in group.Items)
+                    {
+                        var inStock = product.TryGetValue("inStock", out var stock) && stock is true;
+                        var onSale = product.TryGetValue("onSale", out var sale) && sale is true;
+                        var image = ThemeView.Text(product, "image");
+                        var discount = ThemeView.Text(product, "discountText");
+                        <li class="forest-product@(inStock ? string.Empty : " is-sold-out")">
+                            <a class="forest-product-link" href="@ThemeView.Text(product, "url")">
+                                <span class="forest-product-media">
+                                    @if (image.Length > 0)
+                                    {
+                                        <img src="@image" alt="" width="240" height="240" loading="lazy" decoding="async" />
+                                    }
+                                    else
+                                    {
+                                        <span class="forest-product-placeholder" aria-hidden="true"></span>
+                                    }
+                                </span>
+                                <span class="forest-product-name" dir="auto">@ThemeView.Text(product, "name")</span>
+                            </a>
+                            <span class="forest-product-price">
+                                @if (!inStock)
+                                {
+                                    <span class="forest-sold-out">@soldOut</span>
+                                }
+                                else
+                                {
+                                    @if (onSale && discount.Length > 0)
+                                    {
+                                        <span class="forest-badge">@discount</span>
+                                    }
+                                    <span class="forest-price-now">@ThemeView.Text(product, "price")</span>
+                                    @if (onSale)
+                                    {
+                                        <s class="forest-price-was"><span class="visually-hidden">@wasText</span>@ThemeView.Text(product, "regularPrice")</s>
+                                    }
+                                }
+                            </span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>

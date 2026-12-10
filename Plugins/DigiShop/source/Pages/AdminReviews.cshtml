@@ -1,0 +1,72 @@
+@page "/admin/shop/reviews"
+@model DigiShop.Pages.AdminReviewsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["digishop.reviews.admin.menu"];
+    var list = Model.List;
+}
+
+<header class="page-header">
+    <h1>@t["digishop.reviews.admin.menu"]</h1>
+</header>
+
+@if (!list.AnyItems)
+{
+    <div class="empty"><p>@t["digishop.reviews.admin.none"]</p></div>
+}
+else
+{
+    <partial name="_ListTop" model="list" />
+    <partial name="_ListNav" model="@(new SharpPress.Pages.ListNavView(list, "top", "reviews-list"))" />
+    <form method="post" id="reviews-list" action="?handler=Bulk">
+        @Html.AntiForgeryToken()
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><partial name="_ListHead" model="list" /></thead>
+                <tbody>
+                    @if (Model.Items.Count == 0)
+                    {
+                        <tr><td colspan="@list.VisibleColumns">@list.Empty</td></tr>
+                    }
+                    @foreach (var review in Model.Items)
+                    {
+                        var product = Model.Products.GetValueOrDefault(review.ProductId);
+                        var stars = new string('★', review.Rating) + new string('☆', Math.Max(0, 5 - review.Rating));
+                        var excerpt = review.Body.Length > 140 ? review.Body[..140] + "…" : review.Body;
+                        <tr>
+                            <td class="sp-list-check"><input type="checkbox" name="ids" value="@review.Id" aria-label="@review.Title" /></td>
+                            <td class="cell-title" data-column="review">
+                                <span class="shop-stars" role="img" aria-label="@t.Get("digishop.reviews.rated", new { rating = review.Rating })">@stars</span>
+                                <strong dir="auto">@(review.Title.Length > 0 ? review.Title : excerpt)</strong>
+                                <p class="cell-muted" dir="auto">@excerpt</p>
+                                <p class="cell-muted" dir="auto">@review.AuthorName @(review.Email.Length > 0 ? "· " + review.Email : "")
+                                    <span class="badge @(review.Status == ReviewStatus.Approved ? "badge-success" : review.Status == ReviewStatus.Rejected ? "badge-danger" : "")">@t["digishop.reviews.admin." + review.Status.ToString().ToLowerInvariant()]</span>
+                                </p>
+                                <div class="sp-row-actions">
+                                    @if (review.Status != ReviewStatus.Approved)
+                                    {
+                                        <button type="submit" class="btn btn-small" formaction="?handler=Row&amp;id=@review.Id&amp;action=approve">@t["digishop.reviews.admin.approve"]</button>
+                                    }
+                                    @if (review.Status != ReviewStatus.Rejected)
+                                    {
+                                        <button type="submit" class="btn btn-small" formaction="?handler=Row&amp;id=@review.Id&amp;action=reject">@t["digishop.reviews.admin.reject"]</button>
+                                    }
+                                    <button type="submit" class="btn btn-small" formaction="?handler=Row&amp;id=@review.Id&amp;action=delete" data-confirm="@t["digishop.reviews.admin.confirmDelete"]">@t["digishop.reviews.admin.delete"]</button>
+                                </div>
+                            </td>
+                            <td data-column="product" data-label="@t["digishop.reviews.admin.product"]" hidden="@list.IsHidden("product")">
+                                @if (product != null)
+                                {
+                                    <a href="@DigiShop.Storefront.ProductUrl(product)" dir="auto">@product.Name</a>
+                                }
+                            </td>
+                            <td data-column="date" data-label="@t["digishop.reviews.admin.date"]" class="cell-muted" hidden="@list.IsHidden("date")">@t.Date(review.CreatedAt, "g")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </form>
+    <partial name="_ListNav" model="@(new SharpPress.Pages.ListNavView(list, "bottom", "reviews-list"))" />
+}

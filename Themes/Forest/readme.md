@@ -18,7 +18,11 @@ With all three off, the home page looks like the default theme's.
 
 Main color (headings and buttons), accent color (links and labels), background, text, corner roundness, the banner above the header, and every default theme setting (logo, menus, sidebar, posts per page and more). The optional setup after activating asks for the welcome heading, text and categories.
 
+## Shop
+
+With DigiShop active, the shop pages use Forest's colors, serif headings and paper-like cards. The shop home has a welcome heading with a search box, then the deals, featured, new arrivals and best sellers sections. The product, cart, checkout, order, account and review pages use the same colors and cards. Everything is in `assets/forest-shop.css`, scoped to shop pages, and follows light and dark mode. Right-to-left (`/fa`) layouts mirror.
+
 ## Files
 
-- `theme/` holds the source: `theme.json`, `assets/forest.css`, `assets/fonts` (Fraunces, SIL Open Font License 1.1, license text included), `templates/home.cshtml`, the `partials/forest-*` pieces, `partials/post-list.cshtml` and `partials/announcement.cshtml`, and `lang/`.
+- `theme/` holds the source: `theme.json`, `assets/forest.css`, `assets/forest-shop.css` (shop pages only), `assets/fonts` (Fraunces, SIL Open Font License 1.1, license text included), `templates/home.cshtml`, `templates/shop/home.cshtml`, the `partials/forest-*` pieces, `partials/post-list.cshtml` and `partials/announcement.cshtml`, and `lang/`.
 - `forest.zip` is the package the theme store installs. Rebuild it from the contents of `theme/` (with `theme.json` at the top of the zip) and update `Version`, `MinVersion` and `Sha256` in `themes.json`.

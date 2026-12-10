@@ -7,7 +7,9 @@ namespace DigiShop
 {
     public sealed partial class Storefront
     {
-        private async Task ProductAsync(HttpContext http, string slug)
+        private Task ProductAsync(HttpContext http, string slug) => ProductPageAsync(http, slug, null, null);
+
+        private async Task ProductPageAsync(HttpContext http, string slug, ReviewInput? values, IReadOnlyList<string>? problems)
         {
             var index = await _shop.Catalog.IndexAsync();
             var item = index.BySlug(slug);
@@ -27,7 +29,7 @@ namespace DigiShop
             crumbs.Add(new PageLink(product.Name, ProductUrl(product)));
 
             var body = new StringBuilder();
-            body.Append(Toolbar(string.Empty));
+            body.Append(Toolbar(http, string.Empty));
             body.Append(Crumbs(crumbs));
             body.Append(Notice(http));
             body.Append("<article class=\"shop-product\">");
@@ -117,6 +119,9 @@ namespace DigiShop
             if (!string.IsNullOrWhiteSpace(product.Description))
                 body.Append($"<section class=\"shop-description\" aria-labelledby=\"shop-description-title\"><h2 id=\"shop-description-title\">{E(T["digishop.product.description"])}</h2><div dir=\"auto\">{product.Description}</div></section>");
 
+            var approved = await new ReviewStore(_context.Database).ApprovedAsync(product.Id);
+            body.Append(ReviewsHtml(http, item, approved, ReviewPage(http), values, problems));
+
             var related = index.Related(item, RelatedSize);
             if (related.Count > 0)
                 body.Append(Section(T["digishop.product.related"], item.Category == null ? "/shop/all" : CategoryUrl(item.Category), related));
@@ -128,7 +133,21 @@ namespace DigiShop
             data["related"] = ProductRows(related);
             data["categoryTrail"] = Rows(index.Trail(item.Category), category => new Dictionary<string, object?> { ["name"] = category.Name, ["url"] = CategoryUrl(category) });
             var description = string.IsNullOrWhiteSpace(product.Summary) ? null : product.Summary;
-            await Render(http, new[] { "product" }, product.Name, body.ToString(), data, canonical: ProductUrl(product), crumbs: crumbs, description: description, image: gallery.FirstOrDefault(), ogType: "product");
+            var site = BaseUrl(http);
+            var schema = ProductSchema.Build(
+                product.Name,
+                gallery.Select(url => ProductSchema.AbsoluteUrl(site, url)).ToList(),
+                ProductSchema.PlainText(string.IsNullOrWhiteSpace(product.Summary) ? product.Description : product.Summary),
+                product.Sku,
+                product.Brand,
+                ProductSchema.AbsoluteUrl(site, ProductUrl(product)),
+                _shop.Currency,
+                item.LowestPrice(now),
+                product.IsOnSale(now) ? product.SaleEndsAt : null,
+                inStock,
+                item.Rating,
+                approved);
+            await Render(http, new[] { "product" }, product.Name, body.ToString(), data, problems == null ? 200 : StatusCodes.Status422UnprocessableEntity, canonical: ProductUrl(product), crumbs: crumbs, description: description, image: gallery.FirstOrDefault(), ogType: "product", structuredData: new object[] { schema });
         }
     }
 }

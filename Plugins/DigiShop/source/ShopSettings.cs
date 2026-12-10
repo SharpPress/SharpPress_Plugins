@@ -16,6 +16,30 @@ namespace DigiShop
 
         [Display(Name = "digishop.settings.perPage")]
         public int ProductsPerPage { get; set; } = 12;
+
+        [Display(Name = "digishop.settings.reviewsEnabled")]
+        public bool ReviewsEnabled { get; set; } = true;
+
+        [Display(Name = "digishop.settings.reviewsNeedApproval")]
+        public bool ReviewsNeedApproval { get; set; } = true;
+
+        [Display(Name = "digishop.settings.reviewsRequireSignIn")]
+        public bool ReviewsRequireSignIn { get; set; }
+
+        [Display(Name = "digishop.settings.reviewsVerifiedOnly")]
+        public bool ReviewsVerifiedOnly { get; set; }
+
+        [Display(Name = "digishop.settings.emailCustomers")]
+        public bool EmailCustomers { get; set; } = true;
+
+        [Display(Name = "digishop.settings.emailOwner")]
+        public bool EmailOwner { get; set; } = true;
+
+        [Display(Name = "digishop.settings.ownerEmail")]
+        public string OwnerEmail { get; set; } = string.Empty;
+
+        [Display(Name = "digishop.settings.emailOnStatuses")]
+        public string EmailOnStatuses { get; set; } = "Pending,Paid,Shipped,Completed,Cancelled";
     }
 
     public static class Money

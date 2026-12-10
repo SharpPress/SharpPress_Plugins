@@ -57,5 +57,13 @@ namespace DigiShop.Tests
             Assert.Equal("/shop/category/%D8%A8", Storefront.CategoryUrl(new ShopCategory { Slug = "ب" }));
             Assert.Equal("email", Storefront.ProblemFields["digishop.checkout.emailRequired"]);
         }
+
+        [Fact]
+        public void ToolbarShowsAccountLinkWhenSignedIn()
+        {
+            Assert.Equal("<a class=\"shop-account-link\" href=\"/fa/shop/account\">My account</a>", Storefront.AccountLink("/fa", true, "My account", "Sign in"));
+            Assert.Equal("<a class=\"shop-account-link\" href=\"/fa/login?returnUrl=%2Ffa%2Fshop%2Faccount\">Sign in</a>", Storefront.AccountLink("/fa", false, "My account", "Sign in"));
+            Assert.Equal("/login?returnUrl=%2Fshop%2Faccount", Storefront.LoginUrl(string.Empty));
+        }
     }
 }

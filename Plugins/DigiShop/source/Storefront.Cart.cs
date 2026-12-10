@@ -41,7 +41,7 @@ namespace DigiShop
             if (problem != null)
             {
                 var product = await _context.Database.GetAsync<Product>(productId);
-                http.Response.Redirect(product != null ? $"{ProductUrl(product)}?notice={problem}" : $"/shop?notice={problem}");
+                http.Response.Redirect(product is { TrashedAt: null } ? $"{ProductUrl(product)}?notice={problem}" : $"/shop?notice={problem}");
                 return;
             }
 
@@ -123,7 +123,7 @@ namespace DigiShop
             var view = await _shop.PriceAsync(cart);
             var crumbs = new[] { new PageLink(T["digishop.shop.title"], "/shop"), new PageLink(T["digishop.cart.title"], "/shop/cart") };
             var body = new StringBuilder();
-            body.Append(Toolbar(string.Empty));
+            body.Append(Toolbar(http, string.Empty));
             body.Append(Crumbs(crumbs));
             body.Append($"<header class=\"shop-head\"><h1>{E(T["digishop.cart.title"])}</h1>{(view.Count > 0 ? $"<p class=\"shop-head-count\">{E(T.Plural("digishop.cart.items", view.Count, new { count = T.Number(view.Count) }))}</p>" : "")}</header>");
             body.Append(Notice(http));

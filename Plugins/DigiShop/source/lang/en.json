@@ -7,7 +7,15 @@
       "currency": "Currency (for example Toman, Rial, USD or EUR)",
       "lowStock": "Warn when stock is at or below",
       "backorders": "Allow orders when out of stock",
-      "perPage": "Products per page"
+      "perPage": "Products per page",
+      "reviewsEnabled": "Allow product reviews",
+      "reviewsNeedApproval": "Reviews wait for approval",
+      "reviewsRequireSignIn": "Only signed-in customers can review",
+      "reviewsVerifiedOnly": "Only customers who bought the product can review",
+      "emailCustomers": "Email customers about their orders",
+      "emailOwner": "Email me about new orders",
+      "ownerEmail": "Send shop emails to",
+      "emailOnStatuses": "Email the customer when the order becomes"
     },
     "common": {
       "actions": "Actions", "add": "Add", "close": "Close", "delete": "Delete", "edit": "Edit",
@@ -72,6 +80,72 @@
       "optional": "(optional)", "free": "Free", "placeTotal": "Place order · {total}",
       "secure": "Your payment is handled by the payment provider you choose.", "editCart": "Edit cart"
     },
+    "mail": {
+      "subject": {
+        "Pending": "We received your order {number}", "Paid": "Payment received for order {number}",
+        "Processing": "Your order {number} is being prepared", "Shipped": "Your order {number} is on its way",
+        "Completed": "Your order {number} is complete", "Cancelled": "Your order {number} was cancelled",
+        "Refunded": "Your order {number} was refunded", "Failed": "Payment for order {number} did not go through",
+        "owner": "New order {number} on {shop}"
+      },
+      "hello": "Hello {name},", "status": "Your order {number} is now: {status}.",
+      "ownerIntro": "A new order was placed: {number}.", "items": "Items", "viewOrder": "View your order",
+      "viewAccount": "Your account", "shipTo": "Shipping to",
+      "failed": "The email for order {number} could not be sent: {reason}",
+      "test": {
+        "subject": "Test email from {shop}", "body": "Email sending works.",
+        "sent": "A test email was sent to {email}.", "failed": "The test email could not be sent: {reason}",
+        "button": "Send a test email"
+      },
+      "tab": "Emails", "saved": "Email settings saved.",
+      "badOwner": "Enter a valid email for the shop owner.",
+      "noOwner": "Enter the owner email and save before sending a test."
+    },
+    "reports": {
+      "menu": "Reports", "title": "Sales report", "period": "Period",
+      "last7": "Last 7 days", "last30": "Last 30 days", "last90": "Last 90 days", "year": "This year",
+      "orders": "Orders", "revenue": "Revenue", "average": "Average order", "day": "Day",
+      "top": "Top products", "quantity": "Sold", "empty": "No paid orders in this period.",
+      "otherCurrency": "{count} orders in other currencies are not included.",
+      "csv": "Download CSV", "widget": "Last 7 days: {orders} orders, {revenue}"
+    },
+    "reviews": {
+      "title": "Reviews", "summary": {"one": "{average} out of 5 ({count} review)", "other": "{average} out of 5 ({count} reviews)"},
+      "none": "No reviews yet. Be the first to review this product.",
+      "stars": {"one": "{count} star", "other": "{count} stars"},
+      "rated": "Rated {rating} out of 5", "verified": "Verified buyer", "write": "Write a review",
+      "yourRating": "Your rating", "reviewTitle": "Title", "body": "Your review", "name": "Name",
+      "email": "Email (not shown)", "submit": "Submit review",
+      "thanks": "Thank you! Your review is published.",
+      "thanksPending": "Thank you! Your review will appear after it is approved.",
+      "already": "You have already reviewed this product.", "needRating": "Choose a rating from 1 to 5.",
+      "bodyLength": "Write between 10 and 5000 characters.", "needName": "Enter your name.",
+      "needEmail": "Enter a valid email.", "signInToReview": "Sign in to write a review.",
+      "buyersOnly": "Only customers who bought this product can review it.",
+      "admin": {
+        "menu": "Reviews", "pending": "Pending", "approved": "Approved", "rejected": "Rejected",
+        "approve": "Approve", "reject": "Reject", "delete": "Delete", "confirmDelete": "Delete the selected reviews?",
+        "waiting": {"one": "{count} review waiting", "other": "{count} reviews waiting"},
+        "bulkApprove": {"one": "{count} review approved.", "other": "{count} reviews approved."},
+        "bulkReject": {"one": "{count} review rejected.", "other": "{count} reviews rejected."},
+        "bulkDelete": {"one": "{count} review deleted.", "other": "{count} reviews deleted."},
+        "review": "Review", "product": "Product", "date": "Date", "all": "All", "search": "Search reviews",
+        "none": "No reviews found."
+      }
+    },
+    "account": {
+      "title": "My account", "signIn": "Sign in", "orders": "Orders", "addresses": "Addresses",
+      "noOrders": "You have no orders yet.", "noAddresses": "You have no saved addresses yet.",
+      "order": "Order {number}", "date": "Date", "status": "Status", "total": "Total", "view": "View",
+      "addAddress": "Add an address", "editAddress": "Edit address",
+      "label": "Name for this address (for example Home)", "default": "Default", "makeDefault": "Make default",
+      "delete": "Delete", "confirmDelete": "Delete this address?", "save": "Save address",
+      "saved": "Address saved.", "deleted": "Address deleted.", "notFound": "That address was not found.",
+      "tooManyAddresses": "You can keep up to 10 addresses.",
+      "savedAddress": "Use a saved address", "saveThis": "Save this address to my account",
+      "claim": "Add this order to my account", "claimed": "The order was added to your account.",
+      "inAccount": "See this order in your account"
+    },
     "order": {
       "title": "Order {number}", "notFound": "Order not found",
       "failedHelp": "The payment didn't go through. Contact the shop if money was taken.",
@@ -118,7 +192,16 @@
       "gallery": "Gallery", "galleryHelp": "More pictures shown on the product page after the main image. Clear an address to remove it.",
       "imageAddress": "Image address", "imageAlt": "Description for screen readers",
       "specs": "Specifications", "specsHelp": "Rows like Weight: 1.2 kg, shown in a table on the product page and used by shop filters.",
-      "specName": "Name", "specValue": "Value"
+      "specName": "Name", "specValue": "Value",
+      "trash": "Trash", "moveToTrash": "Move to Trash", "restore": "Restore", "deletePermanently": "Delete permanently",
+      "emptyTrash": "Empty Trash", "confirmEmptyTrash": "Permanently delete every product in the Trash? This cannot be undone.",
+      "undo": "Undo", "inTrash": "This product is in the Trash. Restore it to edit it.",
+      "bulkTrash": {"one": "{count} product moved to the Trash.", "other": "{count} products moved to the Trash."},
+      "bulkRestore": {"one": "{count} product restored.", "other": "{count} products restored."},
+      "quickEdit": "Quick Edit", "quickEditOpen": "Quick edit “{name}”", "update": "Update", "saving": "Saving…",
+      "quickSaved": "Saved", "changesSaved": "Changes saved.", "saveFailed": "Error while saving the changes.",
+      "salePriceHigh": "The sale price must be lower than the price.", "badNumber": "Enter a valid number.",
+      "badCategory": "Choose an existing category."
     },
     "orders": {
       "search": "Search orders", "noneFound": "No orders found.", "bulkSet": "Change status to {status}", "bulkUpdated": {"one": "{count} order updated.", "other": "{count} orders updated."},

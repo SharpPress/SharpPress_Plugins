@@ -1,14 +1,14 @@
 {
   "id": "forest",
   "name": "theme.forest.name",
-  "version": "2.0.1",
+  "version": "2.1.1",
   "author": "SharpPress Team",
   "description": "theme.forest.description",
   "icon": "assets/icon.svg",
   "minHostVersion": "2.8.3",
   "parent": "default",
   "layouts": [ "default", "full-width" ],
-  "styles": [ "assets/forest.css" ],
+  "styles": [ "assets/forest.css", "assets/forest-shop.css" ],
   "settings": [
     { "key": "primary", "type": "color", "label": "theme.forest.primary", "group": "theme.settings.colors", "default": "#2f5d46", "cssVar": "--site-primary" },
     { "key": "accent", "type": "color", "label": "theme.forest.accent", "group": "theme.settings.colors", "default": "#a4532f", "cssVar": "--site-accent" },

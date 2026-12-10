@@ -28,7 +28,7 @@ namespace DigiShop
             }
 
             var body = new StringBuilder();
-            body.Append(Toolbar(string.Empty));
+            body.Append(Toolbar(http, string.Empty));
             body.Append(Notice(http));
             body.Append($"<header class=\"shop-head\"><h1>{E(T["digishop.shop.title"])}</h1></header>");
 
@@ -118,7 +118,7 @@ namespace DigiShop
                 crumbs.Add(new PageLink(title, path));
 
             var body = new StringBuilder();
-            body.Append(Toolbar(query.Search, isSearch ? "/shop/search" : "/shop/search"));
+            body.Append(Toolbar(http, query.Search, isSearch ? "/shop/search" : "/shop/search"));
             body.Append(Crumbs(crumbs));
             body.Append(Notice(http));
             body.Append($"<header class=\"shop-head\"><h1 dir=\"auto\">{E(title)}</h1>");

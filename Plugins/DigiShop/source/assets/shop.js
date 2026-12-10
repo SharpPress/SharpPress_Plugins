@@ -21,6 +21,17 @@
         if (event.key === "Escape" && closeSheet) closeSheet();
     });
 
+    document.addEventListener("change", event => {
+        const select = event.target;
+        if (!(select instanceof HTMLSelectElement) || select.id !== "shop-saved-address") return;
+        const option = select.selectedOptions[0];
+        if (!option) return;
+        ["name", "phone", "address", "city", "region", "postalCode"].forEach(key => {
+            const input = document.getElementById(`shop-${key}`);
+            if (input instanceof HTMLInputElement) input.value = option.dataset[key] ?? "";
+        });
+    });
+
     const pad = value => String(value).padStart(2, "0");
 
     const page = () => {

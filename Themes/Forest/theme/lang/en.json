@@ -24,7 +24,13 @@
       "editorialOn": "Show latest posts as an editorial list",
       "editorialEverywhere": "Use the editorial list on category, tag and search pages too",
       "latest": "Latest stories",
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "shop": {
+        "title": "Shop", "lead": "Fresh finds for the home, chosen with care.",
+        "search": "Search products", "searchButton": "Search",
+        "deals": "Deals", "featured": "Featured", "newest": "New arrivals", "bestSellers": "Best sellers",
+        "seeAll": "See all", "soldOut": "Sold out", "wasPrice": "Was"
+      }
     }
   }
 }

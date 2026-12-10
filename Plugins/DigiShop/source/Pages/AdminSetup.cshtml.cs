@@ -14,7 +14,7 @@ namespace DigiShop.Pages
         public IReadOnlyList<ShippingMethod> Shipping { get; private set; } = Array.Empty<ShippingMethod>();
         public IReadOnlyList<TaxRate> Taxes { get; private set; } = Array.Empty<TaxRate>();
 
-        public static readonly string[] Tabs = { "categories", "coupons", "shipping", "taxes" };
+        public static readonly string[] Tabs = { "categories", "coupons", "shipping", "taxes", "emails" };
 
         public string ActiveTab { get; private set; } = "categories";
 
@@ -167,6 +167,41 @@ namespace DigiShop.Pages
                 AppliesToShipping = Bool("appliesToShipping")
             });
             return Done("digishop.setup.added", "taxes");
+        }
+
+        public async Task<IActionResult> OnPostEmailsAsync()
+        {
+            if (!await IsAdminAsync())
+                return RedirectToPage("/Login");
+
+            var owner = Text("ownerEmail", Reviews.MaxEmail);
+            if (owner.Length > 0 && !Reviews.ValidEmail(owner))
+                return Problem("digishop.mail.badOwner", "emails");
+
+            var settings = DigiShopPlugin.Context!.Settings.Get<ShopSettings>();
+            settings.EmailCustomers = Bool("emailCustomers");
+            settings.EmailOwner = Bool("emailOwner");
+            settings.OwnerEmail = owner;
+            settings.EmailOnStatuses = string.Join(",", OrderMail.ConfiguredStatuses(string.Join(",", Request.Form["statuses"].ToArray())));
+            DigiShopPlugin.Context.Settings.Save(settings);
+            return Done("digishop.mail.saved", "emails");
+        }
+
+        public async Task<IActionResult> OnPostTestEmailAsync()
+        {
+            if (!await IsAdminAsync())
+                return RedirectToPage("/Login");
+
+            var owner = Shop.Settings.OwnerEmail.Trim();
+            if (owner.Length == 0)
+                return Problem("digishop.mail.noOwner", "emails");
+
+            var error = await Shop.SendTestAsync(owner, T["digishop.shop.title"]);
+            if (error == null)
+                Flash = T.Get("digishop.mail.test.sent", new { email = owner });
+            else
+                FlashError = T.Get("digishop.mail.test.failed", new { reason = error });
+            return Redirect("/admin/shop/setup?tab=emails");
         }
 
         public async Task<IActionResult> OnPostToggleAsync(string kind, int id)

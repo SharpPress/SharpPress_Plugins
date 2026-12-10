@@ -19,6 +19,7 @@ namespace DigiShop
         public IReadOnlyList<ProductImage> Images { get; }
         public IReadOnlyList<ProductAttribute> Attributes { get; }
         public ShopCategory? Category { get; }
+        public ReviewSummary Rating { get; internal set; } = ReviewSummary.None;
 
         public int Id => Product.Id;
         public int Stock => ShopService.StockOf(Product, Variants);
@@ -191,7 +192,7 @@ namespace DigiShop
         private readonly Dictionary<int, CatalogProduct> _byId;
         private readonly Dictionary<string, CatalogProduct> _bySlug;
 
-        public CatalogIndex(IEnumerable<Product> products, IEnumerable<ProductVariant> variants, IEnumerable<ProductImage> images, IEnumerable<ProductAttribute> attributes, IEnumerable<ShopCategory> categories, DateTime now, bool allowBackorders)
+        public CatalogIndex(IEnumerable<Product> products, IEnumerable<ProductVariant> variants, IEnumerable<ProductImage> images, IEnumerable<ProductAttribute> attributes, IEnumerable<ShopCategory> categories, DateTime now, bool allowBackorders, IReadOnlyDictionary<int, ReviewSummary>? ratings = null)
         {
             Now = now;
             AllowBackorders = allowBackorders;
@@ -202,15 +203,20 @@ namespace DigiShop
             var attributesByProduct = attributes.ToLookup(attribute => attribute.ProductId);
 
             Products = products
-                .Where(product => product.IsActive)
+                .Where(product => product.IsActive && product.TrashedAt == null)
                 .OrderByDescending(product => product.CreatedAt)
                 .ThenByDescending(product => product.Id)
-                .Select(product => new CatalogProduct(
-                    product,
-                    variantsByProduct[product.Id].OrderBy(variant => variant.SortOrder).ThenBy(variant => variant.Id).ToList(),
-                    imagesByProduct[product.Id].OrderBy(image => image.SortOrder).ThenBy(image => image.Id).ToList(),
-                    attributesByProduct[product.Id].OrderBy(attribute => attribute.SortOrder).ThenBy(attribute => attribute.Id).ToList(),
-                    _categories.GetValueOrDefault(product.CategoryId)))
+                .Select(product =>
+                {
+                    var item = new CatalogProduct(
+                        product,
+                        variantsByProduct[product.Id].OrderBy(variant => variant.SortOrder).ThenBy(variant => variant.Id).ToList(),
+                        imagesByProduct[product.Id].OrderBy(image => image.SortOrder).ThenBy(image => image.Id).ToList(),
+                        attributesByProduct[product.Id].OrderBy(attribute => attribute.SortOrder).ThenBy(attribute => attribute.Id).ToList(),
+                        _categories.GetValueOrDefault(product.CategoryId));
+                    item.Rating = ratings?.GetValueOrDefault(product.Id) ?? ReviewSummary.None;
+                    return item;
+                })
                 .ToList();
             _byId = Products.ToDictionary(item => item.Id);
             _bySlug = Products.GroupBy(item => item.Product.Slug, StringComparer.OrdinalIgnoreCase).ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);

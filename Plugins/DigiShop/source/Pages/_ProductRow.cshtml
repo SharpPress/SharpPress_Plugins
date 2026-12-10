@@ -1,0 +1,52 @@
+@model DigiShop.Pages.ProductRowView
+@{
+    var product = Model.Product;
+    var list = Model.List;
+    var t = Model.T;
+    var trashed = product.TrashedAt != null;
+}
+<tr data-quick-item="@product.Id">
+    <td class="sp-list-check"><input type="checkbox" name="ids" value="@product.Id" aria-label="@product.Name" /></td>
+    <td class="cell-title" data-column="name">
+        <a href="/admin/shop/products?id=@product.Id" dir="auto"><strong>@product.Name</strong></a>
+        <div class="sp-row-actions">
+            @if (trashed)
+            {
+                <button type="submit" formaction="?handler=Restore&amp;ids=@product.Id">@t["digishop.products.restore"]</button>
+                <button type="submit" class="is-danger" formaction="?handler=Delete&amp;id=@product.Id" data-confirm="@t.Get("digishop.products.confirmDelete", new { name = product.Name })">@t["digishop.products.deletePermanently"]</button>
+            }
+            else
+            {
+                <a href="/admin/shop/products?id=@product.Id">@t["digishop.common.edit"]</a>
+                <button type="button" class="sp-quick-edit" data-quick-edit="@product.Id" aria-expanded="false" aria-label="@t.Get("digishop.products.quickEditOpen", new { name = product.Name })">@t["digishop.products.quickEdit"]</button>
+                <button type="submit" class="is-danger" formaction="?handler=Trash&amp;id=@product.Id">@t["digishop.products.moveToTrash"]</button>
+                @if (product.IsActive && !string.IsNullOrEmpty(product.Slug))
+                {
+                    <a href="/shop/product/@Uri.EscapeDataString(product.Slug)" hx-boost="false" target="_blank" rel="noopener">@t["digishop.products.view"]</a>
+                }
+            }
+        </div>
+    </td>
+    <td data-column="sku" data-label="@t["digishop.products.sku"]" class="cell-muted" dir="ltr" hidden="@list.IsHidden("sku")">@(string.IsNullOrEmpty(product.Sku) ? "—" : product.Sku)</td>
+    <td data-column="price" data-label="@t["digishop.products.price"]" hidden="@list.IsHidden("price")">@Model.Shop.FormatMoney(product.PriceNow())</td>
+    <td data-column="stock" data-label="@t["digishop.products.stock"]" hidden="@list.IsHidden("stock")">
+        @if (product.TrackStock)
+        {
+            <span class="badge @(Model.Stock <= Model.LowStockThreshold ? "badge-warning" : "")">@t.Number(Model.Stock)</span>
+        }
+        else
+        {
+            <span class="cell-muted">@t["digishop.products.notTracked"]</span>
+        }
+    </td>
+    <td data-column="status" data-label="@t["digishop.common.status"]" hidden="@list.IsHidden("status")">
+        @if (trashed)
+        {
+            <span class="badge badge-warning">@t["digishop.products.trash"]</span>
+        }
+        else
+        {
+            <span class="badge @(product.IsActive ? "badge-success" : "")">@t[product.IsActive ? "digishop.products.onSale" : "digishop.products.hidden"]</span>
+        }
+    </td>
+</tr>

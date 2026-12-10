@@ -88,5 +88,5 @@
         <span>@Model.T(Model.User.IsSignedIn ? "theme.redstore.account" : "theme.redstore.signIn")</span>
     </a>
 </nav>
-<script src="@Model.Asset("assets/redstore.js")?v=@Model.ThemeVersion" defer></script>
-@Raw(Model.Footer)
+<script src="@Model.VersionedAsset("assets/redstore.js")" defer></script>
+@Raw(Model.Footer)@Raw(Model.AdminBarHtml)

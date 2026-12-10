@@ -12,6 +12,16 @@
     <a href="/admin/shop/products?create=true" class="btn btn-primary">@t["digishop.products.new"]</a>
 </header>
 
+@if (editing == null && Model.UndoIds.Count > 0)
+{
+    <form method="post" asp-page-handler="Restore" class="sp-undo">
+        @foreach (var undoId in Model.UndoIds)
+        {
+            <input type="hidden" name="ids" value="@undoId" />
+        }
+        <button type="submit" class="btn">@t["digishop.products.undo"]</button>
+    </form>
+}
 
 @if (editing != null)
 {
@@ -205,6 +215,12 @@
 @if (editing == null)
 {
 var list = Model.List;
+@if (Model.InTrash)
+{
+    <form method="post" asp-page-handler="EmptyTrash" data-confirm="@t["digishop.products.confirmEmptyTrash"]" class="sp-empty-trash">
+        <button type="submit" class="btn is-danger">@t["digishop.products.emptyTrash"]</button>
+    </form>
+}
 @if (!list.AnyItems)
 {
     <div class="empty"><p>@t["digishop.products.empty"]</p></div>
@@ -216,7 +232,7 @@ else
     <form method="post" id="products-list" action="?handler=Bulk">
         @Html.AntiForgeryToken()
         <div class="table-container">
-            <table class="table-stack">
+            <table class="table-stack" data-quick-url="@(ViewContext.HttpContext.Request.PathBase)/admin/shop/products" data-quick-list-status="@list.Query.Status" data-quick-failed="@t["digishop.products.saveFailed"]" data-quick-saving="@t["digishop.products.saving"]" data-quick-saved="@t["digishop.products.quickSaved"]" data-quick-changes-saved="@t["digishop.products.changesSaved"]">
                 <thead><partial name="_ListHead" model="list" /></thead>
                 <tbody>
                     @if (Model.Products.Count == 0)
@@ -225,33 +241,7 @@ else
                     }
                     @foreach (var product in Model.Products)
                     {
-                        <tr>
-                            <td class="sp-list-check"><input type="checkbox" name="ids" value="@product.Id" aria-label="@product.Name" /></td>
-                            <td class="cell-title" data-column="name">
-                                <a href="/admin/shop/products?id=@product.Id" dir="auto"><strong>@product.Name</strong></a>
-                                <div class="sp-row-actions">
-                                    <a href="/admin/shop/products?id=@product.Id">@t["digishop.common.edit"]</a>
-                                    <button type="submit" class="is-danger" formaction="?handler=Delete&amp;id=@product.Id" data-confirm="@t.Get("digishop.products.confirmDelete", new { name = product.Name })">@t["digishop.common.delete"]</button>
-                                    @if (product.IsActive && !string.IsNullOrEmpty(product.Slug))
-                                    {
-                                        <a href="/shop/product/@Uri.EscapeDataString(product.Slug)" hx-boost="false" target="_blank" rel="noopener">@t["digishop.products.view"]</a>
-                                    }
-                                </div>
-                            </td>
-                            <td data-column="sku" data-label="@t["digishop.products.sku"]" class="cell-muted" dir="ltr" hidden="@list.IsHidden("sku")">@(string.IsNullOrEmpty(product.Sku) ? "—" : product.Sku)</td>
-                            <td data-column="price" data-label="@t["digishop.products.price"]" hidden="@list.IsHidden("price")">@Model.Shop.FormatMoney(product.PriceNow())</td>
-                            <td data-column="stock" data-label="@t["digishop.products.stock"]" hidden="@list.IsHidden("stock")">
-                                @if (product.TrackStock)
-                                {
-                                    <span class="badge @(Model.StockOf(product) <= Model.Shop.Settings.LowStockThreshold ? "badge-warning" : "")">@t.Number(Model.StockOf(product))</span>
-                                }
-                                else
-                                {
-                                    <span class="cell-muted">@t["digishop.products.notTracked"]</span>
-                                }
-                            </td>
-                            <td data-column="status" data-label="@t["digishop.common.status"]" hidden="@list.IsHidden("status")"><span class="badge @(product.IsActive ? "badge-success" : "")">@t[product.IsActive ? "digishop.products.onSale" : "digishop.products.hidden"]</span></td>
-                        </tr>
+                        <partial name="_ProductRow" model="@Model.RowView(product, list)" />
                     }
                 </tbody>
             </table>
