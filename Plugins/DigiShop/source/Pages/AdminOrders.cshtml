@@ -102,44 +102,46 @@
 
 @if (order == null)
 {
-<div class="filters">
-    <a href="/admin/shop/orders" class="btn" aria-current="@(Model.Filter == null ? "page" : null)">@t["digishop.orders.all"]</a>
-    @foreach (var status in Enum.GetValues<OrderStatus>())
-    {
-        <a href="/admin/shop/orders?status=@status" class="btn" aria-current="@(Model.Filter == status ? "page" : null)">@t["digishop.status." + status]</a>
-    }
-</div>
-
-@if (Model.Orders.Count == 0)
+var list = Model.List;
+@if (!list.AnyItems)
 {
     <div class="empty"><p>@t["digishop.orders.empty"]</p></div>
 }
 else
 {
-    <div class="table-container">
-        <table class="table-stack">
-            <thead>
-                <tr>
-                    <th>@t["digishop.orders.number"]</th>
-                    <th>@t["digishop.checkout.name"]</th>
-                    <th>@t["digishop.totals.total"]</th>
-                    <th>@t["digishop.common.status"]</th>
-                    <th>@t["digishop.orders.placed"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model.Orders)
-                {
-                    <tr>
-                        <td class="cell-title" dir="ltr"><a href="/admin/shop/orders?number=@Uri.EscapeDataString(item.Number)">@item.Number</a></td>
-                        <td data-label="@t["digishop.checkout.name"]" dir="auto">@item.CustomerName</td>
-                        <td data-label="@t["digishop.totals.total"]">@Model.Shop.FormatMoney(item.Total)</td>
-                        <td data-label="@t["digishop.common.status"]"><span class="badge @(item.Status is OrderStatus.Paid or OrderStatus.Completed or OrderStatus.Shipped ? "badge-success" : item.Status is OrderStatus.Failed or OrderStatus.Cancelled ? "badge-danger" : "")">@t["digishop.status." + item.Status]</span></td>
-                        <td data-label="@t["digishop.orders.placed"]" class="cell-muted">@t.Date(item.CreatedAt, "g")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <partial name="_ListTop" model="list" />
+    <partial name="_ListNav" model="@(new SharpPress.Pages.ListNavView(list, "top", "orders-list"))" />
+    <form method="post" id="orders-list" action="?handler=Bulk">
+        @Html.AntiForgeryToken()
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><partial name="_ListHead" model="list" /></thead>
+                <tbody>
+                    @if (Model.Orders.Count == 0)
+                    {
+                        <tr><td colspan="@list.VisibleColumns">@list.Empty</td></tr>
+                    }
+                    @foreach (var item in Model.Orders)
+                    {
+                        <tr>
+                            <td class="sp-list-check"><input type="checkbox" name="ids" value="@item.Number" aria-label="@item.Number" /></td>
+                            <td class="cell-title" data-column="number" dir="ltr">
+                                <a href="/admin/shop/orders?number=@Uri.EscapeDataString(item.Number)"><strong>@item.Number</strong></a>
+                                <div class="sp-row-actions" dir="auto">
+                                    <a href="/admin/shop/orders?number=@Uri.EscapeDataString(item.Number)">@t["digishop.orders.details"]</a>
+                                    <a href="/admin/shop/orders?number=@Uri.EscapeDataString(item.Number)&amp;tab=status">@t["digishop.orders.changeStatus"]</a>
+                                </div>
+                            </td>
+                            <td data-column="customer" data-label="@t["digishop.checkout.name"]" dir="auto" hidden="@list.IsHidden("customer")">@item.CustomerName</td>
+                            <td data-column="total" data-label="@t["digishop.totals.total"]" hidden="@list.IsHidden("total")">@Model.Shop.FormatMoney(item.Total)</td>
+                            <td data-column="status" data-label="@t["digishop.common.status"]" hidden="@list.IsHidden("status")"><span class="badge @(item.Status is OrderStatus.Paid or OrderStatus.Completed or OrderStatus.Shipped ? "badge-success" : item.Status is OrderStatus.Failed or OrderStatus.Cancelled ? "badge-danger" : "")">@t["digishop.status." + item.Status]</span></td>
+                            <td data-column="placed" data-label="@t["digishop.orders.placed"]" class="cell-muted" hidden="@list.IsHidden("placed")">@t.Date(item.CreatedAt, "g")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </form>
+    <partial name="_ListNav" model="@(new SharpPress.Pages.ListNavView(list, "bottom", "orders-list"))" />
 }
 }

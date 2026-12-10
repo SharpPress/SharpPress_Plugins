@@ -204,57 +204,59 @@
 
 @if (editing == null)
 {
-<div class="filters">
-    <a href="/admin/shop/products" class="btn" aria-current="@(Model.LowStockOnly ? null : "page")">@t["digishop.products.all"]</a>
-    <a href="/admin/shop/products?lowStock=true" class="btn" aria-current="@(Model.LowStockOnly ? "page" : null)">@t["digishop.products.lowStock"]</a>
-</div>
-
-@if (Model.Products.Count == 0)
+var list = Model.List;
+@if (!list.AnyItems)
 {
     <div class="empty"><p>@t["digishop.products.empty"]</p></div>
 }
 else
 {
-    <div class="table-container">
-        <table class="table-stack">
-            <thead>
-                <tr>
-                    <th>@t["digishop.products.name"]</th>
-                    <th>@t["digishop.products.price"]</th>
-                    <th>@t["digishop.products.stock"]</th>
-                    <th>@t["digishop.common.status"]</th>
-                    <th>@t["digishop.common.actions"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var product in Model.Products)
-                {
-                    <tr>
-                        <td class="cell-title" dir="auto">@product.Name</td>
-                        <td data-label="@t["digishop.products.price"]">@Model.Shop.FormatMoney(product.PriceNow())</td>
-                        <td data-label="@t["digishop.products.stock"]">
-                            @if (product.TrackStock)
-                            {
-                                <span class="badge @(Model.StockOf(product) <= Model.Shop.Settings.LowStockThreshold ? "badge-warning" : "")">@t.Number(Model.StockOf(product))</span>
-                            }
-                            else
-                            {
-                                <span class="cell-muted">@t["digishop.products.notTracked"]</span>
-                            }
-                        </td>
-                        <td data-label="@t["digishop.common.status"]"><span class="badge @(product.IsActive ? "badge-success" : "")">@t[product.IsActive ? "digishop.products.onSale" : "digishop.products.hidden"]</span></td>
-                        <td>
-                            <div class="actions">
-                                <a href="/admin/shop/products?id=@product.Id" class="btn">@t["digishop.common.edit"]</a>
-                                <form method="post" asp-page-handler="Delete" asp-route-id="@product.Id" data-confirm="@t.Get("digishop.products.confirmDelete", new { name = product.Name })">
-                                    <button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <partial name="_ListTop" model="list" />
+    <partial name="_ListNav" model="@(new SharpPress.Pages.ListNavView(list, "top", "products-list"))" />
+    <form method="post" id="products-list" action="?handler=Bulk">
+        @Html.AntiForgeryToken()
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><partial name="_ListHead" model="list" /></thead>
+                <tbody>
+                    @if (Model.Products.Count == 0)
+                    {
+                        <tr><td colspan="@list.VisibleColumns">@list.Empty</td></tr>
+                    }
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr>
+                            <td class="sp-list-check"><input type="checkbox" name="ids" value="@product.Id" aria-label="@product.Name" /></td>
+                            <td class="cell-title" data-column="name">
+                                <a href="/admin/shop/products?id=@product.Id" dir="auto"><strong>@product.Name</strong></a>
+                                <div class="sp-row-actions">
+                                    <a href="/admin/shop/products?id=@product.Id">@t["digishop.common.edit"]</a>
+                                    <button type="submit" class="is-danger" formaction="?handler=Delete&amp;id=@product.Id" data-confirm="@t.Get("digishop.products.confirmDelete", new { name = product.Name })">@t["digishop.common.delete"]</button>
+                                    @if (product.IsActive && !string.IsNullOrEmpty(product.Slug))
+                                    {
+                                        <a href="/shop/product/@Uri.EscapeDataString(product.Slug)" hx-boost="false" target="_blank" rel="noopener">@t["digishop.products.view"]</a>
+                                    }
+                                </div>
+                            </td>
+                            <td data-column="sku" data-label="@t["digishop.products.sku"]" class="cell-muted" dir="ltr" hidden="@list.IsHidden("sku")">@(string.IsNullOrEmpty(product.Sku) ? "—" : product.Sku)</td>
+                            <td data-column="price" data-label="@t["digishop.products.price"]" hidden="@list.IsHidden("price")">@Model.Shop.FormatMoney(product.PriceNow())</td>
+                            <td data-column="stock" data-label="@t["digishop.products.stock"]" hidden="@list.IsHidden("stock")">
+                                @if (product.TrackStock)
+                                {
+                                    <span class="badge @(Model.StockOf(product) <= Model.Shop.Settings.LowStockThreshold ? "badge-warning" : "")">@t.Number(Model.StockOf(product))</span>
+                                }
+                                else
+                                {
+                                    <span class="cell-muted">@t["digishop.products.notTracked"]</span>
+                                }
+                            </td>
+                            <td data-column="status" data-label="@t["digishop.common.status"]" hidden="@list.IsHidden("status")"><span class="badge @(product.IsActive ? "badge-success" : "")">@t[product.IsActive ? "digishop.products.onSale" : "digishop.products.hidden"]</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </form>
+    <partial name="_ListNav" model="@(new SharpPress.Pages.ListNavView(list, "bottom", "products-list"))" />
 }
 }

@@ -126,7 +126,7 @@ namespace DigiShop
                     <dt>{Encode(t["digishop.dashboard.sales"])}</dt><dd>{Encode(shop.FormatMoney(recent.Sum(order => order.Total)))}</dd>
                     <dt>{Encode(t["digishop.dashboard.orders"])}</dt><dd>{Encode(t.Number(recent.Count))}</dd>
                     <dt>{Encode(t["digishop.dashboard.toShip"])}</dt><dd><a href="/admin/shop/orders">{Encode(t.Number(waiting))}</a></dd>
-                    <dt>{Encode(t["digishop.dashboard.lowStock"])}</dt><dd><a href="/admin/shop/products?lowStock=1">{Encode(t.Number(lowStock))}</a></dd>
+                    <dt>{Encode(t["digishop.dashboard.lowStock"])}</dt><dd><a href="/admin/shop/products?lowStock=true">{Encode(t.Number(lowStock))}</a></dd>
                 </dl>
                 """;
         }

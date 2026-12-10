@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using SharpPress.Pages;
 using Microsoft.AspNetCore.Mvc;
 using SharpPress.Services;
 
@@ -44,10 +46,18 @@ namespace DigiShop.Pages
             LowStockOnly = lowStock;
             var threshold = Shop.Settings.LowStockThreshold;
             AllVariants = await Shop.AllVariantsAsync();
-            Products = (await Db.GetAllAsync<Product>())
-                .Where(product => !lowStock || (product.TrackStock && StockOf(product) <= threshold))
-                .OrderBy(product => product.Name)
-                .ToList();
+            var query = ListQuery.From(Request.Query);
+            if (lowStock && query.Status.Length == 0)
+                query = query with { Status = "lowstock" };
+            var options = HttpContext.RequestServices.GetService<IScreenOptionsStore>()?.Get(User.Identity?.Name, Screen) ?? ScreenOptions.Default;
+            var result = ListTable.Apply(await Db.GetAllAsync<Product>(), query, Definition(T, this, threshold), Request.PathBase + "/admin/shop/products", options);
+            Products = result.Rows;
+            List = result.View.With(new[]
+            {
+                new ListBulkAction("show", T["digishop.products.bulkShow"]),
+                new ListBulkAction("hide", T["digishop.products.bulkHide"]),
+                new ListBulkAction("delete", T["digishop.common.delete"], T["digishop.products.confirmBulkDelete"])
+            }, T["digishop.products.search"], T["digishop.products.notFound"]);
             return Page();
         }
 
@@ -186,11 +196,61 @@ namespace DigiShop.Pages
                 await Db.DeleteAsync<ProductAttribute>(attribute.Id);
         }
 
-        public async Task<IActionResult> OnPostDeleteAsync(int id)
+        public const string Screen = "digishop-products";
+
+        public ListView List { get; private set; } = null!;
+
+        public static ListDefinition<Product> Definition(SharpPress.Localization.ITranslator t, AdminProductsModel page, int threshold)
+            => new()
+            {
+                Screen = Screen,
+                Columns = new[]
+                {
+                    new ListColumn<Product>("name", t["digishop.products.name"], product => product.Name.ToLowerInvariant(), Primary: true),
+                    new ListColumn<Product>("sku", t["digishop.products.sku"], product => product.Sku.ToLowerInvariant()),
+                    new ListColumn<Product>("price", t["digishop.products.price"], product => product.PriceNow()),
+                    new ListColumn<Product>("stock", t["digishop.products.stock"], product => product.TrackStock ? page.StockOf(product) : int.MaxValue),
+                    new ListColumn<Product>("status", t["digishop.common.status"])
+                },
+                Statuses = new[]
+                {
+                    new ListStatus<Product>("all", t["digishop.products.all"], _ => true),
+                    new ListStatus<Product>("onsale", t["digishop.products.onSale"], product => product.IsActive),
+                    new ListStatus<Product>("hidden", t["digishop.products.hidden"], product => !product.IsActive),
+                    new ListStatus<Product>("lowstock", t["digishop.products.lowStock"], product => product.TrackStock && page.StockOf(product) <= threshold)
+                },
+                Search = (product, text) => ListTable.Contains(product.Name, text) || ListTable.Contains(product.Sku, text) || ListTable.Contains(product.Summary, text),
+                DefaultOrderBy = "name"
+            };
+
+        public async Task<IActionResult> OnPostBulkAsync(string? bulkAction, int[]? ids)
         {
             if (!await IsAdminAsync())
                 return RedirectToPage("/Login");
 
+            var done = 0;
+            foreach (var id in (ids ?? Array.Empty<int>()).Distinct())
+            {
+                if (bulkAction == "delete")
+                {
+                    await DeleteProductAsync(id);
+                    done++;
+                    continue;
+                }
+                var product = await Db.GetAsync<Product>(id);
+                if (product == null || bulkAction is not ("show" or "hide") || product.IsActive == (bulkAction == "show"))
+                    continue;
+                product.IsActive = bulkAction == "show";
+                await Db.SaveAsync(product);
+                done++;
+            }
+            if (done > 0 && bulkAction is "delete" or "show" or "hide")
+                Flash = T.Plural("digishop.products.bulk." + bulkAction, done);
+            return RedirectToPage();
+        }
+
+        private async Task DeleteProductAsync(int id)
+        {
             foreach (var variant in await Shop.VariantsAsync(id))
                 await Db.DeleteAsync<ProductVariant>(variant.Id);
             foreach (var image in await Shop.ImagesAsync(id))
@@ -198,6 +258,14 @@ namespace DigiShop.Pages
             foreach (var attribute in await Shop.AttributesAsync(id))
                 await Db.DeleteAsync<ProductAttribute>(attribute.Id);
             await Db.DeleteAsync<Product>(id);
+        }
+
+        public async Task<IActionResult> OnPostDeleteAsync(int id)
+        {
+            if (!await IsAdminAsync())
+                return RedirectToPage("/Login");
+
+            await DeleteProductAsync(id);
             Flash = T["digishop.products.deleted"];
             return RedirectToPage();
         }

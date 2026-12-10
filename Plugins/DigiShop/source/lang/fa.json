@@ -97,6 +97,7 @@
       "toShip": "سفارش‌های آمادهٔ ارسال", "lowStock": "محصولات کم‌موجودی"
     },
     "products": {
+      "search": "جستجوی محصولات", "notFound": "محصولی پیدا نشد.", "bulkShow": "گذاشتن برای فروش", "bulkHide": "پنهان کردن", "confirmBulkDelete": "محصولات انتخاب‌شده حذف شوند؟ این کار برگشت‌پذیر نیست.", "bulk": {"delete": {"one": "{count} محصول حذف شد.", "other": "{count} محصول حذف شد."}, "show": {"one": "{count} محصول برای فروش گذاشته شد.", "other": "{count} محصول برای فروش گذاشته شد."}, "hide": {"one": "{count} محصول پنهان شد.", "other": "{count} محصول پنهان شد."}},
       "details": "جزئیات", "new": "محصول تازه", "edit": "ویرایش محصول", "name": "نام", "slug": "نشانی وب", "price": "قیمت",
       "salePrice": "قیمت حراج (اختیاری)", "sku": "شناسهٔ کالا", "category": "دسته", "noCategory": "بدون دسته",
       "image": "نشانی تصویر", "summary": "خلاصهٔ کوتاه", "description": "توضیحات",
@@ -120,6 +121,7 @@
       "specName": "عنوان", "specValue": "مقدار"
     },
     "orders": {
+      "search": "جستجوی سفارش‌ها", "noneFound": "سفارشی پیدا نشد.", "bulkSet": "تغییر وضعیت به {status}", "bulkUpdated": {"one": "{count} سفارش به‌روز شد.", "other": "{count} سفارش به‌روز شد."},
       "all": "همهٔ سفارش‌ها", "empty": "هنوز سفارشی نیست.", "number": "سفارش", "placed": "ثبت‌شده در",
       "changeStatus": "وضعیت", "details": "جزئیات", "itemsAndTotals": "کالاها و جمع کل", "updated": "سفارش به‌روز شد.", "notFound": "این سفارش دیگر وجود ندارد."
     },

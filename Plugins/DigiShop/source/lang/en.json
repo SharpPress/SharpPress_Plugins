@@ -97,6 +97,7 @@
       "toShip": "Orders to ship", "lowStock": "Products low on stock"
     },
     "products": {
+      "search": "Search products", "notFound": "No products found.", "bulkShow": "Put on sale", "bulkHide": "Hide", "confirmBulkDelete": "Delete the selected products? This cannot be undone.", "bulk": {"delete": {"one": "{count} product deleted.", "other": "{count} products deleted."}, "show": {"one": "{count} product put on sale.", "other": "{count} products put on sale."}, "hide": {"one": "{count} product hidden.", "other": "{count} products hidden."}},
       "details": "Details", "new": "New product", "edit": "Edit product", "name": "Name", "slug": "Web address", "price": "Price",
       "salePrice": "Sale price (optional)", "sku": "SKU", "category": "Category", "noCategory": "No category",
       "image": "Image address", "summary": "Short summary", "description": "Description",
@@ -120,6 +121,7 @@
       "specName": "Name", "specValue": "Value"
     },
     "orders": {
+      "search": "Search orders", "noneFound": "No orders found.", "bulkSet": "Change status to {status}", "bulkUpdated": {"one": "{count} order updated.", "other": "{count} orders updated."},
       "all": "All orders", "empty": "No orders yet.", "number": "Order", "placed": "Placed",
       "changeStatus": "Status", "details": "Details", "itemsAndTotals": "Items and totals", "updated": "Order updated.", "notFound": "That order no longer exists."
     },
