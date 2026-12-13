@@ -1,0 +1,32 @@
+{
+  "adminmenu": { "siteTools": "Site tools" },
+  "translations": {
+    "description": "Links posts that are translations of each other, with a list of the translations on each post.",
+    "menu": "Translations",
+    "settings": {
+      "title": "Translations",
+      "pattern": "Post address pattern (use the same as Settings → Permalinks; leave empty for the default)"
+    },
+    "public": {
+      "label": "Translations of this post"
+    },
+    "admin": {
+      "title": "Translations",
+      "intro": "Choose the language of each post and, for a translation, the original post it belongs to. The list on each post is built from these choices.",
+      "none": "There are no published posts yet.",
+      "post": "Post",
+      "language": "Language",
+      "noLanguage": "No language",
+      "original": "Translation of",
+      "isOriginal": "This is an original post",
+      "save": "Save",
+      "saved": "The translation was saved."
+    },
+    "error": {
+      "language": "The language must be a short code such as en, fa or pt-br.",
+      "self": "A post cannot be a translation of itself.",
+      "chain": "Choose an original post that is not itself a translation.",
+      "hasTranslations": "This post has translations, so it cannot become a translation itself."
+    }
+  }
+}

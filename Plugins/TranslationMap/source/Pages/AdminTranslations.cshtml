@@ -1,0 +1,94 @@
+@page "/admin/translations"
+@model TranslationMap.Pages.AdminTranslationsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["translations.admin.title"];
+    const string LtrStart = "⁦";
+    const string LtrEnd = "⁩";
+}
+
+<style>
+    .tm-head p { margin: var(--space-1) 0 0; max-width: 60ch; }
+    .tm-row select { width: 100%; min-width: 9rem; }
+    .tm-inline { display: inline; margin: 0; }
+    .tm-save { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+    .tm-save .btn { white-space: nowrap; }
+    .tm-nowrap { white-space: nowrap; }
+</style>
+
+<header class="page-header tm-head">
+    <div>
+        <h1>@t["translations.admin.title"]</h1>
+        <p class="field-help">@t["translations.admin.intro"]</p>
+    </div>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
+}
+@if (!string.IsNullOrEmpty(Model.FlashError))
+{
+    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
+}
+
+@if (Model.Posts.Count == 0)
+{
+    <div class="empty"><p>@t["translations.admin.none"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["translations.admin.post"]</th>
+                    <th scope="col">@t["translations.admin.language"]</th>
+                    <th scope="col">@t["translations.admin.original"]</th>
+                    <th scope="col">@t["translations.admin.save"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var post in Model.Posts)
+                {
+                    var link = Model.Links.TryGetValue(post.Id, out var found) ? found : null;
+                    var formId = "tm-" + post.Id;
+                    <tr class="tm-row">
+                        <td data-label="@t["translations.admin.post"]">
+                            <a href="/admin/posts/@post.Id/edit">@LtrStart@post.Title@LtrEnd</a>
+                        </td>
+                        <td data-label="@t["translations.admin.language"]">
+                            <select form="@formId" name="language" aria-label="@t["translations.admin.language"]">
+                                <option value="">@t["translations.admin.noLanguage"]</option>
+                                @foreach (var code in TranslationMap.TranslationRules.Languages)
+                                {
+                                    <option value="@code" selected="@(link?.Language == code)">@code.ToUpperInvariant()</option>
+                                }
+                                @if (link != null && link.Language.Length > 0 && !TranslationMap.TranslationRules.Languages.Contains(link.Language))
+                                {
+                                    <option value="@link.Language" selected="selected">@link.Language.ToUpperInvariant()</option>
+                                }
+                            </select>
+                        </td>
+                        <td data-label="@t["translations.admin.original"]">
+                            <select form="@formId" name="originalId" aria-label="@t["translations.admin.original"]">
+                                <option value="0">@t["translations.admin.isOriginal"]</option>
+                                @foreach (var candidate in Model.Posts.Where(item => item.Id != post.Id && (!Model.Links.TryGetValue(item.Id, out var other) || other.OriginalPostId == 0)))
+                                {
+                                    <option value="@candidate.Id" selected="@(link != null && link.OriginalPostId == candidate.Id)">@candidate.Title</option>
+                                }
+                            </select>
+                        </td>
+                        <td data-label="@t["translations.admin.save"]" class="tm-save">
+                            <form id="@formId" method="post" asp-page-handler="Save" asp-route-postid="@post.Id" class="tm-inline">
+                                <input type="hidden" name="postId" value="@post.Id" />
+                                <button class="btn btn-primary" type="submit">@t["translations.admin.save"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
