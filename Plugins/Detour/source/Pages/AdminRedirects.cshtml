@@ -1,0 +1,136 @@
+@page "/admin/detour"
+@model Detour.Pages.AdminRedirectsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["detour.admin.title"];
+    const string LtrStart = "⁦";
+    const string LtrEnd = "⁩";
+    var customSource = Model.SourceChoice == Detour.Pages.AdminRedirectsModel.CustomChoice;
+    var customTarget = Model.TargetChoice == Detour.Pages.AdminRedirectsModel.CustomChoice;
+}
+
+<style>
+    .dt-head p { margin: var(--space-1) 0 0; max-width: 60ch; }
+    .dt-add { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; }
+    .dt-add .btn { grid-column: 1 / -1; justify-self: start; }
+    .dt-add select, .dt-add input { width: 100%; }
+    .dt-ltr { direction: ltr; unicode-bidi: isolate; text-align: start; }
+    .dt-inline { display: inline; margin: 0; }
+    .dt-code { white-space: nowrap; }
+    .dt-path { word-break: break-all; }
+    .dt-actions .btn { white-space: nowrap; }
+</style>
+
+<header class="page-header dt-head">
+    <div>
+        <h1>@t["detour.admin.title"]</h1>
+        <p class="field-help">@t["detour.admin.intro"]</p>
+    </div>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
+}
+@if (!string.IsNullOrEmpty(Model.FlashError))
+{
+    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
+}
+
+<section class="card" aria-labelledby="dt-add-title">
+    <h2 id="dt-add-title" class="card-title">@t["detour.admin.add"]</h2>
+    <form method="post" asp-page-handler="Add" class="dt-add">
+        <label class="field">
+            <span>@t["detour.admin.from"]</span>
+            <select name="SourceChoice" required onchange="document.getElementById('dt-from-custom').hidden = this.value !== 'custom';">
+                <option value="">@t["detour.admin.choosePage"]</option>
+                @foreach (var choice in Model.Choices)
+                {
+                    <option value="@choice.Path" selected="@(Model.SourceChoice == choice.Path)">@choice.Title  @LtrStart@choice.Path@LtrEnd</option>
+                }
+                <option value="custom" selected="@customSource">@t["detour.admin.customAddress"]</option>
+            </select>
+            <small class="field-help">@t["detour.admin.fromHelp"]</small>
+        </label>
+        <label class="field" id="dt-from-custom" hidden="@(!customSource)">
+            <span>@t["detour.admin.customFrom"]</span>
+            <input name="CustomSource" dir="ltr" value="@Model.CustomSource" placeholder="/old-page" maxlength="500" />
+            <small class="field-help">@t["detour.admin.customFromHelp"]</small>
+        </label>
+        <label class="field">
+            <span>@t["detour.admin.to"]</span>
+            <select name="TargetChoice" required onchange="document.getElementById('dt-to-custom').hidden = this.value !== 'custom';">
+                <option value="">@t["detour.admin.choosePage"]</option>
+                @foreach (var choice in Model.Choices)
+                {
+                    <option value="@choice.Path" selected="@(Model.TargetChoice == choice.Path)">@choice.Title  @LtrStart@choice.Path@LtrEnd</option>
+                }
+                <option value="custom" selected="@customTarget">@t["detour.admin.customAddress"]</option>
+            </select>
+            <small class="field-help">@t["detour.admin.toHelp"]</small>
+        </label>
+        <label class="field" id="dt-to-custom" hidden="@(!customTarget)">
+            <span>@t["detour.admin.customTo"]</span>
+            <input name="CustomTarget" dir="ltr" value="@Model.CustomTarget" placeholder="https://example.com/page" maxlength="1000" />
+            <small class="field-help">@t["detour.admin.customToHelp"]</small>
+        </label>
+        <label class="field">
+            <span>@t["detour.admin.code"]</span>
+            <select name="StatusCode">
+                <option value="301" selected="@(Model.StatusCode == 301)">@t["detour.admin.permanent"]</option>
+                <option value="302" selected="@(Model.StatusCode == 302)">@t["detour.admin.temporary"]</option>
+            </select>
+        </label>
+        <button class="btn btn-primary" type="submit">@t["detour.admin.save"]</button>
+    </form>
+</section>
+
+@if (Model.Redirects.Count == 0)
+{
+    <div class="empty"><p>@t["detour.admin.none"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["detour.admin.from"]</th>
+                    <th scope="col">@t["detour.admin.to"]</th>
+                    <th scope="col">@t["detour.admin.code"]</th>
+                    <th scope="col">@t["detour.admin.hits"]</th>
+                    <th scope="col">@t["detour.admin.kind"]</th>
+                    <th scope="col">@t["detour.admin.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var redirect in Model.Redirects)
+                {
+                    <tr>
+                        <td class="dt-path" data-label="@t["detour.admin.from"]"><span class="dt-ltr">@redirect.SourcePath</span></td>
+                        <td class="dt-path" data-label="@t["detour.admin.to"]"><span class="dt-ltr">@redirect.TargetUrl</span></td>
+                        <td class="dt-code" data-label="@t["detour.admin.code"]">@redirect.StatusCode</td>
+                        <td data-label="@t["detour.admin.hits"]">@redirect.Hits</td>
+                        <td data-label="@t["detour.admin.kind"]">
+                            @if (redirect.IsAutomatic)
+                            {
+                                <span class="badge badge-primary">@t["detour.admin.automatic"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge">@t["detour.admin.manual"]</span>
+                            }
+                        </td>
+                        <td data-label="@t["detour.admin.actions"]" class="dt-actions">
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@redirect.Id" class="dt-inline"
+                                  onsubmit="return confirm('@t["detour.admin.confirmDelete"]');">
+                                <button class="btn btn-danger" type="submit">@t["detour.admin.delete"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

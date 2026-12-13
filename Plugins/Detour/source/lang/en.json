@@ -1,0 +1,49 @@
+{
+  "adminmenu": { "siteTools": "Site tools" },
+  "detour": {
+    "description": "Redirects for old addresses. Add them by hand, or let the plugin redirect a post when its address changes.",
+    "menu": "Redirects",
+    "settings": {
+      "title": "Redirects",
+      "pattern": "Post address pattern (use the same as Settings → Permalinks; leave empty for the default)",
+      "autoRedirect": "Redirect old post addresses automatically when a post's address changes"
+    },
+    "admin": {
+      "title": "Redirects",
+      "intro": "Visitors who open the From address are sent to the To address. Use 301 for a permanent move and 302 for a temporary one.",
+      "add": "Add a redirect",
+      "from": "From",
+      "fromHelp": "Choose the page that should be redirected, or choose Custom address for an old address that no longer exists.",
+      "customFrom": "Old address",
+      "customFromHelp": "A path such as ⁦/old-page⁩ that is no longer on this site.",
+      "to": "To",
+      "toHelp": "Choose the page that visitors should land on. Only choose Custom address if the page is not in the list.",
+      "customTo": "Custom address",
+      "customToHelp": "A path such as ⁦/page/new-page⁩, or a full address such as ⁦https://example.com/page⁩.",
+      "choosePage": "Choose a page…",
+      "customAddress": "Custom address…",
+      "code": "Code",
+      "permanent": "301 Moved permanently",
+      "temporary": "302 Found (temporary)",
+      "save": "Save redirect",
+      "none": "No redirects yet.",
+      "hits": "Visits",
+      "kind": "Kind",
+      "automatic": "Automatic",
+      "manual": "Manual",
+      "actions": "Actions",
+      "delete": "Delete",
+      "confirmDelete": "Delete this redirect?",
+      "saved": "The redirect was saved.",
+      "deleted": "The redirect was deleted."
+    },
+    "error": {
+      "chooseFrom": "Choose the page to redirect, or choose Custom address and type the old address.",
+      "source": "The old address must be a path that starts with ⁦/⁩ and has no spaces.",
+      "target": "The destination must start with ⁦/⁩ or be a full ⁦http⁩ or ⁦https⁩ address.",
+      "choose": "Choose a destination page, or choose Custom address and type one.",
+      "loop": "The old address and the destination are the same.",
+      "status": "The code must be 301 or 302."
+    }
+  }
+}
