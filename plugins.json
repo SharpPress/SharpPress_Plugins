@@ -132,6 +132,18 @@
       "MinVersion": "3.17.11",
       "Sha256": "B4F191DF12FE12666C457301D58D2408D5C2734959A3569B78F2B62F51993674",
       "Translations": { "fa": { "Name": "ترجمه‌ها", "Description": "نوشته‌هایی را که ترجمه یکدیگر هستند به هم وصل می‌کند و فهرست ترجمه‌ها را زیر هر نوشته نشان می‌دهد." } }
+    },
+    {
+      "Id": "14",
+      "Name": "AuditTrail",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A log of sign-ins, failed sign-ins, role changes, bans, plugin changes and other important actions, with search and CSV export.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/AuditTrail/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/AuditTrail/AuditTrail.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "7E370061FB3BBBA07D48F894C555E3781CA893B2CA58F99C0DDFAA60CBC8C0ED",
+      "Translations": { "fa": { "Name": "گزارش فعالیت‌ها", "Description": "ثبت ورود، ورود ناموفق، تغییر نقش‌ها، مسدودسازی‌ها، تغییرات افزونه‌ها و کارهای مهم دیگر، با جستجو و خروجی CSV." } }
     }
   ]
 }
