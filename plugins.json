@@ -60,6 +60,18 @@
       "MinVersion": "3.17.11",
       "Sha256": "24B423E4E64066DF47BA3680E248279101349528618CB2BA96C51E74E3CC1B16",
       "Translations": { "fa": { "Name": "خبرنامه", "Description": "فرم عضویت در خبرنامه با تأیید دوطرفه، فهرست مشترکان در پنل مدیریت و خروجی CSV." } }
+    },
+    {
+      "Id": "8",
+      "Name": "Detour",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Redirects for old addresses. Add them by hand, or let the plugin redirect a post when its address changes.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Detour/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Detour/Detour.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "B4229712F4D14712B1A111166C64E886378B14DA1A2D79E02C2DB95D72761F90",
+      "Translations": { "fa": { "Name": "تغییر مسیرها", "Description": "تغییر مسیر نشانی‌های قدیمی. می‌توانید دستی اضافه کنید، یا افزونه هنگام تغییر نشانی نوشته، مسیر قدیم را خودکار به نشانی جدید هدایت کند." } }
     }
   ]
 }
