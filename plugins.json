@@ -84,6 +84,18 @@
       "MinVersion": "3.17.11",
       "Sha256": "EEF7538BC0B32CFEEF8F556CE6C384C4D7E8650510BDD0C819A732C949C8F141",
       "Translations": { "fa": { "Name": "بازدیدکنندگان", "Description": "شمارش بازدید صفحات بدون کوکی. بازدیدکنندگان فقط به‌صورت هش روزانه و نمکی ذخیره می‌شوند." } }
+    },
+    {
+      "Id": "10",
+      "Name": "BackupKeeper",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Daily compressed copies of the site database, with the newest copies kept and a download link for each.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/BackupKeeper/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/BackupKeeper/BackupKeeper.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "F832055A127E99603B7F661899EB3EAC98962BB92C328BECE89BA1BB806C67D7",
+      "Translations": { "fa": { "Name": "پشتیبان‌گیری", "Description": "نسخه‌های فشرده روزانه از پایگاه داده سایت، با نگهداری از تازه‌ترین نسخه‌ها و پیوند دانلود برای هر نسخه." } }
     }
   ]
 }
