@@ -1,0 +1,88 @@
+@page "/admin/askus"
+@model AskUs.Pages.AdminMessagesModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["askus.admin.title"];
+    var status = Model.Filter;
+}
+
+<style>
+    .askus-body { white-space: pre-wrap; margin: 0; }
+    .askus-unread td { font-weight: 600; }
+    .askus-inline { display: inline; margin: 0; }
+    .askus-actions .btn, .askus-date { white-space: nowrap; }
+    .askus-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-3); }
+</style>
+
+<header class="page-header">
+    <h1>@t["askus.admin.title"]</h1>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
+}
+
+<nav class="filters askus-tabs" aria-label="@t["askus.admin.title"]">
+    <a class="btn" href="?status=all" @(status == "all" ? "aria-current=page" : "")>@t["askus.admin.all"]</a>
+    <a class="btn" href="?status=unread" @(status == "unread" ? "aria-current=page" : "")>@t["askus.admin.filterUnread"]</a>
+</nav>
+
+@if (Model.Messages.Count == 0)
+{
+    <div class="empty"><p>@t["askus.admin.none"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["askus.admin.from"]</th>
+                    <th scope="col">@t["askus.admin.message"]</th>
+                    <th scope="col">@t["askus.admin.received"]</th>
+                    <th scope="col">@t["askus.admin.status"]</th>
+                    <th scope="col">@t["askus.admin.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var message in Model.Messages)
+                {
+                    <tr class="@(message.IsRead ? "" : "askus-unread")">
+                        <td data-label="@t["askus.admin.from"]">
+                            <strong>@message.Name</strong><br />
+                            <a dir="ltr" href="mailto:@message.Email">@message.Email</a>
+                        </td>
+                        <td data-label="@t["askus.admin.message"]">
+                            <p class="askus-body">@(message.Body.Length > 180 ? message.Body[..180] + "…" : message.Body)</p>
+                        </td>
+                        <td class="askus-date" data-label="@t["askus.admin.received"]">@t.Date(SharpPress.Localization.SiteTime.ToSite(message.CreatedAt), "g")</td>
+                        <td data-label="@t["askus.admin.status"]">
+                            @if (message.IsRead)
+                            {
+                                <span class="badge">@t["askus.admin.read"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-primary">@t["askus.admin.unread"]</span>
+                            }
+                        </td>
+                        <td data-label="@t["askus.admin.actions"]">
+                            <div class="actions askus-actions">
+                                <form method="post" asp-page-handler="Read" asp-route-id="@message.Id" asp-route-status="@status" class="askus-inline">
+                                    <input type="hidden" name="read" value="@(!message.IsRead ? "true" : "false")" />
+                                    <button class="btn" type="submit">@(message.IsRead ? t["askus.admin.markUnread"] : t["askus.admin.markRead"])</button>
+                                </form>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@message.Id" asp-route-status="@status" class="askus-inline"
+                                      onsubmit="return confirm('@t["askus.admin.confirmDelete"]');">
+                                    <button class="btn btn-danger" type="submit">@t["askus.admin.delete"]</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

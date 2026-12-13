@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+	<PropertyGroup>
+		<AssemblyName>AskUs</AssemblyName>
+		<RootNamespace>AskUs</RootNamespace>
+		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+		<Version>1.0.0</Version>
+	</PropertyGroup>
+
+</Project>

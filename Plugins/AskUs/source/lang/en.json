@@ -1,0 +1,56 @@
+{
+  "adminmenu": { "siteTools": "Site tools" },
+  "askus": {
+    "description": "A contact form for your site. Messages are kept in the admin panel and can also be emailed to you.",
+    "menu": "Messages",
+    "dashboard": {
+      "title": "Contact messages",
+      "unread": "{count} unread"
+    },
+    "settings": {
+      "title": "Contact form",
+      "notifyEmail": "Email new messages to (leave empty to only use the admin panel)",
+      "maxPerHour": "Messages allowed from one visitor each hour"
+    },
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "message": "Message",
+      "send": "Send message"
+    },
+    "result": {
+      "sentTitle": "Thank you",
+      "sent": "Your message was sent. We will reply as soon as we can.",
+      "errorTitle": "Your message was not sent",
+      "back": "Back to the home page"
+    },
+    "error": {
+      "name": "Please enter your name (up to 100 characters).",
+      "nameLong": "Please keep your name under 100 characters.",
+      "email": "Please enter a valid email address.",
+      "bodyShort": "Please write at least 10 characters.",
+      "bodyLong": "Please keep your message under 4000 characters.",
+      "rateLimit": "You have sent too many messages. Please try again later.",
+      "expired": "The form has expired. Please reload the page and try again."
+    },
+    "admin": {
+      "title": "Contact messages",
+      "all": "All",
+      "filterUnread": "Unread",
+      "none": "No messages yet.",
+      "from": "From",
+      "message": "Message",
+      "received": "Received",
+      "status": "Status",
+      "actions": "Actions",
+      "read": "Read",
+      "unread": "Unread",
+      "markRead": "Mark as read",
+      "markUnread": "Mark as unread",
+      "delete": "Delete",
+      "confirmDelete": "Delete this message?",
+      "saved": "Saved.",
+      "deleted": "The message was deleted."
+    }
+  }
+}
