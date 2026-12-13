@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+	<PropertyGroup>
+		<AssemblyName>Newsletter</AssemblyName>
+		<RootNamespace>Newsletter</RootNamespace>
+		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+		<Version>1.0.0</Version>
+	</PropertyGroup>
+
+</Project>

@@ -1,0 +1,78 @@
+@page "/admin/newsletter"
+@model Newsletter.Pages.AdminSubscribersModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["newsletter.admin.title"];
+    var status = Model.Filter;
+}
+
+<style>
+    .nl-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block: var(--space-3); }
+    .nl-tabs .nl-export { margin-inline-start: auto; }
+    .nl-inline { display: inline; margin: 0; }
+    .nl-date { white-space: nowrap; }
+    .nl-actions .btn { white-space: nowrap; }
+</style>
+
+<header class="page-header">
+    <h1>@t["newsletter.admin.title"]</h1>
+    <p class="field-help">@t.Get("newsletter.admin.summary", new { confirmed = Model.ConfirmedCount, pending = Model.PendingCount })</p>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
+}
+
+<nav class="filters nl-tabs" aria-label="@t["newsletter.admin.title"]">
+    <a class="btn" href="?status=all" @(status == "all" ? "aria-current=page" : "")>@t["newsletter.admin.all"]</a>
+    <a class="btn" href="?status=confirmed" @(status == "confirmed" ? "aria-current=page" : "")>@t["newsletter.admin.confirmed"]</a>
+    <a class="btn" href="?status=pending" @(status == "pending" ? "aria-current=page" : "")>@t["newsletter.admin.pending"]</a>
+    <a class="btn nl-export" href="/admin/newsletter/export.csv">@t["newsletter.admin.export"]</a>
+</nav>
+
+@if (Model.Subscribers.Count == 0)
+{
+    <div class="empty"><p>@t["newsletter.admin.none"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["newsletter.admin.email"]</th>
+                    <th scope="col">@t["newsletter.admin.status"]</th>
+                    <th scope="col">@t["newsletter.admin.subscribed"]</th>
+                    <th scope="col">@t["newsletter.admin.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var subscriber in Model.Subscribers)
+                {
+                    <tr>
+                        <td data-label="@t["newsletter.admin.email"]"><a dir="ltr" href="mailto:@subscriber.Email">@subscriber.Email</a></td>
+                        <td data-label="@t["newsletter.admin.status"]">
+                            @if (subscriber.ConfirmedAt != null)
+                            {
+                                <span class="badge badge-success">@t["newsletter.admin.confirmed"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-warning">@t["newsletter.admin.pending"]</span>
+                            }
+                        </td>
+                        <td class="nl-date" data-label="@t["newsletter.admin.subscribed"]">@t.Date(SharpPress.Localization.SiteTime.ToSite(subscriber.CreatedAt), "g")</td>
+                        <td data-label="@t["newsletter.admin.actions"]">
+                            <form method="post" asp-page-handler="Remove" asp-route-id="@subscriber.Id" asp-route-status="@status" class="nl-inline nl-actions"
+                                  onsubmit="return confirm('@t["newsletter.admin.confirmRemove"]');">
+                                <button class="btn btn-danger" type="submit">@t["newsletter.admin.remove"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

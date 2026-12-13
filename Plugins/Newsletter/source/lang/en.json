@@ -1,0 +1,55 @@
+{
+  "adminmenu": { "siteTools": "Site tools" },
+  "newsletter": {
+    "description": "A newsletter sign-up form with double opt-in, a subscriber list for the admin panel and a CSV export.",
+    "menu": "Newsletter",
+    "dashboard": {
+      "title": "Newsletter",
+      "count": "{count} subscribers"
+    },
+    "settings": {
+      "title": "Newsletter",
+      "listName": "Name of the list (used in the email subject)",
+      "doubleOptIn": "Ask new subscribers to confirm their email address"
+    },
+    "form": {
+      "email": "Your email address",
+      "subscribe": "Subscribe"
+    },
+    "mail": {
+      "subject": "Please confirm your subscription to {list}",
+      "body": "Thank you for signing up for {list}.\n\nTo confirm your subscription, open this link:\n{link}\n\nIf you did not sign up, you can ignore this email."
+    },
+    "result": {
+      "title": "Newsletter",
+      "checkEmail": "Thanks. If the address is new to us, we have sent a confirmation link. Please check your inbox.",
+      "subscribed": "You are subscribed. Thank you for joining.",
+      "confirmed": "Your subscription is confirmed. Thank you for joining.",
+      "unsubscribed": "You have been removed from the list.",
+      "back": "Back to the home page"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "expired": "The form has expired. Please reload the page and try again.",
+      "email": "Please enter a valid email address.",
+      "mail": "We could not send the confirmation email right now. Please try again later.",
+      "badLink": "This link is not valid or has already been used."
+    },
+    "admin": {
+      "title": "Newsletter subscribers",
+      "summary": "{confirmed} confirmed, {pending} waiting for confirmation",
+      "all": "All",
+      "confirmed": "Confirmed",
+      "pending": "Waiting",
+      "export": "Export CSV",
+      "none": "No subscribers yet.",
+      "email": "Email",
+      "status": "Status",
+      "subscribed": "Signed up",
+      "actions": "Actions",
+      "remove": "Remove",
+      "confirmRemove": "Remove this subscriber?",
+      "removed": "The subscriber was removed."
+    }
+  }
+}
