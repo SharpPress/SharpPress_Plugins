@@ -84,8 +84,7 @@
     border-color: var(--accent);
 }
 
-.digishop-page .shop-stars,
-.digishop-page .shop-rating-option label span:first-child {
+.digishop-page .shop-stars {
     color: var(--accent);
 }
 

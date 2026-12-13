@@ -32,7 +32,7 @@ namespace DigiShop
                 + $"<p class=\"shop-review-body\" dir=\"auto\">{body}</p></article></li>";
         }
 
-        private string ReviewsHtml(HttpContext http, CatalogProduct item, IReadOnlyList<ProductReview> approved, int page, ReviewInput? values, IReadOnlyList<string>? problems)
+        private string ReviewsHtml(HttpContext http, CatalogProduct item, IReadOnlyList<ProductReview> approved, int page, ReviewInput? values, IReadOnlyList<string>? problems, bool canReview)
         {
             var url = ProductUrl(item.Product);
             var summary = Reviews.Summary(approved);
@@ -71,17 +71,20 @@ namespace DigiShop
             var signedIn = SignedInName(http).Length > 0;
             if (!signedIn && _shop.Settings.ReviewsRequireSignIn)
                 html.Append($"<p class=\"shop-notice\">{E(T["digishop.reviews.signInToReview"])} <a href=\"{E(LoginUrl(PathBaseOf(http)))}\">{E(T["digishop.account.signIn"])}</a></p>");
+            else if (!canReview)
+                html.Append($"<p class=\"shop-notice\">{E(T["digishop.reviews.buyersOnly"])}</p>");
             else
             {
                 html.Append($"<form method=\"post\" action=\"{E(Local(http, url + "/review"))}\" class=\"shop-review-form\">{Field(http)}");
                 html.Append($"<h3>{E(T["digishop.reviews.write"])}</h3>");
-                html.Append($"<fieldset class=\"shop-rating-input\"><legend>{E(T["digishop.reviews.yourRating"])}</legend>");
-                for (var stars = 1; stars <= Reviews.MaxRating; stars++)
+                html.Append($"<fieldset class=\"shop-rating-input\"><legend>{E(T["digishop.reviews.yourRating"])}</legend><div class=\"shop-star-picker\">");
+                for (var stars = Reviews.MaxRating; stars >= 1; stars--)
                 {
                     var id = "shop-rating-" + stars;
-                    html.Append($"<span class=\"shop-rating-option\"><input type=\"radio\" id=\"{id}\" name=\"rating\" value=\"{stars}\" required{(values?.Rating == stars ? " checked" : "")} /><label for=\"{id}\"><span aria-hidden=\"true\">{new string('★', stars)}</span> <span>{E(T.Plural("digishop.reviews.stars", stars, new { count = T.Number(stars) }))}</span></label></span>");
+                    var label = T.Plural("digishop.reviews.stars", stars, new { count = T.Number(stars) });
+                    html.Append($"<input type=\"radio\" id=\"{id}\" name=\"rating\" value=\"{stars}\" class=\"shop-sr\" required{(values?.Rating == stars ? " checked" : "")} /><label for=\"{id}\" title=\"{E(label)}\"><span aria-hidden=\"true\">★</span><span class=\"shop-sr\">{E(label)}</span></label>");
                 }
-                html.Append("</fieldset>");
+                html.Append("</div></fieldset>");
                 html.Append($"<div class=\"shop-field\"><label for=\"shop-review-title\">{E(T["digishop.reviews.reviewTitle"])}</label><input id=\"shop-review-title\" name=\"title\" maxlength=\"{Reviews.MaxTitle}\" value=\"{E(values?.Title)}\" dir=\"auto\" /></div>");
                 html.Append($"<div class=\"shop-field\"><label for=\"shop-review-body\">{E(T["digishop.reviews.body"])}</label><textarea id=\"shop-review-body\" name=\"body\" rows=\"5\" minlength=\"{Reviews.MinBody}\" maxlength=\"{Reviews.MaxBody}\" required dir=\"auto\">{E(values?.Body)}</textarea></div>");
                 if (!signedIn)

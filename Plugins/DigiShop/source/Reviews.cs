@@ -22,7 +22,7 @@ namespace DigiShop
         public const int MaxEmail = 200;
         public const int MaxRating = 5;
 
-        public static readonly OrderStatus[] BoughtStatuses = { OrderStatus.Paid, OrderStatus.Processing, OrderStatus.Shipped, OrderStatus.Completed };
+        public const OrderStatus ReviewableOrderStatus = OrderStatus.Completed;
 
         public static ReviewSummary Summary(IEnumerable<ProductReview> approved)
         {
@@ -77,7 +77,7 @@ namespace DigiShop
                     problems.Add("digishop.reviews.needEmail");
             }
 
-            if (settings.ReviewsVerifiedOnly && !hasBought)
+            if (!hasBought)
                 problems.Add("digishop.reviews.buyersOnly");
             return problems;
         }
@@ -137,7 +137,7 @@ namespace DigiShop
             var orderIds = lines.Select(line => line.OrderId).ToHashSet();
             var orders = await db.GetAllAsync<ShopOrder>();
             return orders.Any(order => orderIds.Contains(order.Id)
-                && Reviews.BoughtStatuses.Contains(order.Status)
+                && order.Status == Reviews.ReviewableOrderStatus
                 && (Accounts.Owns(order.Username, username) || (email.Length > 0 && string.Equals(order.Email, email, StringComparison.OrdinalIgnoreCase))));
         }
 

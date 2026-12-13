@@ -11,7 +11,6 @@
       "reviewsEnabled": "Allow product reviews",
       "reviewsNeedApproval": "Reviews wait for approval",
       "reviewsRequireSignIn": "Only signed-in customers can review",
-      "reviewsVerifiedOnly": "Only customers who bought the product can review",
       "emailCustomers": "Email customers about their orders",
       "emailOwner": "Email me about new orders",
       "ownerEmail": "Send shop emails to",
@@ -121,7 +120,7 @@
       "already": "You have already reviewed this product.", "needRating": "Choose a rating from 1 to 5.",
       "bodyLength": "Write between 10 and 5000 characters.", "needName": "Enter your name.",
       "needEmail": "Enter a valid email.", "signInToReview": "Sign in to write a review.",
-      "buyersOnly": "Only customers who bought this product can review it.",
+      "buyersOnly": "Only customers with a completed order for this product can review it.",
       "admin": {
         "menu": "Reviews", "pending": "Pending", "approved": "Approved", "rejected": "Rejected",
         "approve": "Approve", "reject": "Reject", "delete": "Delete", "confirmDelete": "Delete the selected reviews?",

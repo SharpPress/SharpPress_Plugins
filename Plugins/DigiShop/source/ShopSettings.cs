@@ -26,9 +26,6 @@ namespace DigiShop
         [Display(Name = "digishop.settings.reviewsRequireSignIn")]
         public bool ReviewsRequireSignIn { get; set; }
 
-        [Display(Name = "digishop.settings.reviewsVerifiedOnly")]
-        public bool ReviewsVerifiedOnly { get; set; }
-
         [Display(Name = "digishop.settings.emailCustomers")]
         public bool EmailCustomers { get; set; } = true;
 

@@ -133,13 +133,14 @@
 
 .shop-toolbar {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     align-items: center;
 }
 
 .shop-search {
     display: flex;
-    flex: 1;
+    flex: 1 1 260px;
     min-inline-size: 0;
 }
 
@@ -215,7 +216,7 @@
 
 .shop-head {
     display: grid;
-    gap: 6px;
+    gap: 10px;
 }
 
 .shop-head h1 {
@@ -758,40 +759,55 @@
     overflow-wrap: anywhere;
 }
 
+.digishop .shop-reviews > * + * {
+    margin-block-start: 16px;
+}
+
 .shop-review-form {
+    display: grid;
+    gap: 16px;
     margin-top: 24px;
+}
+
+.shop-review-form > button {
+    justify-self: start;
 }
 
 .shop-rating-input {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 0 0 12px;
+    margin: 0;
     padding: 0;
     border: 0;
 }
 
-.shop-rating-option label {
+.shop-star-picker {
+    --shop-star: #f5b301;
     display: inline-flex;
+    flex-direction: row-reverse;
     align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border: 1px solid var(--shop-border-strong);
-    border-radius: var(--shop-radius-small);
+}
+
+.shop-star-picker label {
+    padding: 0 3px;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--shop-border-strong);
     cursor: pointer;
+    user-select: none;
 }
 
-.shop-rating-option input {
-    margin-inline-end: 4px;
+.shop-star-picker:not(:has(label:hover)) input:checked ~ label,
+.shop-star-picker label:hover,
+.shop-star-picker label:hover ~ label {
+    color: var(--shop-star);
 }
 
-.shop-rating-option:has(input:checked) label {
-    border-color: var(--shop-accent);
-}
-
-.shop-rating-option input:focus-visible + label {
+.shop-star-picker input:focus-visible + label {
     outline: 2px solid var(--shop-accent);
     outline-offset: 2px;
+    border-radius: 4px;
 }
 
 .shop-hp {
@@ -1120,7 +1136,7 @@
 
 .shop-qty {
     display: grid;
-    gap: 6px;
+    gap: 8px;
 }
 
 .shop-qty label {
@@ -1267,7 +1283,7 @@
     display: grid;
     grid-template-columns: 88px minmax(0, 1fr) auto auto;
     grid-template-areas: "media info qty total" "media info remove remove";
-    gap: 6px 16px;
+    gap: 12px 16px;
     align-items: center;
     padding: 14px;
 }
@@ -1295,7 +1311,7 @@
 .shop-line-info {
     grid-area: info;
     display: grid;
-    gap: 4px;
+    gap: 8px;
     min-inline-size: 0;
 }
 
@@ -1377,7 +1393,7 @@
 
 .shop-coupon {
     display: grid;
-    gap: 6px;
+    gap: 8px;
 }
 
 .shop-inline {
@@ -1485,7 +1501,7 @@
 
 .shop-field {
     display: grid;
-    gap: 6px;
+    gap: 8px;
 }
 
 .shop-field label {

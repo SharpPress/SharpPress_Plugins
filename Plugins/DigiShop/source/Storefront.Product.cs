@@ -119,8 +119,11 @@ namespace DigiShop
             if (!string.IsNullOrWhiteSpace(product.Description))
                 body.Append($"<section class=\"shop-description\" aria-labelledby=\"shop-description-title\"><h2 id=\"shop-description-title\">{E(T["digishop.product.description"])}</h2><div dir=\"auto\">{product.Description}</div></section>");
 
-            var approved = await new ReviewStore(_context.Database).ApprovedAsync(product.Id);
-            body.Append(ReviewsHtml(http, item, approved, ReviewPage(http), values, problems));
+            var reviews = new ReviewStore(_context.Database);
+            var approved = await reviews.ApprovedAsync(product.Id);
+            var reviewer = SignedInName(http);
+            var canReview = reviewer.Length == 0 || await reviews.BoughtAsync(product.Id, reviewer, string.Empty);
+            body.Append(ReviewsHtml(http, item, approved, ReviewPage(http), values, problems, canReview));
 
             var related = index.Related(item, RelatedSize);
             if (related.Count > 0)

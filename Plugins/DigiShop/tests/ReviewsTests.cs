@@ -37,22 +37,22 @@ namespace DigiShop.Tests
         public void ValidateEachRule()
         {
             var settings = new ShopSettings();
-            Assert.Empty(Reviews.Validate(Input(), settings, string.Empty, false));
-            Assert.Contains("digishop.reviews.needRating", Reviews.Validate(Input(0), settings, string.Empty, false));
-            Assert.Contains("digishop.reviews.needRating", Reviews.Validate(Input(6), settings, string.Empty, false));
-            Assert.Contains("digishop.reviews.bodyLength", Reviews.Validate(Input(body: "short"), settings, string.Empty, false));
-            Assert.Contains("digishop.reviews.bodyLength", Reviews.Validate(Input(body: new string('x', Reviews.MaxBody + 1)), settings, string.Empty, false));
-            Assert.Contains("digishop.reviews.needName", Reviews.Validate(Input(name: " "), settings, string.Empty, false));
-            Assert.Contains("digishop.reviews.needEmail", Reviews.Validate(Input(email: "not-an-email"), settings, string.Empty, false));
-            Assert.Empty(Reviews.Validate(Input(name: " ", email: "bad"), settings, "ana", false));
+            Assert.Empty(Reviews.Validate(Input(), settings, string.Empty, true));
+            Assert.Contains("digishop.reviews.needRating", Reviews.Validate(Input(0), settings, string.Empty, true));
+            Assert.Contains("digishop.reviews.needRating", Reviews.Validate(Input(6), settings, string.Empty, true));
+            Assert.Contains("digishop.reviews.bodyLength", Reviews.Validate(Input(body: "short"), settings, string.Empty, true));
+            Assert.Contains("digishop.reviews.bodyLength", Reviews.Validate(Input(body: new string('x', Reviews.MaxBody + 1)), settings, string.Empty, true));
+            Assert.Contains("digishop.reviews.needName", Reviews.Validate(Input(name: " "), settings, string.Empty, true));
+            Assert.Contains("digishop.reviews.needEmail", Reviews.Validate(Input(email: "not-an-email"), settings, string.Empty, true));
+            Assert.Empty(Reviews.Validate(Input(name: " ", email: "bad"), settings, "ana", true));
 
             settings.ReviewsRequireSignIn = true;
-            Assert.Equal(new[] { "digishop.reviews.signInToReview" }, Reviews.Validate(Input(), settings, string.Empty, false));
-            Assert.Empty(Reviews.Validate(Input(), settings, "ana", false));
+            Assert.Equal(new[] { "digishop.reviews.signInToReview" }, Reviews.Validate(Input(), settings, string.Empty, true));
+            Assert.Empty(Reviews.Validate(Input(), settings, "ana", true));
 
             settings.ReviewsRequireSignIn = false;
-            settings.ReviewsVerifiedOnly = true;
-            Assert.Contains("digishop.reviews.buyersOnly", Reviews.Validate(Input(), settings, "ana", false));
+            Assert.Equal(new[] { "digishop.reviews.buyersOnly" }, Reviews.Validate(Input(), settings, "ana", false));
+            Assert.Equal(new[] { "digishop.reviews.buyersOnly" }, Reviews.Validate(Input(), settings, string.Empty, false));
             Assert.Empty(Reviews.Validate(Input(), settings, "ana", true));
         }
 
@@ -63,7 +63,7 @@ namespace DigiShop.Tests
             var store = new ReviewStore(db);
             var settings = new ShopSettings { ReviewsNeedApproval = false };
             var product = new Product { Id = 3, Name = "Tea", Slug = "tea" };
-            await db.SaveAsync(new ShopOrder { Number = "1", Email = "buyer@example.test", Username = string.Empty, Status = OrderStatus.Paid });
+            await db.SaveAsync(new ShopOrder { Number = "1", Email = "buyer@example.test", Username = string.Empty, Status = OrderStatus.Completed });
             var order = (await db.GetAllAsync<ShopOrder>()).Single();
             await db.SaveAsync(new ShopOrderItem { OrderId = order.Id, ProductId = product.Id, Quantity = 1 });
 
@@ -75,8 +75,18 @@ namespace DigiShop.Tests
             Assert.Equal(new[] { "digishop.reviews.already" }, second.Problems);
 
             var stranger = await store.AddAsync(product.Id, Input(email: "other@example.test"), settings, string.Empty, Now);
-            Assert.False(stranger.Review!.VerifiedBuyer);
+            Assert.Equal(new[] { "digishop.reviews.buyersOnly" }, stranger.Problems);
+            Assert.Null(stranger.Review);
 
+            await db.SaveAsync(new ShopOrder { Number = "3", Email = "paid@example.test", Username = string.Empty, Status = OrderStatus.Paid });
+            var unfinished = (await db.GetAllAsync<ShopOrder>()).Single(o => o.Number == "3");
+            await db.SaveAsync(new ShopOrderItem { OrderId = unfinished.Id, ProductId = 11, Quantity = 1 });
+            var notYet = await store.AddAsync(11, Input(email: "paid@example.test"), settings, string.Empty, Now);
+            Assert.Equal(new[] { "digishop.reviews.buyersOnly" }, notYet.Problems);
+
+            await db.SaveAsync(new ShopOrder { Number = "2", Email = "ana@example.test", Username = "ana", Status = OrderStatus.Completed });
+            var anaOrder = (await db.GetAllAsync<ShopOrder>()).Single(o => o.Number == "2");
+            await db.SaveAsync(new ShopOrderItem { OrderId = anaOrder.Id, ProductId = 9, Quantity = 1 });
             var pending = await store.AddAsync(9, Input(), new ShopSettings(), "ana", Now);
             Assert.Equal(ReviewStatus.Pending, pending.Review!.Status);
             var repeat = await store.AddAsync(9, Input(), new ShopSettings(), "ana", Now);
