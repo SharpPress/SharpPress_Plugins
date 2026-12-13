@@ -120,6 +120,18 @@
       "MinVersion": "3.17.11",
       "Sha256": "722C3D828D5D4B0D21CCFE51D2F81A238B55370D686D13C52644EA689DFAEE3D",
       "Translations": { "fa": { "Name": "دیدگاه‌ها", "Description": "دیدگاه‌های تودرتو زیر نوشته‌ها، با تأیید، علامت‌گذاری هرزنامه و صف بررسی در پنل مدیریت." } }
+    },
+    {
+      "Id": "13",
+      "Name": "TranslationMap",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Links posts that are translations of each other, with a list of the translations on each post.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/TranslationMap/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/TranslationMap/TranslationMap.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "B4F191DF12FE12666C457301D58D2408D5C2734959A3569B78F2B62F51993674",
+      "Translations": { "fa": { "Name": "ترجمه‌ها", "Description": "نوشته‌هایی را که ترجمه یکدیگر هستند به هم وصل می‌کند و فهرست ترجمه‌ها را زیر هر نوشته نشان می‌دهد." } }
     }
   ]
 }
