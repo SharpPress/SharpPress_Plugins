@@ -72,6 +72,18 @@
       "MinVersion": "3.17.11",
       "Sha256": "B4229712F4D14712B1A111166C64E886378B14DA1A2D79E02C2DB95D72761F90",
       "Translations": { "fa": { "Name": "تغییر مسیرها", "Description": "تغییر مسیر نشانی‌های قدیمی. می‌توانید دستی اضافه کنید، یا افزونه هنگام تغییر نشانی نوشته، مسیر قدیم را خودکار به نشانی جدید هدایت کند." } }
+    },
+    {
+      "Id": "9",
+      "Name": "Pulse",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Privacy-friendly page view counts. No cookies, and visitors are stored only as salted daily hashes.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Pulse/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Pulse/Pulse.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "EEF7538BC0B32CFEEF8F556CE6C384C4D7E8650510BDD0C819A732C949C8F141",
+      "Translations": { "fa": { "Name": "بازدیدکنندگان", "Description": "شمارش بازدید صفحات بدون کوکی. بازدیدکنندگان فقط به‌صورت هش روزانه و نمکی ذخیره می‌شوند." } }
     }
   ]
 }
