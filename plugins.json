@@ -36,6 +36,18 @@
       "Sha256": "A257C4CE6369F9097538D2B2A3311661C68402467BB9298105FDCEC0C2DAFAD4",
       "Requires": [ { "Name": "DigiShop", "MinVersion": "2.1.1" } ],
       "Translations": { "fa": { "Name": "درگاه آزمایشی دیجی‌شاپ", "Description": "پرداخت کارتی ساختگی برای امتحان تسویه حساب دیجی‌شاپ. در فروشگاه واقعی آن را خاموش کنید." } }
+    },
+    {
+      "Id": "6",
+      "Name": "AskUs",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A contact form for your site. Messages are kept in the admin panel and can also be emailed to you.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/AskUs/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/AskUs/AskUs.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "9E95D4042B549C3FC56B0681888EA41D88234FA1AACBE0BDB8B1D3EF82BF2CFF",
+      "Translations": { "fa": { "Name": "فرم تماس", "Description": "فرم تماس برای سایت شما. پیام‌ها در پنل مدیریت ذخیره می‌شوند و می‌توانند به ایمیل شما هم فرستاده شوند." } }
     }
   ]
 }
