@@ -124,6 +124,33 @@
     outline-offset: 2px;
 }
 
+.digishop-page .shop-button,
+.digishop-page .shop-add,
+.digishop-page .shop-place,
+.digishop-page .shop-button-quiet {
+    transition: background-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), border-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), transform var(--dur-instant, 80ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.digishop-page .shop-button:not(:disabled):active,
+.digishop-page .shop-add:not(:disabled):active,
+.digishop-page .shop-place:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+.digishop-page .shop-field input,
+.digishop-page .shop-field textarea,
+.digishop-page .shop-field select {
+    transition: border-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .digishop-page .shop-button:not(:disabled):hover,
+    .digishop-page .shop-add:not(:disabled):hover,
+    .digishop-page .shop-place:not(:disabled):hover {
+        transform: translateY(-1px);
+    }
+}
+
 .digishop-page .shop-crumbs a,
 .digishop-page .shop-more,
 .digishop-page .shop-account-link {

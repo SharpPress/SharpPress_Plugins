@@ -157,7 +157,7 @@ button[type="submit"],
 
 .button:hover,
 .btn:hover,
-button[type="submit"]:hover {
+button[type="submit"]:not(.shop-add):hover {
     color: var(--on-primary);
     background: var(--primary-strong);
     border-color: var(--primary-strong);
@@ -210,6 +210,48 @@ button[type="submit"]:hover {
 .card-title a:hover,
 .forest-story-title a:hover {
     color: var(--primary);
+}
+
+.button,
+.btn,
+button[type="submit"],
+.button-quiet,
+.btn:not(.btn-primary) {
+    transition: background-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), border-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), transform var(--dur-instant, 80ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.button:not(:disabled):active,
+.btn:not(:disabled):active,
+button[type="submit"]:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+.card {
+    transition: border-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), transform var(--dur-base, 200ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.card-media {
+    overflow: hidden;
+}
+
+.card-media img {
+    transition: transform var(--dur-slow, 300ms) var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .button:not(:disabled):hover,
+    .btn:not(:disabled):hover,
+    button[type="submit"]:not(:disabled):hover {
+        transform: translateY(-1px);
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+    }
+
+    .card:hover .card-media img {
+        transform: scale(1.03);
+    }
 }
 
 .intro-title,
