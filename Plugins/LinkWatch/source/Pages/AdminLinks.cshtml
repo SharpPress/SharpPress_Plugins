@@ -1,0 +1,109 @@
+@page "/admin/linkwatch"
+@model LinkWatch.Pages.AdminLinksModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["linkwatch.admin.title"];
+    const string LtrStart = "⁦";
+    const string LtrEnd = "⁩";
+}
+
+<style>
+    .lw-head p { margin: var(--space-1) 0 0; max-width: 60ch; }
+    .lw-inline { display: inline; margin: 0; }
+    .lw-ltr { direction: ltr; unicode-bidi: isolate; text-align: start; word-break: break-all; }
+    .lw-nowrap { white-space: nowrap; }
+    .lw-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block: var(--space-3); }
+    .lw-tabs form { margin-inline-start: auto; }
+    .lw-stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-block: var(--space-3); }
+    .lw-stat { padding: var(--space-3); }
+    .lw-stat strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+    .lw-ok { color: inherit; }
+</style>
+
+<header class="page-header lw-head">
+    <div>
+        <h1>@t["linkwatch.admin.title"]</h1>
+        <p class="field-help">@t["linkwatch.admin.intro"]</p>
+    </div>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
+}
+@if (!string.IsNullOrEmpty(Model.FlashError))
+{
+    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
+}
+
+<section class="lw-stats" aria-label="@t["linkwatch.admin.title"]">
+    <div class="card lw-stat">
+        <span class="field-help">@t["linkwatch.admin.broken"]</span>
+        <strong>@Model.BrokenCount</strong>
+    </div>
+    <div class="card lw-stat">
+        <span class="field-help">@t["linkwatch.admin.checked"]</span>
+        <strong>@Model.TotalCount</strong>
+    </div>
+    <div class="card lw-stat">
+        <span class="field-help">@t["linkwatch.admin.lastRun"]</span>
+        <strong class="lw-nowrap" dir="ltr">
+            @(Model.LastFinishedUtc.HasValue ? t.Date(SharpPress.Localization.SiteTime.ToSite(Model.LastFinishedUtc.Value), "g") : t["linkwatch.admin.never"])
+        </strong>
+    </div>
+</section>
+
+<nav class="filters lw-tabs" aria-label="@t["linkwatch.admin.title"]">
+    <a class="btn" href="?status=broken" @(Model.Filter == "broken" ? "aria-current=page" : "")>@t["linkwatch.admin.onlyBroken"]</a>
+    <a class="btn" href="?status=all" @(Model.Filter == "all" ? "aria-current=page" : "")>@t["linkwatch.admin.all"]</a>
+    <form method="post" asp-page-handler="Check" asp-route-status="@Model.Filter">
+        <button class="btn btn-primary" type="submit" @(Model.Running ? "disabled" : "")>
+            @(Model.Running ? t["linkwatch.admin.running"] : t["linkwatch.admin.checkNow"])
+        </button>
+    </form>
+</nav>
+
+@if (Model.Links.Count == 0)
+{
+    <div class="empty"><p>@(Model.TotalCount == 0 ? t["linkwatch.admin.noneChecked"] : t["linkwatch.admin.noneBroken"])</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["linkwatch.admin.url"]</th>
+                    <th scope="col">@t["linkwatch.admin.status"]</th>
+                    <th scope="col">@t["linkwatch.admin.post"]</th>
+                    <th scope="col">@t["linkwatch.admin.checkedAt"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var link in Model.Links)
+                {
+                    <tr>
+                        <td class="lw-ltr" data-label="@t["linkwatch.admin.url"]"><a href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Url</a></td>
+                        <td data-label="@t["linkwatch.admin.status"]">
+                            @if (link.Broken)
+                            {
+                                <span class="badge badge-danger">@(link.StatusCode > 0 ? link.StatusCode.ToString() : t["linkwatch.admin.failed"])</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-success">@link.StatusCode</span>
+                            }
+                            @if (!string.IsNullOrEmpty(link.Error))
+                            {
+                                <span class="field-help lw-ltr">@link.Error</span>
+                            }
+                        </td>
+                        <td data-label="@t["linkwatch.admin.post"]"><a href="/admin/posts/@link.PostId/edit">@LtrStart@link.PostTitle@LtrEnd</a></td>
+                        <td class="lw-nowrap" data-label="@t["linkwatch.admin.checkedAt"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(link.CheckedAt), "g")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

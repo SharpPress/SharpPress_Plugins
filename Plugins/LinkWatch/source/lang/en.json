@@ -1,0 +1,37 @@
+{
+  "adminmenu": { "siteTools": "Site tools" },
+  "linkwatch": {
+    "description": "Checks the web links in published posts every week and lists the ones that are broken.",
+    "menu": "Link checker",
+    "settings": {
+      "title": "Link checker",
+      "timeout": "Seconds to wait for each link (2 to 60)",
+      "parallel": "Links checked at the same time (1 to 10)"
+    },
+    "dashboard": {
+      "title": "Broken links",
+      "count": "{count} broken links"
+    },
+    "admin": {
+      "title": "Broken links",
+      "intro": "Web links in published posts are checked every week. Links to private addresses are not checked.",
+      "broken": "Broken links",
+      "checked": "Links checked",
+      "lastRun": "Last check",
+      "never": "Never",
+      "onlyBroken": "Broken only",
+      "all": "All links",
+      "checkNow": "Check now",
+      "running": "Checking…",
+      "started": "The check has started. Reload this page in a few minutes to see the results.",
+      "busy": "A check is already running.",
+      "noneChecked": "No links have been checked yet. Press Check now.",
+      "noneBroken": "No broken links were found.",
+      "url": "Link",
+      "status": "Result",
+      "failed": "Failed",
+      "post": "Found in",
+      "checkedAt": "Checked"
+    }
+  }
+}
