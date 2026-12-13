@@ -108,6 +108,18 @@
       "MinVersion": "3.17.11",
       "Sha256": "F62533356702672666E829935B85D41312EC72E68BC1BA1242135D5427773C4E",
       "Translations": { "fa": { "Name": "بررسی پیوندها", "Description": "هر هفته پیوندهای وب در نوشته‌های منتشرشده را بررسی می‌کند و پیوندهای خراب را فهرست می‌کند." } }
+    },
+    {
+      "Id": "12",
+      "Name": "Replies",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Threaded comments under posts, with approval, spam marking and an admin moderation queue.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Replies/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Replies/Replies.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "722C3D828D5D4B0D21CCFE51D2F81A238B55370D686D13C52644EA689DFAEE3D",
+      "Translations": { "fa": { "Name": "دیدگاه‌ها", "Description": "دیدگاه‌های تودرتو زیر نوشته‌ها، با تأیید، علامت‌گذاری هرزنامه و صف بررسی در پنل مدیریت." } }
     }
   ]
 }
