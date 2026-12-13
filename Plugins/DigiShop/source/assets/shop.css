@@ -422,6 +422,51 @@
     border-color: var(--shop-border-strong);
 }
 
+.digishop button,
+.shop-button {
+    transition: background-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), border-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), box-shadow var(--dur-base, 200ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), transform var(--dur-instant, 80ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), filter var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.digishop button:not(:disabled):active,
+.shop-button:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+.digishop input:not([type="checkbox"]):not([type="radio"]),
+.digishop select,
+.digishop textarea {
+    transition: border-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), box-shadow var(--dur-base, 200ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.shop-card article {
+    transition: border-color var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), box-shadow var(--dur-base, 200ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)), transform var(--dur-base, 200ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.shop-card-media {
+    overflow: hidden;
+}
+
+.shop-card-media img {
+    transition: transform var(--dur-slow, 300ms) var(--ease-out, cubic-bezier(0, 0, 0.2, 1));
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .shop-card article:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgb(0 0 0 / 0.08);
+    }
+
+    .shop-card article:hover .shop-card-media img {
+        transform: scale(1.03);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .shop-card article:active {
+        transform: scale(0.985);
+    }
+}
+
 .digishop .shop-card-link {
     display: grid;
     gap: 6px;
@@ -1186,6 +1231,11 @@
     background: var(--shop-sale);
     border-color: var(--shop-sale);
     font-size: 1.05rem;
+}
+
+.digishop .shop-add:hover {
+    background: var(--shop-sale);
+    border-color: var(--shop-sale);
 }
 
 :root[data-theme="dark"] .digishop .shop-add {

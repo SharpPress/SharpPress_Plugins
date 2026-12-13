@@ -66,6 +66,9 @@ namespace DigiShop
                 otherCurrency);
         }
 
+        public static SalesDay? BestDay(IReadOnlyList<SalesDay> days)
+            => days.Where(day => day.Revenue > 0m).OrderByDescending(day => day.Revenue).ThenBy(day => day.Day).FirstOrDefault();
+
         public static string Cell(string? value)
         {
             var text = value ?? string.Empty;

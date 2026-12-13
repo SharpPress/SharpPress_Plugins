@@ -106,7 +106,10 @@
       "orders": "Orders", "revenue": "Revenue", "average": "Average order", "day": "Day",
       "top": "Top products", "quantity": "Sold", "empty": "No paid orders in this period.",
       "otherCurrency": "{count} orders in other currencies are not included.",
-      "csv": "Download CSV", "widget": "Last 7 days: {orders} orders, {revenue}"
+      "csv": "Download CSV", "widget": "Last 7 days: {orders} orders, {revenue}",
+      "salesPerDay": "Sales per day",
+      "apply": "Apply",
+      "bestDay": {"one": "Best day: {day}, with {orders} order and {revenue}", "other": "Best day: {day}, with {orders} orders and {revenue}"}
     },
     "reviews": {
       "title": "Reviews", "summary": {"one": "{average} out of 5 ({count} review)", "other": "{average} out of 5 ({count} reviews)"},

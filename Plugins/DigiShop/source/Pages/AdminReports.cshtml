@@ -12,14 +12,43 @@
         ["90"] = t["digishop.reports.last90"],
         ["year"] = t["digishop.reports.year"]
     };
+    var best = DigiShop.Reports.BestDay(report.Days);
+    Func<decimal, string> money = value => Model.Shop.FormatMoney(value);
 }
+
+<style>
+    .sr-stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-block: var(--space-3); }
+    .sr-stat { padding: var(--space-3); }
+    .sr-stat strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+    .sr-chart-card { padding: var(--space-3) var(--space-3) var(--space-2); margin-block: var(--space-3); }
+    .sr-peak { margin: 0 0 var(--space-2); opacity: 0.8; font-size: 0.9375rem; }
+    .sr-scroll { overflow-x: auto; direction: ltr; }
+    .sr-chart { display: block; width: 100%; min-width: 560px; max-width: 720px; height: auto; color: inherit; direction: ltr; overflow: visible; }
+    @@media (min-width: 720px) { .sr-chart { margin-inline: auto; } }
+    .sr-grid { stroke: color-mix(in srgb, currentColor 14%, transparent); stroke-width: 1; shape-rendering: crispEdges; }
+    .sr-axis { fill: currentColor; opacity: 0.75; font-size: 14px; font-family: inherit; direction: ltr; unicode-bidi: isolate; }
+    .sr-area { fill: var(--accent, #2f5f98); opacity: 0.14; }
+    .sr-line { fill: none; stroke: var(--accent, #2f5f98); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .sr-dot { fill: var(--accent, #2f5f98); stroke: Canvas; stroke-width: 2; }
+    .sr-hit { fill: transparent; }
+    .sr-hit:hover { fill: color-mix(in srgb, currentColor 7%, transparent); }
+    .sr-legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-2) 0 0; font-size: 0.875rem; }
+    .sr-legend span { display: inline-flex; align-items: center; gap: var(--space-1); }
+    .sr-swatch { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; background: var(--accent, #2f5f98); opacity: 0.6; }
+    .sr-period { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+    .sr-period .field { flex: 0 1 22rem; margin-bottom: 0; }
+    .sr-period .field:last-child { flex: 0 0 auto; }
+    .sr-period .btn { min-inline-size: 8rem; }
+    .page-header .btn, .sr-period .btn { min-block-size: 40px; }
+    @@media (max-width: 719px) { .sr-period .field:last-child { flex: 1 1 100%; } .sr-period .btn { inline-size: 100%; } }
+</style>
 
 <header class="page-header">
     <h1>@t["digishop.reports.title"]</h1>
     <a class="btn" href="?handler=Csv&amp;days=@Model.Period">@t["digishop.reports.csv"]</a>
 </header>
 
-<form method="get" class="field-row">
+<form method="get" class="field-row sr-period">
     <div class="field">
         <label for="r-days">@t["digishop.reports.period"]</label>
         <select id="r-days" name="days">
@@ -30,43 +59,47 @@
         </select>
     </div>
     <div class="field">
-        <button type="submit" class="btn">@t["digishop.reports.period"]</button>
+        <button type="submit" class="btn">@t["digishop.reports.apply"]</button>
     </div>
 </form>
 
-<dl class="details">
-    <dt>@t["digishop.reports.orders"]</dt><dd>@t.Number(report.Orders)</dd>
-    <dt>@t["digishop.reports.revenue"]</dt><dd>@Model.Shop.FormatMoney(report.Revenue)</dd>
-    <dt>@t["digishop.reports.average"]</dt><dd>@Model.Shop.FormatMoney(report.AverageOrder)</dd>
-</dl>
+<section class="sr-stats" aria-label="@t["digishop.reports.title"]">
+    <div class="card sr-stat">
+        <span class="field-help">@t["digishop.reports.orders"]</span>
+        <strong>@t.Number(report.Orders)</strong>
+    </div>
+    <div class="card sr-stat">
+        <span class="field-help">@t["digishop.reports.revenue"]</span>
+        <strong>@Model.Shop.FormatMoney(report.Revenue)</strong>
+    </div>
+    <div class="card sr-stat">
+        <span class="field-help">@t["digishop.reports.average"]</span>
+        <strong>@Model.Shop.FormatMoney(report.AverageOrder)</strong>
+    </div>
+</section>
 
 @if (report.OtherCurrency > 0)
 {
     <p class="field-help">@t.Get("digishop.reports.otherCurrency", new { count = t.Number(report.OtherCurrency) })</p>
 }
 
-<h2>@t["digishop.reports.day"]</h2>
+<h2>@t["digishop.reports.salesPerDay"]</h2>
 @if (report.Orders == 0)
 {
     <div class="empty"><p>@t["digishop.reports.empty"]</p></div>
 }
-<div class="table-container">
-    <table class="table-stack">
-        <thead>
-            <tr><th scope="col">@t["digishop.reports.day"]</th><th scope="col">@t["digishop.reports.orders"]</th><th scope="col">@t["digishop.reports.revenue"]</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var day in report.Days)
-            {
-                <tr>
-                    <td data-label="@t["digishop.reports.day"]">@t.Date(day.Day.ToDateTime(TimeOnly.MinValue), "d")</td>
-                    <td data-label="@t["digishop.reports.orders"]">@t.Number(day.Orders)</td>
-                    <td data-label="@t["digishop.reports.revenue"]">@Model.Shop.FormatMoney(day.Revenue)</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+<section class="card sr-chart-card">
+    @if (best != null)
+    {
+        <p class="sr-peak">@t.Plural("digishop.reports.bestDay", best.Orders, new { day = t.Date(best.Day.ToDateTime(TimeOnly.MinValue), "d"), orders = t.Number(best.Orders), revenue = Model.Shop.FormatMoney(best.Revenue) })</p>
+    }
+    <div class="sr-scroll">
+        @Html.Raw(DigiShop.SalesChart.Svg(report.Days, money, t["digishop.reports.salesPerDay"], t["digishop.reports.revenue"], t["digishop.reports.orders"]))
+    </div>
+    <div class="sr-legend" aria-hidden="true">
+        <span><i class="sr-swatch"></i>@t["digishop.reports.revenue"]</span>
+    </div>
+</section>
 
 <h2>@t["digishop.reports.top"]</h2>
 @if (report.TopProducts.Count == 0)

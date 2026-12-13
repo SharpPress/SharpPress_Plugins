@@ -106,7 +106,10 @@
       "orders": "سفارش‌ها", "revenue": "درآمد", "average": "میانگین سفارش", "day": "روز",
       "top": "پرفروش‌ترین محصولات", "quantity": "فروخته‌شده", "empty": "در این بازه سفارش پرداخت‌شده‌ای نیست.",
       "otherCurrency": "{count} سفارش با ارز دیگر در این گزارش نیست.",
-      "csv": "دریافت CSV", "widget": "۷ روز گذشته: {orders} سفارش، {revenue}"
+      "csv": "دریافت CSV", "widget": "۷ روز گذشته: {orders} سفارش، {revenue}",
+      "salesPerDay": "فروش روزانه",
+      "apply": "اعمال",
+      "bestDay": {"one": "بهترین روز: {day} با {orders} سفارش و {revenue}", "other": "بهترین روز: {day} با {orders} سفارش و {revenue}"}
     },
     "reviews": {
       "title": "دیدگاه‌ها", "summary": {"one": "{average} از ۵ ({count} دیدگاه)", "other": "{average} از ۵ ({count} دیدگاه)"},
