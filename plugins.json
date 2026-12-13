@@ -48,6 +48,18 @@
       "MinVersion": "3.17.11",
       "Sha256": "9E95D4042B549C3FC56B0681888EA41D88234FA1AACBE0BDB8B1D3EF82BF2CFF",
       "Translations": { "fa": { "Name": "فرم تماس", "Description": "فرم تماس برای سایت شما. پیام‌ها در پنل مدیریت ذخیره می‌شوند و می‌توانند به ایمیل شما هم فرستاده شوند." } }
+    },
+    {
+      "Id": "7",
+      "Name": "Newsletter",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A newsletter sign-up form with double opt-in, a subscriber list for the admin panel and a CSV export.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Newsletter/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Newsletter/Newsletter.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "24B423E4E64066DF47BA3680E248279101349528618CB2BA96C51E74E3CC1B16",
+      "Translations": { "fa": { "Name": "خبرنامه", "Description": "فرم عضویت در خبرنامه با تأیید دوطرفه، فهرست مشترکان در پنل مدیریت و خروجی CSV." } }
     }
   ]
 }
