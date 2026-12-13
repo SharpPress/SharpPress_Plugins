@@ -1,0 +1,103 @@
+@page "/admin/pulse"
+@model Pulse.Pages.AdminPulseModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["pulse.admin.title"];
+}
+
+<style>
+    .pl-intro { margin: var(--space-1) 0 0; max-width: 60ch; }
+    .pl-stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-block: var(--space-3); }
+    .pl-stat { padding: var(--space-3); }
+    .pl-stat strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+    .pl-path { word-break: break-all; }
+    .pl-chart-card { padding: var(--space-3) var(--space-3) var(--space-2); margin-block: var(--space-3); }
+    .pl-peak { margin: 0 0 var(--space-2); color: inherit; opacity: 0.8; font-size: 0.9375rem; }
+    .pl-scroll { overflow-x: auto; direction: ltr; }
+    .pl-chart { display: block; width: 100%; min-width: 560px; max-width: 720px; height: auto; color: inherit; direction: ltr; overflow: visible; }
+    @@media (min-width: 720px) { .pl-chart { margin-inline: auto; } }
+    .pl-grid { stroke: color-mix(in srgb, currentColor 14%, transparent); stroke-width: 1; shape-rendering: crispEdges; }
+    .pl-axis { fill: currentColor; opacity: 0.75; font-size: 14px; font-family: inherit; direction: ltr; unicode-bidi: isolate; }
+    .pl-area { fill: var(--accent, #2f5f98); opacity: 0.14; }
+    .pl-line { fill: none; stroke: var(--accent, #2f5f98); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .pl-visitors { fill: none; stroke: var(--pl-line, #d9822b); stroke-width: 2.5; stroke-dasharray: 9 7; stroke-linecap: round; }
+    .pl-dot { fill: var(--accent, #2f5f98); stroke: Canvas; stroke-width: 2; }
+    .pl-legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-2) 0 0; font-size: 0.875rem; }
+    .pl-legend span { display: inline-flex; align-items: center; gap: var(--space-1); }
+    .pl-swatch { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; background: var(--accent, #2f5f98); opacity: 0.6; }
+    .pl-swatch-line { height: 0; width: 1.25rem; border-radius: 0; background: none; opacity: 1; border-top: 2.5px dashed var(--pl-line, #d9822b); }
+</style>
+
+
+<header class="page-header">
+    <div>
+        <h1>@t["pulse.admin.title"]</h1>
+        <p class="field-help pl-intro">@t["pulse.admin.intro"]</p>
+    </div>
+</header>
+
+<section class="pl-stats" aria-label="@t["pulse.admin.title"]">
+    <div class="card pl-stat">
+        <span class="field-help">@t["pulse.admin.todayViews"]</span>
+        <strong>@Model.TodayViews</strong>
+    </div>
+    <div class="card pl-stat">
+        <span class="field-help">@t["pulse.admin.todayVisitors"]</span>
+        <strong>@(Model.CountsVisitors ? Model.TodayVisitors.ToString() : "–")</strong>
+    </div>
+    <div class="card pl-stat">
+        <span class="field-help">@t["pulse.admin.monthViews"]</span>
+        <strong>@Model.MonthViews</strong>
+    </div>
+    <div class="card pl-stat">
+        <span class="field-help">@t["pulse.admin.monthVisitors"]</span>
+        <strong>@(Model.CountsVisitors ? Model.MonthVisitors.ToString() : "–")</strong>
+    </div>
+</section>
+
+<h2>@t["pulse.admin.last30"]</h2>
+<section class="card pl-chart-card">
+    @if (Model.PeakViews > 0)
+    {
+        <p class="pl-peak">@t.Get("pulse.admin.peak", new { day = Model.PeakDay, views = Model.PeakViews })</p>
+    }
+<div class="pl-scroll">
+        @Html.Raw(Pulse.PulseChart.Svg(Model.Days, number => t.Number(number), t["pulse.admin.last30"], t["pulse.admin.views"], t["pulse.admin.visitors"], Model.CountsVisitors))
+    </div>
+    <div class="pl-legend" aria-hidden="true">
+        <span><i class="pl-swatch"></i>@t["pulse.admin.views"]</span>
+        @if (Model.CountsVisitors)
+        {
+            <span><i class="pl-swatch pl-swatch-line"></i>@t["pulse.admin.visitors"]</span>
+        }
+    </div>
+</section>
+
+<h2>@t["pulse.admin.topPages"]</h2>
+@if (Model.TopPaths.Count == 0)
+{
+    <div class="empty"><p>@t["pulse.admin.none"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["pulse.admin.page"]</th>
+                    <th scope="col">@t["pulse.admin.views"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var path in Model.TopPaths)
+                {
+                    <tr>
+                        <td class="pl-path" dir="ltr" data-label="@t["pulse.admin.page"]">@path.Path</td>
+                        <td data-label="@t["pulse.admin.views"]">@path.Views</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

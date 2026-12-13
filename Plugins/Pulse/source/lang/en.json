@@ -1,0 +1,33 @@
+{
+  "adminmenu": { "siteTools": "Site tools" },
+  "pulse": {
+    "description": "Privacy-friendly page view counts. No cookies, and visitors are stored only as salted daily hashes.",
+    "menu": "Visitors",
+    "settings": {
+      "title": "Visitor statistics",
+      "uniqueVisitors": "Count unique visitors (stored only as a daily hash, never the address or browser)",
+      "keepDays": "Days of history to keep (0 keeps everything)"
+    },
+    "dashboard": {
+      "title": "Visitors",
+      "today": "Today: {views} views, {visitors} visitors"
+    },
+    "admin": {
+      "title": "Visitors",
+      "intro": "Successful page views of public pages. Days are in UTC. Admin pages, files and feeds are not counted.",
+      "todayViews": "Views today",
+      "todayVisitors": "Visitors today",
+      "monthViews": "Views in 30 days",
+      "monthVisitors": "Visitors in 30 days",
+      "last30": "Last 30 days",
+      "day": "Day",
+      "views": "Views",
+      "visitors": "Visitors",
+      "chart": "Views",
+      "topPages": "Most viewed pages (30 days)",
+      "peak": "Busiest day: {day}, with {views} views",
+      "page": "Page",
+      "none": "No views recorded yet."
+    }
+  }
+}
