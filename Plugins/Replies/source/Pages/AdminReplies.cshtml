@@ -1,0 +1,100 @@
+@page "/admin/replies"
+@model Replies.Pages.AdminRepliesModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["replies.admin.title"];
+    const string LtrStart = "⁦";
+    const string LtrEnd = "⁩";
+}
+
+<style>
+    .rv-head p { margin: var(--space-1) 0 0; max-width: 60ch; }
+    .rv-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block: var(--space-3); }
+    .rv-inline { display: inline; margin: 0; }
+    .rv-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .rv-actions .btn { white-space: nowrap; }
+    .rv-body { white-space: pre-wrap; margin: 0; overflow-wrap: anywhere; }
+    .rv-nowrap { white-space: nowrap; }
+    .rv-unread td { font-weight: 600; }
+</style>
+
+<header class="page-header rv-head">
+    <div>
+        <h1>@t["replies.admin.title"]</h1>
+        <p class="field-help">@t["replies.admin.intro"]</p>
+    </div>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
+}
+
+<nav class="filters rv-tabs" aria-label="@t["replies.admin.title"]">
+    <a class="btn" href="?status=pending" @(Model.Filter == "pending" ? "aria-current=page" : "")>@t["replies.admin.pending"] (@Model.PendingCount)</a>
+    <a class="btn" href="?status=approved" @(Model.Filter == "approved" ? "aria-current=page" : "")>@t["replies.admin.approved"]</a>
+    <a class="btn" href="?status=spam" @(Model.Filter == "spam" ? "aria-current=page" : "")>@t["replies.admin.spam"]</a>
+    <a class="btn" href="?status=all" @(Model.Filter == "all" ? "aria-current=page" : "")>@t["replies.admin.all"]</a>
+</nav>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="empty"><p>@t["replies.admin.none"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["replies.admin.author"]</th>
+                    <th scope="col">@t["replies.admin.comment"]</th>
+                    <th scope="col">@t["replies.admin.post"]</th>
+                    <th scope="col">@t["replies.admin.when"]</th>
+                    <th scope="col">@t["replies.admin.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td data-label="@t["replies.admin.author"]">
+                            <strong>@(string.IsNullOrEmpty(item.Comment.UserName) ? item.Comment.AuthorName : item.Comment.UserName)</strong>
+                            @if (!string.IsNullOrEmpty(item.Comment.AuthorEmail))
+                            {
+                                <br /><a dir="ltr" href="mailto:@item.Comment.AuthorEmail">@item.Comment.AuthorEmail</a>
+                            }
+                        </td>
+                        <td data-label="@t["replies.admin.comment"]">
+                            <p class="rv-body">@item.Comment.Body</p>
+                            <span class="badge @(item.Comment.Status == Replies.CommentStatus.Approved ? "badge-success" : item.Comment.Status == Replies.CommentStatus.Spam ? "badge-danger" : "badge-warning")">@t["replies.admin.status." + item.Comment.Status.ToString().ToLowerInvariant()]</span>
+                        </td>
+                        <td data-label="@t["replies.admin.post"]">@LtrStart@item.PostTitle@LtrEnd</td>
+                        <td class="rv-nowrap" data-label="@t["replies.admin.when"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(item.Comment.CreatedAt), "g")</td>
+                        <td data-label="@t["replies.admin.actions"]">
+                            <div class="rv-actions">
+                                @if (item.Comment.Status != Replies.CommentStatus.Approved)
+                                {
+                                    <form method="post" asp-page-handler="Set" asp-route-id="@item.Comment.Id" asp-route-status="approve" asp-route-filter="@Model.Filter" class="rv-inline">
+                                        <button class="btn btn-primary" type="submit">@t["replies.admin.approve"]</button>
+                                    </form>
+                                }
+                                @if (item.Comment.Status != Replies.CommentStatus.Spam)
+                                {
+                                    <form method="post" asp-page-handler="Set" asp-route-id="@item.Comment.Id" asp-route-status="spam" asp-route-filter="@Model.Filter" class="rv-inline">
+                                        <button class="btn" type="submit">@t["replies.admin.markSpam"]</button>
+                                    </form>
+                                }
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@item.Comment.Id" asp-route-filter="@Model.Filter" class="rv-inline"
+                                      onsubmit="return confirm('@t["replies.admin.confirmDelete"]');">
+                                    <button class="btn btn-danger" type="submit">@t["replies.admin.delete"]</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

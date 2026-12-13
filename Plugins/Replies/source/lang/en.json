@@ -1,0 +1,70 @@
+{
+  "adminmenu": { "siteTools": "Site tools" },
+  "replies": {
+    "description": "Threaded comments under posts, with approval, spam marking and an admin moderation queue.",
+    "menu": "Comments",
+    "settings": {
+      "title": "Comments",
+      "hold": "Hold new comments for approval",
+      "maxPerHour": "Comments allowed from one visitor each hour"
+    },
+    "dashboard": {
+      "title": "Comments",
+      "count": "{count} comments waiting for approval"
+    },
+    "public": {
+      "title": "Comments",
+      "none": "No comments yet.",
+      "leave": "Leave a comment",
+      "reply": "Reply"
+    },
+    "form": {
+      "name": "Name",
+      "email": "Email (not shown publicly)",
+      "body": "Comment",
+      "send": "Post comment"
+    },
+    "result": {
+      "title": "Comments",
+      "pending": "Thank you. Your comment will appear after it is approved.",
+      "posted": "Thank you. Your comment has been posted.",
+      "back": "Back to the home page"
+    },
+    "error": {
+      "title": "Your comment was not posted",
+      "expired": "The form has expired. Please reload the page and try again.",
+      "name": "Please enter your name (up to 100 characters).",
+      "nameLong": "Please keep your name under 100 characters.",
+      "email": "Please enter a valid email address or leave it empty.",
+      "bodyShort": "Please write at least 2 characters.",
+      "bodyLong": "Please keep your comment under 2000 characters.",
+      "rateLimit": "You have posted too many comments. Please try again later.",
+      "post": "This post is not available for comments."
+    },
+    "admin": {
+      "title": "Comments",
+      "intro": "Approve comments before they appear, mark spam, or delete them. Deleting a comment also deletes its replies.",
+      "pending": "Waiting",
+      "approved": "Approved",
+      "spam": "Spam",
+      "all": "All",
+      "none": "No comments here.",
+      "author": "Author",
+      "comment": "Comment",
+      "post": "On post",
+      "when": "Posted",
+      "actions": "Actions",
+      "approve": "Approve",
+      "markSpam": "Mark as spam",
+      "delete": "Delete",
+      "confirmDelete": "Delete this comment and its replies?",
+      "saved": "The comment was updated.",
+      "deleted": "The comment was deleted.",
+      "status": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "spam": "Spam"
+      }
+    }
+  }
+}
