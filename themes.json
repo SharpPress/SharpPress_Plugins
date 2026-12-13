@@ -3,14 +3,14 @@
     {
       "Id": "forest",
       "Name": "Forest",
-      "Version": "2.0.1",
+      "Version": "2.1.2",
       "Author": "SharpPress Team",
       "Description": "A calm and warm journal look with serif headings, a welcome section, category sections and an editorial post list.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/screenshot.png",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Forest/forest.zip",
       "MinVersion": "2.8.3",
-      "Sha256": "9EA463678C008143F5ACEF8273A792CDAB0BA01A159B583058E9F4ECBF4C5656",
+      "Sha256": "220906D02B45D930B0308A4E39F35214BE2DF50B23A1E5EA445CA14708D03406",
       "Translations": { "fa": { "Name": "جنگل", "Description": "ظاهری آرام و گرم مثل یک دفترچه، با تیترهای سریف، بخش خوش‌آمد، بخش دسته‌ها و فهرست نوشته‌های مجله‌ای." } }
     },
     {
