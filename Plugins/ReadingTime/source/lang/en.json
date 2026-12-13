@@ -1,0 +1,14 @@
+{
+  "readingtime": {
+    "description": "Shows how long a post takes to read and, for longer posts, a table of contents above the text.",
+    "settings": {
+      "title": "Reading time and contents",
+      "showTime": "Show the reading time above each post",
+      "showToc": "Show a table of contents for posts with headings",
+      "minHeadings": "Headings needed before a table of contents appears",
+      "wordsPerMinute": "Reading speed in words per minute"
+    },
+    "minutes": "{count} min read",
+    "contents": "In this post"
+  }
+}
