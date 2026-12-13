@@ -144,6 +144,18 @@
       "MinVersion": "3.17.11",
       "Sha256": "7E370061FB3BBBA07D48F894C555E3781CA893B2CA58F99C0DDFAA60CBC8C0ED",
       "Translations": { "fa": { "Name": "گزارش فعالیت‌ها", "Description": "ثبت ورود، ورود ناموفق، تغییر نقش‌ها، مسدودسازی‌ها، تغییرات افزونه‌ها و کارهای مهم دیگر، با جستجو و خروجی CSV." } }
+    },
+    {
+      "Id": "15",
+      "Name": "ReadingTime",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Shows how long a post takes to read and, for longer posts, a table of contents above the text.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ReadingTime/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ReadingTime/ReadingTime.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "AAE38AEED4012E8F1906B675D1390102ADB7AD7A9F21F4DA9366153F365B233F",
+      "Translations": { "fa": { "Name": "زمان خواندن", "Description": "نشان می‌دهد خواندن یک نوشته چند دقیقه طول می‌کشد و برای نوشته‌های بلندتر، فهرست مطالب را بالای متن می‌آورد." } }
     }
   ]
 }
