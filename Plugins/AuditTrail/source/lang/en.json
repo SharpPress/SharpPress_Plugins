@@ -1,0 +1,49 @@
+{
+  "adminmenu": { "siteTools": "Site tools" },
+  "audit": {
+    "description": "A log of sign-ins, failed sign-ins, role changes, bans, plugin changes and other important actions, with search and CSV export.",
+    "menu": "Audit log",
+    "settings": {
+      "title": "Audit log",
+      "retention": "Days to keep log entries (0 keeps them all)"
+    },
+    "dashboard": {
+      "title": "Audit log",
+      "count": "{count} events in the last 24 hours"
+    },
+    "admin": {
+      "title": "Audit log",
+      "intro": "Who did what, and when. Entries older than the retention period are removed each day.",
+      "export": "Export CSV",
+      "last14": "Events per day (last 14 days)",
+      "events": "Events",
+      "search": "Search",
+      "action": "Action",
+      "anyAction": "Any action",
+      "filter": "Show",
+      "none": "No entries match.",
+      "when": "When (UTC)",
+      "who": "Who",
+      "what": "What",
+      "target": "Target",
+      "ip": "IP address",
+      "pages": "Pages",
+      "previous": "Newer",
+      "next": "Older",
+      "pageOf": "Page {page} of {pages}"
+    },
+    "action": {
+      "login": "Signed in",
+      "login.failed": "Failed sign-in",
+      "user.locked": "Account locked",
+      "user.banned": "User banned",
+      "user.deleted": "User deleted",
+      "role.changed": "Role changed",
+      "password.changed": "Password changed",
+      "plugin.enabled": "Plugin enabled",
+      "plugin.disabled": "Plugin disabled",
+      "settings.updated": "Settings updated",
+      "post.deleted": "Post deleted"
+    }
+  }
+}

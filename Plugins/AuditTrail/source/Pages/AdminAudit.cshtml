@@ -1,0 +1,107 @@
+@page "/admin/audit"
+@model AuditTrail.Pages.AdminAuditModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["audit.admin.title"];
+}
+
+<style>
+    .au-head p { margin: var(--space-1) 0 0; max-width: 60ch; }
+    .au-card { padding: var(--space-3) var(--space-3) var(--space-2); margin-block: var(--space-3); }
+    .au-chart { display: block; width: 100%; max-width: 720px; min-width: 520px; height: auto; direction: ltr; color: inherit; }
+    .au-scroll { overflow-x: auto; direction: ltr; }
+    .au-grid { stroke: color-mix(in srgb, currentColor 14%, transparent); stroke-width: 1; shape-rendering: crispEdges; }
+    .au-axis { fill: currentColor; opacity: 0.75; font-size: 14px; direction: ltr; unicode-bidi: isolate; }
+    .au-bar { fill: var(--accent, #2f5f98); opacity: 0.85; }
+    .au-bar:hover { opacity: 1; }
+    .au-filters { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; margin-block: var(--space-3); }
+    .au-filters .btn { justify-self: start; }
+    .au-ltr { direction: ltr; unicode-bidi: isolate; text-align: start; word-break: break-all; }
+    .au-nowrap { white-space: nowrap; }
+    .au-pager { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block: var(--space-3); }
+    .au-pager span { margin-inline: auto; }
+</style>
+
+<header class="page-header au-head">
+    <div>
+        <h1>@t["audit.admin.title"]</h1>
+        <p class="field-help">@t["audit.admin.intro"]</p>
+    </div>
+    <a class="btn" href="/admin/audit/export.csv?action=@Uri.EscapeDataString(Model.Action)&amp;q=@Uri.EscapeDataString(Model.Text)">@t["audit.admin.export"]</a>
+</header>
+
+<section class="card au-card">
+    <h2 class="card-title">@t["audit.admin.last14"]</h2>
+    <div class="au-scroll">
+        @Html.Raw(AuditTrail.AuditChart.Svg(Model.Days, number => t.Number(number), t["audit.admin.last14"], t["audit.admin.events"]))
+    </div>
+</section>
+
+<form method="get" class="au-filters" role="search">
+    <label class="field">
+        <span>@t["audit.admin.search"]</span>
+        <input name="q" value="@Model.Text" dir="auto" maxlength="100" />
+    </label>
+    <label class="field">
+        <span>@t["audit.admin.action"]</span>
+        <select name="action">
+            <option value="">@t["audit.admin.anyAction"]</option>
+            @foreach (var action in AuditTrail.AuditRules.Actions)
+            {
+                <option value="@action" selected="@(Model.Action == action)">@t["audit.action." + action]</option>
+            }
+        </select>
+    </label>
+    <button class="btn btn-primary" type="submit">@t["audit.admin.filter"]</button>
+</form>
+
+@if (Model.Entries.Count == 0)
+{
+    <div class="empty"><p>@t["audit.admin.none"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["audit.admin.when"]</th>
+                    <th scope="col">@t["audit.admin.who"]</th>
+                    <th scope="col">@t["audit.admin.what"]</th>
+                    <th scope="col">@t["audit.admin.target"]</th>
+                    <th scope="col">@t["audit.admin.ip"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in Model.Entries)
+                {
+                    <tr>
+                        <td class="au-nowrap" data-label="@t["audit.admin.when"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(entry.At), "g")</td>
+                        <td class="au-ltr" data-label="@t["audit.admin.who"]">@entry.Actor</td>
+                        <td data-label="@t["audit.admin.what"]">
+                            @t["audit.action." + entry.Action]
+                            @if (!string.IsNullOrEmpty(entry.Detail))
+                            {
+                                <span class="field-help au-ltr">@entry.Detail</span>
+                            }
+                        </td>
+                        <td class="au-ltr" data-label="@t["audit.admin.target"]">@entry.Target</td>
+                        <td class="au-ltr" data-label="@t["audit.admin.ip"]">@entry.Ip</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav class="au-pager" aria-label="@t["audit.admin.pages"]">
+        @if (Model.Page > 1)
+        {
+            <a class="btn" href="?action=@Uri.EscapeDataString(Model.Action)&amp;q=@Uri.EscapeDataString(Model.Text)&amp;page=@(Model.Page - 1)">@t["audit.admin.previous"]</a>
+        }
+        <span class="field-help">@t.Get("audit.admin.pageOf", new { page = Model.Page, pages = Model.PageCount })</span>
+        @if (Model.Page < Model.PageCount)
+        {
+            <a class="btn" href="?action=@Uri.EscapeDataString(Model.Action)&amp;q=@Uri.EscapeDataString(Model.Text)&amp;page=@(Model.Page + 1)">@t["audit.admin.next"]</a>
+        }
+    </nav>
+}
