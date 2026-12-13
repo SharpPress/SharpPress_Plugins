@@ -1,0 +1,45 @@
+{
+  "adminmenu": { "siteTools": "Site tools" },
+  "backupkeeper": {
+    "description": "Daily compressed copies of the site database, with the newest copies kept and a download link for each.",
+    "menu": "Backups",
+    "settings": {
+      "title": "Backups",
+      "hour": "Hour of the daily backup (0 to 23, UTC)",
+      "keep": "Number of backups to keep (0 keeps all)",
+      "dumpPath": "Dump program (the mysqldump or mariadb-dump command, or its full path)"
+    },
+    "dashboard": {
+      "title": "Backups",
+      "never": "No backup yet",
+      "ok": "Last backup: {when}",
+      "failed": "Last backup failed: {when}"
+    },
+    "admin": {
+      "title": "Backups",
+      "intro": "A backup is made every day at {hour}:00 UTC. Each one is a compressed copy of the site database. Media files are not included.",
+      "runNow": "Back up now",
+      "files": "Backups",
+      "noFiles": "No backups yet.",
+      "name": "File",
+      "size": "Size",
+      "written": "Written",
+      "actions": "Actions",
+      "download": "Download",
+      "delete": "Delete",
+      "confirmDelete": "Delete this backup?",
+      "deleted": "The backup was deleted.",
+      "history": "Recent runs",
+      "noRuns": "No runs yet.",
+      "when": "When",
+      "how": "How",
+      "automatic": "Automatic",
+      "manual": "Manual",
+      "result": "Result",
+      "ok": "Saved",
+      "failedBadge": "Failed",
+      "created": "The backup {name} was saved.",
+      "failed": "The backup failed: {message}"
+    }
+  }
+}

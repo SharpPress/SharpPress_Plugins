@@ -1,0 +1,113 @@
+@page "/admin/backups"
+@model BackupKeeper.Pages.AdminBackupsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["backupkeeper.admin.title"];
+}
+
+<style>
+    .bk-head p { margin: var(--space-1) 0 0; max-width: 60ch; }
+    .bk-inline { display: inline; margin: 0; }
+    .bk-ltr { direction: ltr; unicode-bidi: isolate; text-align: start; word-break: break-all; }
+    .bk-actions .btn { white-space: nowrap; }
+    .bk-nowrap { white-space: nowrap; }
+</style>
+
+<header class="page-header bk-head">
+    <div>
+        <h1>@t["backupkeeper.admin.title"]</h1>
+        <p class="field-help">@t.Get("backupkeeper.admin.intro", new { hour = Model.Hour.ToString("00") })</p>
+    </div>
+    <form method="post" asp-page-handler="Run" class="bk-inline">
+        <button class="btn btn-primary" type="submit">@t["backupkeeper.admin.runNow"]</button>
+    </form>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
+}
+@if (!string.IsNullOrEmpty(Model.FlashError))
+{
+    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
+}
+
+<h2>@t["backupkeeper.admin.files"]</h2>
+@if (Model.Files.Count == 0)
+{
+    <div class="empty"><p>@t["backupkeeper.admin.noFiles"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["backupkeeper.admin.name"]</th>
+                    <th scope="col">@t["backupkeeper.admin.size"]</th>
+                    <th scope="col">@t["backupkeeper.admin.written"]</th>
+                    <th scope="col">@t["backupkeeper.admin.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var file in Model.Files)
+                {
+                    <tr>
+                        <td class="bk-ltr" data-label="@t["backupkeeper.admin.name"]">@file.Name</td>
+                        <td class="bk-nowrap bk-ltr" data-label="@t["backupkeeper.admin.size"]">@((file.Bytes / 1024.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)) KB</td>
+                        <td class="bk-nowrap" data-label="@t["backupkeeper.admin.written"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(file.WrittenUtc), "g")</td>
+                        <td data-label="@t["backupkeeper.admin.actions"]" class="bk-actions">
+                            <a class="btn" href="/admin/backups/download?name=@Uri.EscapeDataString(file.Name)">@t["backupkeeper.admin.download"]</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-name="@file.Name" class="bk-inline"
+                                  onsubmit="return confirm('@t["backupkeeper.admin.confirmDelete"]');">
+                                <button class="btn btn-danger" type="submit">@t["backupkeeper.admin.delete"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2>@t["backupkeeper.admin.history"]</h2>
+@if (Model.Runs.Count == 0)
+{
+    <div class="empty"><p>@t["backupkeeper.admin.noRuns"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["backupkeeper.admin.when"]</th>
+                    <th scope="col">@t["backupkeeper.admin.how"]</th>
+                    <th scope="col">@t["backupkeeper.admin.result"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var run in Model.Runs)
+                {
+                    <tr>
+                        <td class="bk-nowrap" data-label="@t["backupkeeper.admin.when"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(run.RunAt), "g")</td>
+                        <td data-label="@t["backupkeeper.admin.how"]">@(run.Automatic ? t["backupkeeper.admin.automatic"] : t["backupkeeper.admin.manual"])</td>
+                        <td data-label="@t["backupkeeper.admin.result"]">
+                            @if (run.Succeeded)
+                            {
+                                <span class="badge badge-success">@t["backupkeeper.admin.ok"]</span>
+                                <span class="bk-ltr">@run.FileName</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger">@t["backupkeeper.admin.failedBadge"]</span>
+                                <span class="bk-ltr">@run.Message</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
