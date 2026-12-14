@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<AssemblyName>Maintenance</AssemblyName>
+		<RootNamespace>Maintenance</RootNamespace>
+		<Version>1.0.0</Version>
+	</PropertyGroup>
+
+</Project>

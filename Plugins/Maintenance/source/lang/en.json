@@ -1,0 +1,18 @@
+{
+  "maintenance": {
+    "description": "Shows a holding page to visitors while the site is being updated. Admins and listed IP addresses still see the site.",
+    "settings": {
+      "title": "Maintenance and coming soon",
+      "enabled": "Turn on maintenance mode",
+      "serviceUnavailable": "Send status 503 (temporarily unavailable). Turn this off for a coming-soon page with status 200.",
+      "pageTitle": "Page title (leave empty for the default)",
+      "message": "Message (leave empty for the default)",
+      "expectedBack": "Expected back, for example January 2027 (optional)",
+      "allowedIps": "IP addresses that can see the site, separated by commas"
+    },
+    "page": {
+      "title": "We'll be back soon",
+      "message": "The site is being updated. Thank you for your patience."
+    }
+  }
+}
