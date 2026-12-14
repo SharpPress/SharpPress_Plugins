@@ -156,6 +156,42 @@
       "MinVersion": "3.17.11",
       "Sha256": "AAE38AEED4012E8F1906B675D1390102ADB7AD7A9F21F4DA9366153F365B233F",
       "Translations": { "fa": { "Name": "زمان خواندن", "Description": "نشان می‌دهد خواندن یک نوشته چند دقیقه طول می‌کشد و برای نوشته‌های بلندتر، فهرست مطالب را بالای متن می‌آورد." } }
+    },
+{
+      "Id": "16",
+      "Name": "Maintenance",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Shows a holding page to visitors while the site is being updated. Admins and listed IP addresses still see the site.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Maintenance/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Maintenance/Maintenance.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "4D6405AAEB6C349E0EADEEECE7C8D7E21815DD913CD41E11B9BDAF53FC8ADF4B",
+      "Translations": { "fa": { "Name": "حالت تعمیر و به‌زودی", "Description": "هنگام بروزرسانی سایت، صفحه‌ای موقت به بازدیدکنندگان نشان داده می‌شود. مدیران و نشانی‌های IP فهرست‌شده همچنان سایت را می‌بینند." } }
+    },
+    {
+      "Id": "17",
+      "Name": "CookieConsent",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Shows a cookie consent banner. Scripts marked with type=\"text/plain\" and data-consent only run after a visitor accepts.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/CookieConsent/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/CookieConsent/CookieConsent.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "CC56C79AF4CAED8C89F90150802546FBD3B2A653C2DE084C1E683264293EA14B",
+      "Translations": { "fa": { "Name": "پذیرش کوکی", "Description": "نمایش پیام پذیرش کوکی. اسکریپت‌هایی که با type=\"text/plain\" و data-consent علامت خورده‌اند، فقط پس از پذیرش بازدیدکننده اجرا می‌شوند." } }
+    },
+    {
+      "Id": "18",
+      "Name": "ImageOptimizer",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Converts new JPEG and PNG uploads to WebP and makes images in posts load lazily.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ImageOptimizer/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ImageOptimizer/ImageOptimizer.zip",
+      "MinVersion": "3.17.11",
+      "Sha256": "3AC5660850FFED714C7DB7F84D3C16830F98D1861B15BE0CB64821D11E7C9950",
+      "Translations": { "fa": { "Name": "بهینه‌ساز تصویر", "Description": "تصاویر JPEG و PNG جدید را به WebP تبدیل می‌کند و تصاویر نوشته‌ها را با تأخیر بارگذاری می‌کند." } }
     }
   ]
 }
