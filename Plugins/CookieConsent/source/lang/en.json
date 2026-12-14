@@ -1,0 +1,18 @@
+{
+  "cookieconsent": {
+    "description": "Shows a cookie consent banner. Scripts marked with type=\"text/plain\" and data-consent only run after a visitor accepts.",
+    "settings": {
+      "title": "Cookie consent",
+      "enabled": "Show the cookie consent banner",
+      "message": "Banner text (leave empty for the default)",
+      "policyUrl": "Privacy policy address, for example /privacy (optional)",
+      "days": "Days to remember the choice"
+    },
+    "message": "This site uses cookies for analytics and marketing. You can accept them or decline them.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "decline": "Decline",
+    "manage": "Cookie settings",
+    "label": "Cookie consent"
+  }
+}
