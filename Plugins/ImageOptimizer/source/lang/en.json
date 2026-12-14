@@ -1,0 +1,13 @@
+{
+  "imageoptimizer": {
+    "description": "Converts new JPEG and PNG uploads to WebP and makes images in posts load lazily.",
+    "settings": {
+      "title": "Image optimizer",
+      "enabled": "Turn on the image optimizer",
+      "convert": "Convert new JPEG and PNG uploads to WebP",
+      "quality": "WebP quality from 1 to 100",
+      "maxDimension": "Largest width or height in pixels (0 keeps the original size)",
+      "lazy": "Load images in posts only when they are about to scroll into view"
+    }
+  }
+}
