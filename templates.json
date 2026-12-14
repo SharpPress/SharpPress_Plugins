@@ -170,6 +170,7 @@
       "Version": "1.1.0",
       "Author": "SharpPress Team",
       "Description": "A company site with a picture-led home page, Services, About and Contact pages and a footer menu, using the default theme.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/business/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/business/screenshot.png",
       "Translations": { "fa": { "Name": "کسب‌وکار", "Description": "سایت شرکتی با صفحهٔ اصلی تصویری، برگه‌های خدمات، دربارهٔ ما و تماس و فهرست پایین صفحه، با پوستهٔ پیش‌فرض. متن نمونه انگلیسی است." } },
       "MinVersion": "2.11.3",
@@ -312,6 +313,508 @@
         { "Title": "درباره ما", "Slug": "about", "Content": "<p>سرخ‌کالا فروشگاه اینترنتی کالای دیجیتال است: گوشی، لپ‌تاپ، صوتی و لوازم جانبی، با ارسال به سراسر کشور.</p><p>این متن نمونه است؛ آن را با معرفی فروشگاه خودتان عوض کنید.</p>" },
         { "Title": "شرایط بازگشت کالا", "Slug": "returns", "Content": "<p>تا هفت روز پس از تحویل می‌توانید کالای سالم و در بستهٔ اصلی را بازگردانید.</p><p>این متن نمونه است؛ آن را با قوانین فروشگاه خودتان عوض کنید.</p>" },
         { "Title": "تماس با ما", "Slug": "contact", "Content": "<p>نشانی، شمارهٔ تماس و ساعت پاسخ‌گویی فروشگاه را اینجا بنویسید.</p>" }
+      ]
+    },
+    {
+      "Id": "recipe-notebook",
+      "Name": "Recipe notebook",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A recipe journal with a warm look: a picture hero, three categories with sections, four recipes with ingredients and steps, tags, and About and Contact pages.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/recipe-notebook/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/recipe-notebook/screenshot.png",
+      "Translations": { "fa": { "Name": "دفتر دستور پخت", "Description": "دفتر دستور پخت با ظاهری گرم: تصویر اصلی، سه دسته با بخش‌های جدا، چهار دستور پخت با مواد لازم و مراحل، برچسب‌ها و برگه‌های دربارهٔ ما و تماس. متن نمونه انگلیسی است." } },
+      "MinVersion": "2.11.3",
+      "Labels": [ "blog" ],
+      "Languages": [ "en" ],
+      "Theme": {
+        "Id": "forest",
+        "Settings": {
+          "primary": "#8c3b22",
+          "accent": "#c9772e",
+          "background": "#fbf6ee",
+          "text": "#2b211b",
+          "showBanner": "true",
+          "bannerText": "A new recipe every Sunday",
+          "heroOn": "true",
+          "heroTitle": "Simple food, written down",
+          "heroText": "Weeknight dinners, weekend bakes and the small notes that make each recipe work.",
+          "heroImage": "media:rn-hero",
+          "heroButton1Label": "Browse dinners",
+          "heroButton1Url": "/category/dinners",
+          "heroButton2Label": "About the kitchen",
+          "heroButton2Url": "/page/about",
+          "sectionsOn": "true",
+          "sectionCategories": "dinners,baking",
+          "editorialOn": "true"
+        }
+      },
+      "Plugins": [],
+      "Site": { "Name": "Kitchen notebook", "Tagline": "Simple recipes for weeknights and slow weekends", "PostsPerPage": 6 },
+      "Media": [
+        { "Name": "rn-hero", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/recipe-notebook/media/rn-hero.png", "Sha256": "EDB8739ACADC9EA04635C16C8A2A0235610C9A5007ECF6A1FEF9674C56241339", "Alt": "A bowl of soup, a loaf of bread and a lemon on a wooden table" },
+        { "Name": "rn-pasta", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/recipe-notebook/media/rn-pasta.png", "Sha256": "BB9F0E4BD6286554C4B42871C2473B82E795F1764BE8E5F29A8DA8FBC2AE233A", "Alt": "Lemon spaghetti on a white plate with lemon slices and parsley" },
+        { "Name": "rn-soup", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/recipe-notebook/media/rn-soup.png", "Sha256": "1BC8A7B674025F2460C5D8D20C858EFBB5AE04760A0E45A7E5E4A1668C018FC1", "Alt": "A bowl of red lentil soup with a spoon and a warm roll" },
+        { "Name": "rn-pancakes", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/recipe-notebook/media/rn-pancakes.png", "Sha256": "F3853C559C762D50D8CAE67E496102BAC0932C2E053B040C2227452ABD474544", "Alt": "A stack of pancakes with butter and blueberries" },
+        { "Name": "rn-loaf", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/recipe-notebook/media/rn-loaf.png", "Sha256": "D3FA3BF3DA4396CC1B9B5349064FC59E61EBC44AA79A6B026FB5201DE5217BFC", "Alt": "A honey oat loaf on a board beside a jar of honey" }
+      ],
+      "Categories": [
+        { "Name": "Dinners", "Slug": "dinners", "Description": "Weeknight meals for one or a table of friends." },
+        { "Name": "Baking", "Slug": "baking", "Description": "Loaves, cakes and weekend bakes." },
+        { "Name": "Breakfast", "Slug": "breakfast", "Description": "Slow mornings and quick first meals." }
+      ],
+      "Tags": [ { "Name": "quick" }, { "Name": "vegetarian" }, { "Name": "weekend" } ],
+      "Menus": {
+        "primary": [
+          { "Label": "Home", "Url": "/" },
+          { "Label": "Dinners", "Url": "/category/dinners" },
+          { "Label": "Baking", "Url": "/category/baking" },
+          { "Label": "About", "Url": "/page/about" },
+          { "Label": "Contact", "Url": "/page/contact" }
+        ]
+      },
+      "Widgets": {
+        "sidebar": [
+          { "Type": "recent-posts", "Title": "Latest recipes", "Settings": { "count": "4" } }
+        ]
+      },
+      "Pages": [
+        { "Title": "About", "Slug": "about", "Content": "<p>Kitchen notebook is where I write down the recipes that work on a Tuesday night. Each one has been cooked at least twice, with notes on what to change when the shops are out of something.</p><p>Replace this text with your own story, your favourite kitchen habits and the kind of food you cook.</p>" },
+        { "Title": "Contact", "Slug": "contact", "Content": "<p>Send a message about a recipe, a question about an ingredient or an idea for a post.</p><p>Add your email address and social links here.</p>" }
+      ],
+      "Posts": [
+        {
+          "Title": "Lemon garlic pasta in twenty minutes",
+          "Slug": "lemon-garlic-pasta",
+          "Excerpt": "Bright, simple and ready in the time it takes to boil the water.",
+          "Content": "<p>This is the dinner I make when the fridge looks empty. Lemon and garlic do most of the work, and a little of the pasta water turns the butter into a glossy sauce.</p><h2>You will need</h2><ul><li>200 g spaghetti</li><li>2 lemons, zest and juice</li><li>3 cloves of garlic, thinly sliced</li><li>30 g butter and 40 g finely grated hard cheese</li><li>Salt, black pepper and a pinch of chilli flakes</li></ul><h2>Method</h2><ol><li>Cook the spaghetti in well-salted water until just tender. Keep a cup of the cooking water before you drain it.</li><li>While the pasta cooks, melt the butter in a wide pan over low heat, add the garlic and cook gently until it turns pale gold.</li><li>Add the drained pasta, the lemon zest, a splash of the cooking water and most of the lemon juice. Toss hard until the sauce clings to every strand.</li><li>Finish with the cheese, pepper and chilli. Taste, then add the rest of the lemon juice if it needs it.</li></ol>",
+          "Categories": [ "Dinners" ],
+          "Tags": [ "quick" ],
+          "Image": "media:rn-pasta",
+          "Featured": true
+        },
+        {
+          "Title": "Red lentil and spinach soup",
+          "Slug": "red-lentil-soup",
+          "Excerpt": "Thick, warm and made from things most kitchens already have.",
+          "Content": "<p>Red lentils cook in about twenty minutes and turn into a soup without soaking or constant stirring. Add the spinach at the end so it stays bright green.</p><h2>You will need</h2><ul><li>1 onion, chopped</li><li>1 carrot, diced</li><li>150 g red lentils, rinsed</li><li>1 litre vegetable stock</li><li>1 tsp ground cumin and 1 tsp smoked paprika</li><li>A large handful of spinach</li><li>Lemon juice, salt and yoghurt to serve</li></ul><h2>Method</h2><ol><li>Soften the onion and carrot in a little oil for about 8 minutes.</li><li>Add the spices and cook for a minute, then add the lentils and stock.</li><li>Simmer for 20 minutes until the lentils break down. Blend if you want it smooth.</li><li>Stir in the spinach and lemon juice, season, and serve with a spoonful of yoghurt.</li></ol>",
+          "Categories": [ "Dinners" ],
+          "Tags": [ "vegetarian" ],
+          "Image": "media:rn-soup"
+        },
+        {
+          "Title": "Sunday morning pancakes",
+          "Slug": "sunday-pancakes",
+          "Excerpt": "A thin batter, a hot pan and no need to rush.",
+          "Content": "<p>These pancakes are thin enough to fold and sturdy enough to hold syrup. Make the batter while the coffee brews and cook them in batches so everyone eats them warm.</p><h2>You will need</h2><ul><li>200 g plain flour and 1 tsp baking powder</li><li>1 egg and 250 ml milk</li><li>1 tbsp melted butter, plus a little more for the pan</li><li>A pinch of salt and 1 tbsp sugar</li><li>Blueberries and maple syrup to serve</li></ul><h2>Method</h2><ol><li>Whisk the flour, baking powder, salt and sugar in a bowl.</li><li>In a jug, beat the egg with the milk and melted butter, pour it into the dry ingredients and whisk until smooth.</li><li>Heat a non-stick pan over medium heat, wipe it with butter and pour in a small ladle of batter.</li><li>Cook for about 2 minutes, until bubbles appear and the edges look set. Flip and cook for another minute.</li></ol>",
+          "Categories": [ "Breakfast" ],
+          "Tags": [ "weekend" ],
+          "Image": "media:rn-pancakes"
+        },
+        {
+          "Title": "Honey oat loaf",
+          "Slug": "honey-oat-loaf",
+          "Excerpt": "A soft loaf that keeps well for three days.",
+          "Content": "<p>This loaf uses rolled oats for softness and a spoonful of honey for gentle sweetness. It is simple enough to bake while you wash up.</p><h2>You will need</h2><ul><li>350 g strong white flour and 100 g rolled oats</li><li>7 g dried yeast and 1 tsp salt</li><li>2 tbsp honey and 30 g soft butter</li><li>300 ml warm water</li><li>A little oil for the tin</li></ul><h2>Method</h2><ol><li>Mix the flour, oats, yeast and salt. Add the honey, butter and water and knead for about 8 minutes until smooth.</li><li>Leave the dough in a covered bowl for an hour, until doubled.</li><li>Shape it into a log, place it in an oiled loaf tin and rise again for 40 minutes.</li><li>Bake at 200 °C for 35 minutes. The loaf should sound hollow when you tap the base.</li></ol>",
+          "Categories": [ "Baking" ],
+          "Tags": [ "weekend" ],
+          "Image": "media:rn-loaf"
+        }
+      ]
+    },
+    {
+      "Id": "photo-portfolio",
+      "Name": "Photo portfolio",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A photographer's portfolio with a picture-led home page, galleries by subject as posts, a services and prices page, and About and Contact pages, using the default theme.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/photo-portfolio/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/photo-portfolio/screenshot.png",
+      "Translations": { "fa": { "Name": "نمونه‌کارهای عکاسی", "Description": "نمونه‌کارهای یک عکاس با صفحهٔ اصلی تصویری، گالری‌هایی بر اساس موضوع، برگهٔ خدمات و قیمت و برگه‌های دربارهٔ ما و تماس، با پوستهٔ پیش‌فرض. متن نمونه انگلیسی است." } },
+      "MinVersion": "2.11.3",
+      "Labels": [ "portfolio" ],
+      "Languages": [ "en" ],
+      "Theme": {
+        "Id": "default",
+        "Settings": {
+          "accent": "#8a6b3f",
+          "background": "#f6f5f1",
+          "text": "#161616",
+          "font": "serif",
+          "headerStyle": "centered",
+          "width": "1200",
+          "radius": "0",
+          "tagline": "Portraits, weddings and quiet landscapes",
+          "announcement": "Spring sessions are now booking.",
+          "showThemeToggle": "false",
+          "showReadingTime": "false"
+        }
+      },
+      "Plugins": [],
+      "Site": { "Name": "My photography", "Tagline": "Portraits, weddings and quiet landscapes", "DefaultLanguage": "en", "EnabledLanguages": [ "en" ], "HomePage": "home", "PostsPerPage": 9 },
+      "Media": [
+        { "Name": "pf-hero", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/photo-portfolio/media/pf-hero.png", "Sha256": "B2F648D065FEE099F72580DFD4846CAF375C94C046B70D91562302A0F2DE4A04", "Alt": "Mountains at dusk above a still lake" },
+        { "Name": "pf-ridge", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/photo-portfolio/media/pf-ridge.png", "Sha256": "A134841AAD036190957A58447BDBB1CE013C7B418449888157B09C6CBD9AE1F3", "Alt": "A mountain ridge at sunrise" },
+        { "Name": "pf-dunes", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/photo-portfolio/media/pf-dunes.png", "Sha256": "63ACCE0382DA735993FE51CD84F4184297E848ACE12F444C065C96A761558C2A", "Alt": "Sand dunes lit by the low sun" },
+        { "Name": "pf-portrait", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/photo-portfolio/media/pf-portrait.png", "Sha256": "98E5A300BA17AB22B929DA8BCAD2E4E43218C9C13DA20FFE94742EE0C0BEB7BB", "Alt": "A figure in soft light beside a window" },
+        { "Name": "pf-city", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/photo-portfolio/media/pf-city.png", "Sha256": "B24052CAE9367678586314011999F1E57443973039545D1E22B2B94D8A4296CB", "Alt": "A night street with lamps and reflections on wet paving" },
+        { "Name": "pf-lake", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/photo-portfolio/media/pf-lake.png", "Sha256": "CB39A8F8E289ECBA7148E4DAB7CB28B7F5919D3789861E0E65495B58C1D7822F", "Alt": "Pine trees beside a calm lake" },
+        { "Name": "pf-flowers", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/photo-portfolio/media/pf-flowers.png", "Sha256": "29C01E6998E50F8B9F5F6E6A35034B81C8FC6490E625A07863B72A4836D12FD6", "Alt": "Pink flowers against a soft background" }
+      ],
+      "Categories": [
+        { "Name": "Landscapes", "Slug": "landscapes", "Description": "Mountains, coast and open roads." },
+        { "Name": "Portraits", "Slug": "portraits", "Description": "Faces, families and quiet moments." },
+        { "Name": "City", "Slug": "city", "Description": "Streets, lights and weather." },
+        { "Name": "Details", "Slug": "details", "Description": "Close shots of flowers and small things." }
+      ],
+      "Tags": [ { "Name": "film" }, { "Name": "golden hour" } ],
+      "Menus": {
+        "primary": [
+          { "Label": "Home", "Url": "/" },
+          { "Label": "Landscapes", "Url": "/category/landscapes" },
+          { "Label": "Portraits", "Url": "/category/portraits" },
+          { "Label": "City", "Url": "/category/city" },
+          { "Label": "Services", "Url": "/page/services" },
+          { "Label": "About", "Url": "/page/about" },
+          { "Label": "Contact", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "Photographs that feel like the moment", "Slug": "home", "Content": "<p>I photograph people, places and ordinary days in natural light, at an unhurried pace and with very little editing.</p><p><img src='media:pf-hero' alt='Mountains at dusk above a still lake' width='1600' height='800' /></p><h2>Browse by subject</h2><p>Each gallery is a set of photographs from one place or one session, with notes about how they were made.</p><p><a class='button' href='/category/landscapes'>Landscapes</a> <a class='button' href='/category/portraits'>Portraits</a> <a class='button' href='/category/city'>City</a></p><h2>Booking</h2><p>Sessions are usually booked a month ahead. <a href='/page/services'>See services and prices</a> or <a href='/page/contact'>send a message</a>.</p>" },
+        { "Title": "Services and prices", "Slug": "services", "Content": "<h2>Portrait sessions</h2><p>One hour in natural light, with a short edit of ten photographs. Good for headshots, families and personal projects.</p><h2>Weddings</h2><p>Full day coverage with an edited gallery delivered within six weeks.</p><h2>Landscape prints</h2><p>Limited prints of the places in this portfolio, printed on archival paper and signed.</p><p><a class='button' href='/page/contact'>Ask about availability</a></p>" },
+        { "Title": "About", "Slug": "about", "Content": "<p>I have been making photographs since I was given my first camera. I work with film and digital side by side, and I prefer the early morning or the last hour of the day.</p><p>Replace this text with your own story, the equipment you use and the kind of work you enjoy most.</p>" },
+        { "Title": "Contact", "Slug": "contact", "Content": "<p>Tell me the date, the place and what you would like to photograph. I reply within two working days.</p><p>Add your email address and phone number here.</p>" }
+      ],
+      "Posts": [
+        {
+          "Title": "Ridge line before sunrise",
+          "Slug": "ridge-before-sunrise",
+          "Excerpt": "Four minutes of colour before the sun cleared the hills.",
+          "Content": "<p>I walked up in the dark and waited on the ridge. The first light arrived from the left and turned the clouds pink for a few minutes.</p><p>Shot on a tripod with a wide lens and a slow shutter, then blended two exposures for the sky.</p>",
+          "Categories": [ "Landscapes" ],
+          "Tags": [ "golden hour" ],
+          "Image": "media:pf-ridge",
+          "Featured": true
+        },
+        {
+          "Title": "Dunes at the end of the day",
+          "Slug": "dunes-end-of-day",
+          "Excerpt": "The last light draws lines across the sand.",
+          "Content": "<p>Late in the afternoon the dunes are at their best. Low sun makes every ripple stand out, so I kept the horizon low and let the shadows do the work.</p>",
+          "Categories": [ "Landscapes" ],
+          "Tags": [ "golden hour" ],
+          "Image": "media:pf-dunes"
+        },
+        {
+          "Title": "A lake under the pines",
+          "Slug": "lake-under-the-pines",
+          "Excerpt": "Still water, tall trees and a grey morning.",
+          "Content": "<p>On a calm morning the lake reflects everything. I waited for a gap in the mist and took a short series of frames with the same composition.</p>",
+          "Categories": [ "Landscapes" ],
+          "Tags": [ "film" ],
+          "Image": "media:pf-lake"
+        },
+        {
+          "Title": "Portrait by the window",
+          "Slug": "portrait-by-the-window",
+          "Excerpt": "One window, one chair and soft light from the side.",
+          "Content": "<p>This is the simplest setup I use. A large window gives soft directional light, and a plain wall keeps the attention on the person.</p>",
+          "Categories": [ "Portraits" ],
+          "Tags": [ "film" ],
+          "Image": "media:pf-portrait",
+          "Featured": true
+        },
+        {
+          "Title": "Lantern street after the rain",
+          "Slug": "lantern-street-after-rain",
+          "Excerpt": "Street lamps reflected in wet paving stones.",
+          "Content": "<p>After rain the streets become mirrors. I used a long exposure to smooth the moving traffic and kept the lamps sharp.</p>",
+          "Categories": [ "City" ],
+          "Tags": [ "film" ],
+          "Image": "media:pf-city"
+        },
+        {
+          "Title": "Flowers in the morning",
+          "Slug": "flowers-in-the-morning",
+          "Excerpt": "A soft background with sharp petals.",
+          "Content": "<p>I shot these with the lens wide open to melt the background into soft circles of colour. Morning light is gentle enough to keep the petals from looking harsh.</p>",
+          "Categories": [ "Details" ],
+          "Tags": [ "golden hour" ],
+          "Image": "media:pf-flowers"
+        }
+      ]
+    },
+    {
+      "Id": "cafe-bakery",
+      "Name": "Café and bakery",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A café and bakery site with a picture-led home page, a menu page with sections, two news posts with pictures, and About and Contact pages, using the default theme.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/cafe-bakery/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/cafe-bakery/screenshot.png",
+      "Translations": { "fa": { "Name": "کافه و نانوایی", "Description": "سایت کافه و نانوایی با صفحهٔ اصلی تصویری، فهرست غذا و نوشیدنی با بخش‌ها، دو خبر با تصویر و برگه‌های دربارهٔ ما و تماس، با پوستهٔ پیش‌فرض. متن نمونه انگلیسی است." } },
+      "MinVersion": "2.11.3",
+      "Labels": [ "restaurant" ],
+      "Languages": [ "en" ],
+      "Theme": {
+        "Id": "default",
+        "Settings": {
+          "accent": "#7a4a2b",
+          "background": "#fbf7f1",
+          "text": "#2a1f19",
+          "font": "serif",
+          "headerStyle": "centered",
+          "width": "1120",
+          "radius": "14",
+          "tagline": "Coffee, fresh bread and a quiet table",
+          "announcement": "Open every day from 7:00 to 19:00.",
+          "showReadingTime": "false"
+        }
+      },
+      "Plugins": [],
+      "Site": { "Name": "Corner café", "Tagline": "Coffee, fresh bread and a quiet table", "DefaultLanguage": "en", "EnabledLanguages": [ "en" ], "HomePage": "home", "PostsPerPage": 6 },
+      "Media": [
+        { "Name": "cf-hero", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/cafe-bakery/media/cf-hero.png", "Sha256": "9622100A3EC913F3312C41861EC33A1207499F554023C35E3425A4C925C8948B", "Alt": "A café counter with pendant lamps, a chalkboard menu and a green plant" },
+        { "Name": "cf-latte", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/cafe-bakery/media/cf-latte.png", "Sha256": "E16D441A517664B86B2B79E56F095145641B40828813E94CE6A0C0E079C283E1", "Alt": "A cup of latte on a saucer" },
+        { "Name": "cf-croissant", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/cafe-bakery/media/cf-croissant.png", "Sha256": "0C3E96C81CD3D3CABBBCB73858E272E6CE77ADD77858126FB173CA5D0099A146", "Alt": "A golden croissant on a white plate" },
+        { "Name": "cf-cake", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/cafe-bakery/media/cf-cake.png", "Sha256": "25A0460DC010F9910562AACA22318113DFAA5D2ECBB7DEE823483730B8D73D29", "Alt": "A slice of layered cake topped with raspberries and mint" },
+        { "Name": "cf-bread", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/cafe-bakery/media/cf-bread.png", "Sha256": "28EDFCEE82F68208DF2D26E15829B01F9A1029CAF37F38B6752417B9A8AEAAFC", "Alt": "A basket of fresh bread rolls on a linen cloth" }
+      ],
+      "Categories": [
+        { "Name": "News", "Slug": "news", "Description": "Changes to the menu, events and classes." },
+        { "Name": "Seasonal", "Slug": "seasonal", "Description": "Drinks and bakes that come and go with the weather." }
+      ],
+      "Tags": [ { "Name": "coffee" }, { "Name": "bakery" } ],
+      "Menus": {
+        "primary": [
+          { "Label": "Home", "Url": "/" },
+          { "Label": "Menu", "Url": "/page/menu" },
+          { "Label": "News", "Url": "/category/news" },
+          { "Label": "About", "Url": "/page/about" },
+          { "Label": "Contact", "Url": "/page/contact" }
+        ],
+        "footer": [
+          { "Label": "Menu", "Url": "/page/menu" },
+          { "Label": "About", "Url": "/page/about" },
+          { "Label": "Contact", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "Coffee, bread and a warm corner", "Slug": "home", "Content": "<p>We roast small batches, bake every morning and keep the kettle on until the last table leaves.</p><p><img src='media:cf-hero' alt='A café counter with pendant lamps, a chalkboard menu and a green plant' width='1600' height='800' /></p><h2>Today's specials</h2><ul><li>Maple coffee with oat milk</li><li>Apple and cinnamon loaf, sliced to order</li><li>Croissants baked this morning</li></ul><h2>Open every day</h2><p>Monday to Friday from 7:00 to 19:00, and weekends from 8:00 to 18:00.</p><p><a class='button' href='/page/menu'>See the menu</a></p>" },
+        { "Title": "Menu", "Slug": "menu", "Content": "<h2>Coffee</h2><ul><li>Espresso, $2.50</li><li>Flat white, $3.50</li><li>Filter coffee, $2.80</li><li>Maple coffee with oat milk, $4.20</li></ul><h2>Tea</h2><ul><li>Black, green or herbal tea, $2.50</li><li>Chai latte, $3.80</li></ul><h2>Bakery</h2><p><img src='media:cf-croissant' alt='A golden croissant on a white plate' width='1200' height='800' /> <img src='media:cf-cake' alt='A slice of layered cake topped with raspberries and mint' width='1200' height='800' /></p><ul><li>Butter croissant, $2.90</li><li>Almond croissant, $3.60</li><li>Apple and cinnamon loaf slice, $3.20</li><li>Sourdough with butter and jam, $4.50</li></ul><p>Prices include tax.</p>" },
+        { "Title": "Our story", "Slug": "about", "Content": "<p>Corner café started as a small counter with a single oven. We still bake every morning and buy our coffee from roasters we visit.</p><p>Replace this text with the story of your café, the people who work there and the things you are proud of.</p>" },
+        { "Title": "Visit us", "Slug": "contact", "Content": "<p>12 Example Street, Your Town</p><p>Phone: 000 000 0000</p><p>Email: hello@example.com</p><p>Open every day from 7:00 to 19:00. Tables can be booked for groups of six or more.</p>" }
+      ],
+      "Posts": [
+        {
+          "Title": "Autumn drinks are here",
+          "Slug": "autumn-drinks",
+          "Excerpt": "Chai latte, maple coffee and a warm apple spice.",
+          "Content": "<p>Our autumn drinks are back for the season. The chai latte is made with fresh spices and oat milk, and the maple coffee uses a light syrup we make ourselves.</p><p>Ask for a taste when you order.</p>",
+          "Categories": [ "News", "Seasonal" ],
+          "Tags": [ "coffee" ],
+          "Image": "media:cf-latte",
+          "Featured": true
+        },
+        {
+          "Title": "Saturday bread baking class",
+          "Slug": "saturday-bread-class",
+          "Excerpt": "Two hours, one loaf and a warm bench.",
+          "Content": "<p>On the first Saturday of each month we open the bakery for a two hour class. You will shape a loaf, watch it rise and take it home to bake.</p><p>Places are limited, so book at the counter or by phone.</p>",
+          "Categories": [ "News" ],
+          "Tags": [ "bakery" ],
+          "Image": "media:cf-bread"
+        }
+      ]
+    },
+    {
+      "Id": "book-shop",
+      "Name": "Bookshop",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A bookshop with three categories, eight books with illustrated covers, a discount code, two shipping methods and the shop as the home page. Uses DigiShop and the Forest theme.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/screenshot.png",
+      "Translations": { "fa": { "Name": "کتاب‌فروشی", "Description": "کتاب‌فروشی با سه دسته، هشت کتاب با جلد تصویری، یک کد تخفیف، دو روش ارسال و فروشگاه به‌عنوان صفحهٔ اصلی. با دیجی‌شاپ و پوستهٔ جنگل." } },
+      "MinVersion": "2.11.3",
+      "Labels": [ "shop" ],
+      "Languages": [ "fa" ],
+      "Theme": {
+        "Id": "forest",
+        "SkipSetup": true,
+        "Settings": {
+          "primary": "#2c4a6b",
+          "accent": "#b8862f",
+          "background": "#f7f3ec",
+          "text": "#1f2430",
+          "showBanner": "true",
+          "bannerText": "ارسال به سراسر کشور"
+        }
+      },
+      "Plugins": [
+        {
+          "Name": "DigiShop",
+          "MinVersion": "2.1.1",
+          "Settings": { "Currency": "IRT" },
+          "SkipSetup": true,
+          "Content": {
+            "categories": [
+              { "name": "رمان", "slug": "novels", "description": "داستان‌های بلند و کوتاه برای هر سلیقه.", "image": "media:bk-cat-novels", "sortOrder": 1 },
+              { "name": "علمی", "slug": "science", "description": "کتاب‌های علمی و مفهومی، با زبانی ساده.", "image": "media:bk-cat-science", "sortOrder": 2 },
+              { "name": "کودک و نوجوان", "slug": "kids", "description": "قصه، تصویر و کتاب‌های تمرین کودکان.", "image": "media:bk-cat-kids", "sortOrder": 3 }
+            ],
+            "shippingMethods": [
+              { "name": "ارسال پستی", "kind": "flat", "cost": 45000, "freeOver": 500000, "sortOrder": 1 },
+              { "name": "پست سفارشی", "kind": "flat", "cost": 90000, "sortOrder": 2 }
+            ],
+            "coupons": [
+              { "code": "KETAB50", "kind": "fixed", "amount": 50000, "minimumSubtotal": 500000, "isActive": true }
+            ],
+            "products": [
+              { "name": "شب‌های بندر", "slug": "harbor-nights", "category": "novels", "summary": "داستانی دربارهٔ یک بندر کوچک و یک راز قدیمی.", "description": "رمانی آرام دربارهٔ بندری کوچک، قایق‌هایی که شب‌ها برنمی‌گردند و زنی که دنبال حقیقت است. این متن نمونه است؛ معرفی کتاب خودتان را جایگزین کنید.", "image": "media:bk-harbor", "price": 350000, "salePrice": 290000, "brand": "نشر آرام", "stock": 12, "trackStock": true, "featured": true, "specifications": { "نویسنده": "نویسندهٔ نمونه", "تعداد صفحه": "۲۸۸", "قطع": "رقعی" } },
+              { "name": "خانه‌ای روی تپه", "slug": "house-on-the-hill", "category": "novels", "summary": "تابستانی بلند در خانه‌ای روی تپه.", "description": "رمانی دربارهٔ خانه‌ای روی تپه، تابستانی بلند و خاطره‌هایی که دیر به یاد می‌آیند.", "image": "media:bk-hilltop", "price": 410000, "brand": "نشر آرام", "stock": 9, "trackStock": true, "specifications": { "نویسنده": "نویسندهٔ نمونه", "تعداد صفحه": "۳۲۰", "قطع": "رقعی" } },
+              { "name": "راهنمای ستاره‌ها", "slug": "guide-to-the-stars", "category": "science", "summary": "آسمان شب را با چشم غیرمسلح بشناسید.", "description": "راهنمایی تصویری برای شناخت ستاره‌ها و صورت‌های فلکی، با نقشه‌های ماهانه و زبانی ساده.", "image": "media:bk-stars", "price": 520000, "brand": "علم و زندگی", "stock": 15, "trackStock": true, "featured": true, "specifications": { "نویسنده": "نویسندهٔ نمونه", "تعداد صفحه": "۱۹۲", "قطع": "وزیری" } },
+              { "name": "جهان در یک نگاه", "slug": "world-at-a-glance", "category": "science", "summary": "نقشه‌ها و نمودارهایی برای فهم جهان.", "description": "کتابی تصویری با نقشه، نمودار و توضیح‌های کوتاه دربارهٔ زمین، آب و هوا و جمعیت.", "image": "media:bk-world", "price": 380000, "salePrice": 330000, "brand": "علم و زندگی", "stock": 20, "trackStock": true, "specifications": { "تعداد صفحه": "۲۴۰", "قطع": "وزیری" } },
+              { "name": "ذهن و تصمیم", "slug": "mind-and-choices", "category": "science", "summary": "چرا تصمیم می‌گیریم و چگونه بهتر تصمیم بگیریم.", "description": "کتابی دربارهٔ عادت‌های ذهنی و راه‌های ساده برای تصمیم‌گیری بهتر در کار و زندگی.", "image": "media:bk-choices", "price": 460000, "brand": "نشر آرام", "stock": 0, "trackStock": true, "specifications": { "تعداد صفحه": "۲۱۶", "قطع": "رقعی" } },
+              { "name": "داستان گربه کوچک", "slug": "little-cat-story", "category": "kids", "summary": "قصه‌ای شبانه برای کودکان.", "description": "قصه‌ای تصویری دربارهٔ گربه‌ای کوچک که هر شب ماه را تماشا می‌کند. مناسب خواندن قبل از خواب.", "image": "media:bk-cat", "price": 180000, "brand": "کودک و قصه", "stock": 25, "trackStock": true, "featured": true, "specifications": { "سن": "۳ تا ۶ سال", "تعداد صفحه": "۳۲" } },
+              { "name": "باغ پر از رنگ", "slug": "garden-of-colours", "category": "kids", "summary": "گل‌ها، رنگ‌ها و یک باغ بزرگ.", "description": "کتابی تصویری دربارهٔ باغی پر از رنگ و کودکی که رنگ‌های تازه پیدا می‌کند.", "image": "media:bk-garden", "price": 220000, "salePrice": 190000, "brand": "کودک و قصه", "stock": 18, "trackStock": true, "specifications": { "سن": "۴ تا ۸ سال", "تعداد صفحه": "۴۰" } },
+              { "name": "کتاب تمرین نقاشی", "slug": "drawing-workbook", "category": "kids", "summary": "کاغذهای نقاشی با تمرین‌های ساده.", "description": "کتاب تمرین نقاشی با صفحه‌های سفید و تمرین‌های کوتاه برای هر روز هفته.", "image": "media:bk-drawing", "price": 150000, "brand": "کودک و قصه", "stock": 40, "trackStock": true, "specifications": { "سن": "۵ سال به بالا", "تعداد صفحه": "۶۴" } }
+            ]
+          }
+        }
+      ],
+      "Site": {
+        "Name": "کتاب‌فروشی من",
+        "Tagline": "کتاب‌های خوب، با ارسال به سراسر کشور",
+        "DefaultLanguage": "fa",
+        "EnabledLanguages": [ "fa" ],
+        "PostsPerPage": 12,
+        "HomePage": "/shop"
+      },
+      "Media": [
+        { "Name": "bk-harbor", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-harbor.png", "Sha256": "2ACD35343628CAE7B786C624347408D41DC08C304B8A963B8D6443E019AA0189", "Alt": "جلد کتاب شب‌های بندر" },
+        { "Name": "bk-hilltop", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-hilltop.png", "Sha256": "193853AB334FB6EFCD6F430DC38CE16ADD89A0D0AA9DDC709CCC9C90EF9C452C", "Alt": "جلد کتاب خانه‌ای روی تپه" },
+        { "Name": "bk-stars", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-stars.png", "Sha256": "0C517491C50B5F74C99C46172795D3BB15795DB800709EF46CA9DE88CC981374", "Alt": "جلد کتاب راهنمای ستاره‌ها" },
+        { "Name": "bk-world", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-world.png", "Sha256": "F24738DCD360FB5887E051EB3A0D00CD4B3B43E4E9600AA98E01AD47C78F42B6", "Alt": "جلد کتاب جهان در یک نگاه" },
+        { "Name": "bk-choices", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-choices.png", "Sha256": "95886ED137A1588D341509D536F0FED784E5D7B44E7FB26725A4277F983311B0", "Alt": "جلد کتاب ذهن و تصمیم" },
+        { "Name": "bk-cat", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-cat.png", "Sha256": "A8D2BACCAAF689F5B594819A067697866A4E7D0BF476B411CC2A012BEDCD6820", "Alt": "جلد کتاب داستان گربه کوچک" },
+        { "Name": "bk-garden", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-garden.png", "Sha256": "5F54606645EBE2BD4C60DED821C1D62E847F03E7AC852730D77F887F1068E657", "Alt": "جلد کتاب باغ پر از رنگ" },
+        { "Name": "bk-drawing", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-drawing.png", "Sha256": "F4E8C42D338D5A0174D4A40E049D24C9E337DC1B080C8571DC46C833A71F1BEB", "Alt": "جلد کتاب تمرین نقاشی" },
+        { "Name": "bk-hero", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-hero.png", "Sha256": "AFB7BCB0890328F2689DC4690BDA741436FAC9D9FE17080083FA80D1E343B35E", "Alt": "قفسه‌های کتاب با جلدهای رنگی" },
+        { "Name": "bk-cat-novels", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-cat-novels.png", "Sha256": "3F73201DD38EC5AB96BAE1F4CAEC8783B25A62018C5B97A2B0BD4208AB6A4959", "Alt": "کتاب‌ها و یک شمع روشن" },
+        { "Name": "bk-cat-science", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-cat-science.png", "Sha256": "84D7E7755F3EF05E7FA266995A87B6AB4933B7F1460E7F27C9149D16EA4C8E73", "Alt": "نماد اتم روی زمینهٔ سبز" },
+        { "Name": "bk-cat-kids", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/book-shop/media/bk-cat-kids.png", "Sha256": "2318566AE680ECFAE2554C9CD0C3E855A01F554B2BDC5EF20D750EB78CACE866", "Alt": "بادکنک‌های رنگی و ستاره" }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "فروشگاه", "Url": "/shop" },
+          { "Label": "همهٔ کتاب‌ها", "Url": "/shop/all" },
+          { "Label": "سبد خرید", "Url": "/shop/cart" },
+          { "Label": "درباره ما", "Url": "/page/about" }
+        ],
+        "footer": [
+          { "Label": "درباره ما", "Url": "/page/about" },
+          { "Label": "تماس با ما", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "درباره ما", "Slug": "about", "Content": "<p>کتاب‌فروشی ما کتاب‌های داستانی، علمی و کودک را با ارسال به سراسر کشور عرضه می‌کند.</p><p><img src='media:bk-hero' alt='قفسه‌های کتاب با جلدهای رنگی' width='1600' height='800' /></p><p>این متن نمونه است؛ آن را با معرفی فروشگاه خودتان عوض کنید.</p>" },
+        { "Title": "تماس با ما", "Slug": "contact", "Content": "<p>نشانی، شمارهٔ تماس و ساعت پاسخ‌گویی کتاب‌فروشی را اینجا بنویسید.</p>" }
+      ]
+    },
+    {
+      "Id": "yoga-studio",
+      "Name": "Yoga studio",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A yoga studio site with a welcome page, class types, a weekly schedule, pricing, teachers, three posts with pictures, and a contact page, using the default theme.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/yoga-studio/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/yoga-studio/screenshot.png",
+      "Translations": { "fa": { "Name": "استودیو یوگا", "Description": "سایت استودیو یوگا با صفحهٔ خوش‌آمد، انواع کلاس، برنامهٔ هفتگی، قیمت، معرفی مربی‌ها، سه نوشته با تصویر و برگهٔ تماس، با پوستهٔ پیش‌فرض. متن نمونه انگلیسی است." } },
+      "MinVersion": "2.11.3",
+      "Labels": [ "health" ],
+      "Languages": [ "en" ],
+      "Theme": {
+        "Id": "default",
+        "Settings": {
+          "accent": "#5b7f6a",
+          "background": "#f7f9f5",
+          "text": "#22302a",
+          "font": "sans",
+          "headerStyle": "bar",
+          "width": "1120",
+          "radius": "18",
+          "tagline": "Slow flow classes for every level",
+          "announcement": "Your first class is free this month.",
+          "showReadingTime": "false"
+        }
+      },
+      "Plugins": [],
+      "Site": { "Name": "Calm yoga studio", "Tagline": "Slow flow classes for every level", "DefaultLanguage": "en", "EnabledLanguages": [ "en" ], "HomePage": "home", "PostsPerPage": 6 },
+      "Media": [
+        { "Name": "ys-hero", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/yoga-studio/media/ys-hero.png", "Sha256": "C7FE75CCE3B7C93779793959C044928DE4E92DCFA2B375C7921FF1BE1656073E", "Alt": "A bright studio with a window, a plant, a rolled mat and a block" },
+        { "Name": "ys-mat", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/yoga-studio/media/ys-mat.png", "Sha256": "2184DDDA80C7DB69361174FC43B9D5AA5339EE3C2B526DAD9AF36D480590CA91", "Alt": "A rolled yoga mat beside a cork block" },
+        { "Name": "ys-sunrise", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/yoga-studio/media/ys-sunrise.png", "Sha256": "F738109C84AFB1CC280693DD1DEEE5164268801DCA57075A8CBB80D7C58DD1E0", "Alt": "A low sun rising over calm water and hills" },
+        { "Name": "ys-tea", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/yoga-studio/media/ys-tea.png", "Sha256": "6BA0025DB619318001EF292BAC217DB1B046C0AE78C3DE6C99EFA0557DA7729D", "Alt": "A cup of tea on a wooden tray with a sprig of leaves" },
+        { "Name": "ys-breath", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/yoga-studio/media/ys-breath.png", "Sha256": "4900AB12E7FDAFEE3F4389F7B85E288CD17AB266EC651CCB3B5882DD7A2A9ED6", "Alt": "Rings of soft green around a warm centre" }
+      ],
+      "Categories": [
+        { "Name": "Practice", "Slug": "practice", "Description": "Short notes on breath, balance and daily habits." },
+        { "Name": "Studio news", "Slug": "studio-news", "Description": "Timetable changes, workshops and events." }
+      ],
+      "Tags": [ { "Name": "breathing" }, { "Name": "beginners" } ],
+      "Menus": {
+        "primary": [
+          { "Label": "Home", "Url": "/" },
+          { "Label": "Classes", "Url": "/page/classes" },
+          { "Label": "Schedule", "Url": "/page/schedule" },
+          { "Label": "Pricing", "Url": "/page/pricing" },
+          { "Label": "Teachers", "Url": "/page/teachers" },
+          { "Label": "Contact", "Url": "/page/contact" }
+        ],
+        "footer": [
+          { "Label": "Schedule", "Url": "/page/schedule" },
+          { "Label": "Pricing", "Url": "/page/pricing" },
+          { "Label": "Contact", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "Move slowly, breathe fully", "Slug": "home", "Content": "<p>We teach yoga in small classes where every student gets attention. Come as you are and leave a little calmer.</p><p><img src='media:ys-hero' alt='A bright studio with a window, a plant, a rolled mat and a block' width='1600' height='800' /></p><h2>Gentle flow</h2><p>Linked breath and movement for everyday bodies.</p><h2>Morning breath</h2><p>Half an hour to wake up slowly before the day starts.</p><h2>Restorative</h2><p>Long holds with props, for the end of a busy week.</p><p><a class='button' href='/page/schedule'>See the schedule</a> <a class='button' href='/page/pricing'>View pricing</a></p>" },
+        { "Title": "Classes", "Slug": "classes", "Content": "<p>Every class starts with breathing and ends with rest. Teachers adapt the poses for every level.</p><p><img src='media:ys-mat' alt='A rolled yoga mat beside a cork block' width='1200' height='800' /></p><h2>Gentle flow</h2><p>60 minutes. Linked movement and breath for all levels.</p><h2>Morning breath</h2><p>30 minutes. A short flow and breathing practice to start the day.</p><h2>Restorative</h2><p>75 minutes. Long holds supported by blocks, bolsters and straps.</p><h2>Beginners course</h2><p>Six weeks. The basics of alignment, breath and safe practice in a small group.</p>" },
+        { "Title": "Weekly schedule", "Slug": "schedule", "Content": "<table><thead><tr><th>Day</th><th>Time</th><th>Class</th></tr></thead><tbody><tr><td>Monday</td><td>07:00</td><td>Morning breath</td></tr><tr><td>Monday</td><td>18:30</td><td>Gentle flow</td></tr><tr><td>Wednesday</td><td>07:00</td><td>Morning breath</td></tr><tr><td>Wednesday</td><td>19:00</td><td>Restorative</td></tr><tr><td>Friday</td><td>18:30</td><td>Gentle flow</td></tr><tr><td>Saturday</td><td>09:00</td><td>Beginners course</td></tr></tbody></table><p>Times change for holidays, so check the news for updates.</p>" },
+        { "Title": "Pricing", "Slug": "pricing", "Content": "<h2>Drop-in class</h2><p>$18 for a single class. Book online or at the desk.</p><h2>Monthly unlimited</h2><p>$95 a month for unlimited classes, with a pause option when you travel.</p><h2>Beginners course</h2><p>$110 for six weeks, including two private check-ins with a teacher.</p>" },
+        { "Title": "Our teachers", "Slug": "teachers", "Content": "<h2>Anna</h2><p>Teaches gentle flow and the beginners course. Trained for ten years and still learning every week.</p><h2>Daniel</h2><p>Leads the restorative and morning breath classes, with a focus on safe alignment.</p><p>Replace these profiles with your own teachers.</p>" },
+        { "Title": "Contact", "Slug": "contact", "Content": "<p>Studio address, phone and opening hours go here.</p><p>Ask about trial classes, private sessions and events.</p>" }
+      ],
+      "Posts": [
+        {
+          "Title": "Breathing for busy days",
+          "Slug": "breathing-busy-days",
+          "Excerpt": "Three slow breaths you can take between meetings.",
+          "Content": "<p>You do not need a mat or a quiet room. Sit or stand tall, let your shoulders drop and breathe in for four counts.</p><p>Hold for one count, breathe out for six, and repeat three times. Notice how your jaw and hands feel afterwards.</p>",
+          "Categories": [ "Practice" ],
+          "Tags": [ "breathing" ],
+          "Image": "media:ys-breath",
+          "Featured": true
+        },
+        {
+          "Title": "What to bring to your first class",
+          "Slug": "what-to-bring-first-class",
+          "Excerpt": "Comfortable clothes, a water bottle and a little patience.",
+          "Content": "<p>Wear something you can move in and bring a water bottle. We provide mats, blocks and straps, so you do not need to buy anything before your first class.</p><p>Arrive ten minutes early to meet your teacher and fill in a short form.</p>",
+          "Categories": [ "Practice" ],
+          "Tags": [ "beginners" ],
+          "Image": "media:ys-tea"
+        },
+        {
+          "Title": "Summer timetable changes",
+          "Slug": "summer-timetable",
+          "Excerpt": "Morning classes start at 7:00 from June.",
+          "Content": "<p>From the first week of June the morning breath class moves to 7:00. The evening restorative class keeps its time.</p><p>Check the schedule page for the full timetable.</p>",
+          "Categories": [ "Studio news" ],
+          "Tags": [],
+          "Image": "media:ys-sunrise"
+        }
       ]
     }
   ]
