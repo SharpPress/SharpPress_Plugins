@@ -192,6 +192,30 @@
       "MinVersion": "3.17.11",
       "Sha256": "3AC5660850FFED714C7DB7F84D3C16830F98D1861B15BE0CB64821D11E7C9950",
       "Translations": { "fa": { "Name": "بهینه‌ساز تصویر", "Description": "تصاویر JPEG و PNG جدید را به WebP تبدیل می‌کند و تصاویر نوشته‌ها را با تأخیر بارگذاری می‌کند." } }
+    },
+    {
+      "Id": "19",
+      "Name": "Bookings",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Lets visitors book appointments: services with their own length and price, weekly opening hours, free times worked out for each day, confirmation emails and a cancel link.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Bookings/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Bookings/Bookings.zip",
+      "MinVersion": "3.17.12",
+      "Sha256": "01FAC42F13549633A9A70A10ED6B1FA5495C006F14942E134E76ECD832E51E40",
+      "Translations": { "fa": { "Name": "نوبت‌دهی", "Description": "بازدیدکنندگان می‌توانند نوبت رزرو کنند: خدمت‌ها با مدت و قیمت خودشان، ساعت‌های کاری هفتگی، زمان‌های آزاد هر روز، ایمیل تأیید و پیوند لغو." } }
+    },
+    {
+      "Id": "20",
+      "Name": "SpamGuard",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Stops spam on contact, newsletter, comment, review, sign-up and booking forms with a hidden trap field, a time check, link and word limits, and a per-visitor limit. No outside service is used.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/SpamGuard/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/SpamGuard/SpamGuard.zip",
+      "MinVersion": "3.17.12",
+      "Sha256": "4F2D05D3DC4B4BD5F48A1CE13667D883E27C49E5419F391B6E7B025A8BD47B7A",
+      "Translations": { "fa": { "Name": "محافظ هرزنامه", "Description": "جلوی هرزنامه را در فرم‌های تماس، خبرنامه، دیدگاه، نقد، ثبت‌نام و نوبت‌دهی می‌گیرد: فیلد تله‌ی پنهان، بررسی زمان، محدودیت پیوند و واژه، و محدودیت برای هر بازدیدکننده. از هیچ سرویس بیرونی استفاده نمی‌شود." } }
     }
   ]
 }

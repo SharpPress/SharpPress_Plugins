@@ -26,6 +26,32 @@
       "Requires": { "DigiShop": "2.0.0" },
       "Sha256": "173A318503DBE40E95C99FE78B825881D4C93B0BADB5DE5E45C524CCF311C1FD",
       "Translations": { "fa": { "Name": "ردستور", "Description": "پوستهٔ فروشگاهی ویژهٔ دیجی‌شاپ: رنگ قرمز، سربرگ با جست‌وجوی بزرگ، نوار دسته‌ها، نوار پیشنهادهای ویژه با شمارش معکوس، کارت‌های فشردهٔ کالا و نوار پایین در گوشی." } }
+    },
+    {
+      "Id": "headline",
+      "Name": "Headline",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A news and magazine look: a lead story with two more beside it, a latest list, up to four category columns and a dense story river. Serif headlines, thin rules and one accent color.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Headline/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Headline/screenshot.png",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Headline/headline.zip",
+      "MinVersion": "3.17.12",
+      "Sha256": "85E3BF143A65D60F6BD50403ACB9C9DE4A327A061AF65BFF3DF8923C271069A7",
+      "Translations": { "fa": { "Name": "تیتر", "Description": "ظاهری خبری و مجله‌ای: یک خبر اصلی و دو خبر کنارش، فهرست تازه‌ترین‌ها، تا چهار ستون دسته و فهرستی فشرده از خبرها. تیترهای سریف، خط‌های نازک و یک رنگ تأکیدی." } }
+    },
+    {
+      "Id": "studio",
+      "Name": "Studio",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A portfolio look for designers, photographers and small agencies: a large introduction, an image-first project grid, a numbered list of services, journal posts and a contact call to action.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Studio/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Studio/screenshot.png",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Studio/studio.zip",
+      "MinVersion": "3.17.12",
+      "Sha256": "2E71514E456957075B52E9A2F1A8D7EFA06E59B9630A2CBB06E64EC109D2D8A8",
+      "Translations": { "fa": { "Name": "استودیو", "Description": "ظاهری برای نمونه‌کار طراحان، عکاسان و آژانس‌های کوچک: معرفی بزرگ، شبکه‌ای از پروژه‌ها با تصویر، فهرست شماره‌دار خدمات، نوشته‌های تازه و دعوت به تماس." } }
     }
   ]
 }
