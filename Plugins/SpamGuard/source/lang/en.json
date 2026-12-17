@@ -3,13 +3,25 @@
     "description": "Stops spam on contact, newsletter, comment, review and sign-up forms with a hidden trap field, a time check, link and word limits, and a per-visitor limit. No outside service is used.",
     "settings": {
       "title": "Spam protection",
-      "enabled": "Check public forms for spam",
-      "paths": "Form addresses to check, one per line (* matches one part, for example /shop/product/*/review)",
-      "minSeconds": "Fewest seconds between opening a page and sending its form",
-      "requireScript": "Refuse forms sent without JavaScript (stricter, but visitors without JavaScript cannot send)",
-      "maxLinks": "Most links allowed in one message",
-      "maxPerHour": "Most forms one visitor can send in an hour (0 for no limit)",
-      "blockedWords": "Words or phrases that mark a message as spam, one per line"
+      "groups": {
+        "forms": "Forms",
+        "checks": "Checks",
+        "words": "Blocked words"
+      },
+      "enabled": "Turn on spam protection",
+      "enabledHelp": "When off, every form is accepted without checks.",
+      "paths": "Forms to check",
+      "pathsHelp": "One address per line. Use * for one part of an address, for example /shop/product/*/review.",
+      "minSeconds": "Minimum time on the page (seconds)",
+      "minSecondsHelp": "Forms sent faster than this are treated as bots. 0 turns this check off.",
+      "maxLinks": "Most links in a message",
+      "maxLinksHelp": "Messages with more links than this are blocked.",
+      "maxPerHour": "Forms per visitor per hour",
+      "maxPerHourHelp": "0 means no limit.",
+      "requireScript": "Require JavaScript",
+      "requireScriptHelp": "Stricter, but visitors with JavaScript turned off cannot send forms.",
+      "blockedWords": "Words and phrases",
+      "blockedWordsHelp": "One per line. A message that contains any of them is blocked."
     },
     "blocked": {
       "title": "Not sent",
