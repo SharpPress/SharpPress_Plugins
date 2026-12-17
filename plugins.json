@@ -208,13 +208,13 @@
     {
       "Id": "20",
       "Name": "SpamGuard",
-      "Version": "1.0.0",
+      "Version": "1.0.1",
       "Author": "SharpPress Team",
       "Description": "Stops spam on contact, newsletter, comment, review, sign-up and booking forms with a hidden trap field, a time check, link and word limits, and a per-visitor limit. No outside service is used.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/SpamGuard/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/SpamGuard/SpamGuard.zip",
       "MinVersion": "3.17.12",
-      "Sha256": "4F2D05D3DC4B4BD5F48A1CE13667D883E27C49E5419F391B6E7B025A8BD47B7A",
+      "Sha256": "6FA5C4598D1AF0CCD5A55BE8E276C4760C9F7A30F847845B0529EE95E9EAE874",
       "Translations": { "fa": { "Name": "محافظ هرزنامه", "Description": "جلوی هرزنامه را در فرم‌های تماس، خبرنامه، دیدگاه، نقد، ثبت‌نام و نوبت‌دهی می‌گیرد: فیلد تله‌ی پنهان، بررسی زمان، محدودیت پیوند و واژه، و محدودیت برای هر بازدیدکننده. از هیچ سرویس بیرونی استفاده نمی‌شود." } }
     }
   ]
