@@ -4,6 +4,19 @@
     Layout = "_AdminLayout";
     var t = Model.T;
     ViewData["Title"] = t["digishop.menu.setup"];
+    string Act(string handler, string query = "") => "/admin/shop/setup?handler=" + handler + query;
+}
+
+@functions {
+    Microsoft.AspNetCore.Html.IHtmlContent Notice(string section)
+    {
+        var text = Model.Status(section);
+        if (text == null)
+            return Microsoft.AspNetCore.Html.HtmlString.Empty;
+        var type = Model.MessageIsError ? "error" : "success";
+        var role = Model.MessageIsError ? "alert" : "status";
+        return new Microsoft.AspNetCore.Html.HtmlString($"<div class=\"sp-notice sp-notice-{type} is-dismissible inline\" role=\"{role}\" tabindex=\"-1\" data-focus-on-swap dir=\"auto\"><p>{System.Net.WebUtility.HtmlEncode(text)}</p></div>");
+    }
 }
 
 <header class="page-header">
@@ -19,10 +32,11 @@
     <a class="tab" href="/admin/shop/setup?tab=emails" data-tab="emails" aria-current="@(Model.ActiveTab == "emails" ? "page" : null)">@t["digishop.mail.tab"]</a>
 </nav>
 
-<section class="card" id="categories" data-tab-panel="categories" hidden="@(Model.ActiveTab != "categories")">
+<section class="card" id="categories" data-tab-panel="categories" hidden="@(Model.ActiveTab != "categories")" hx-target="this" hx-select="#categories" hx-swap="outerHTML">
     <h2>@t["digishop.setup.categories"]</h2>
+    @Notice("categories")
     @{ var editingCategory = Model.EditingCategory; }
-    <form method="post" asp-page-handler="Category" asp-route-id="@editingCategory.Id">
+    <form method="post" asp-page-handler="Category" asp-route-id="@editingCategory.Id" hx-post="@Act("Category", "&id=" + editingCategory.Id)">
         @if (editingCategory.Id > 0)
         {
             <h3>@t.Get("digishop.setup.editing", new { name = editingCategory.Name })</h3>
@@ -30,11 +44,11 @@
         <div class="field-row">
             <div class="field">
                 <label for="c-name">@t["digishop.setup.name"]</label>
-                <input id="c-name" name="name" value="@editingCategory.Name" required maxlength="128" dir="auto" />
+                <input id="c-name" name="name" value="@(Model.Typed("name") ?? editingCategory.Name)" required maxlength="128" dir="auto" />
             </div>
             <div class="field">
                 <label for="c-slug">@t["digishop.products.slug"]</label>
-                <input id="c-slug" name="slug" value="@editingCategory.Slug" maxlength="128" dir="auto" />
+                <input id="c-slug" name="slug" value="@(Model.Typed("slug") ?? editingCategory.Slug)" maxlength="128" dir="auto" />
             </div>
             <div class="field">
                 <label for="c-parent">@t["digishop.setup.parent"]</label>
@@ -48,17 +62,17 @@
             </div>
             <div class="field">
                 <label for="c-order">@t["digishop.setup.order"]</label>
-                <input id="c-order" name="sortOrder" type="number" value="@editingCategory.SortOrder" dir="ltr" />
+                <input id="c-order" name="sortOrder" type="number" value="@(Model.Typed("sortOrder") ?? editingCategory.SortOrder.ToString())" dir="ltr" />
             </div>
         </div>
         <div class="field-row">
             <div class="field">
                 <label for="c-image">@t["digishop.products.image"]</label>
-                <input id="c-image" name="imageUrl" value="@editingCategory.ImageUrl" maxlength="500" placeholder="/media/photo.jpg" dir="ltr" data-media-picker="image" />
+                <input id="c-image" name="imageUrl" value="@(Model.Typed("imageUrl") ?? editingCategory.ImageUrl)" maxlength="500" placeholder="/media/photo.jpg" dir="ltr" data-media-picker="image" />
             </div>
             <div class="field">
                 <label for="c-description">@t["digishop.products.description"]</label>
-                <textarea id="c-description" name="description" rows="2" maxlength="1000" dir="auto">@editingCategory.Description</textarea>
+                <textarea id="c-description" name="description" rows="2" maxlength="1000" dir="auto">@(Model.Typed("description") ?? editingCategory.Description)</textarea>
             </div>
         </div>
         <div class="form-actions">
@@ -86,7 +100,7 @@
                         <span class="cell-muted" dir="auto">@t.Get("digishop.setup.under", new { name = parent.Name })</span>
                     }
                     <a href="/admin/shop/setup?category=@category.Id&amp;tab=categories" class="btn">@t["digishop.common.edit"]</a>
-                    <form method="post" asp-page-handler="Delete" asp-route-kind="category" asp-route-id="@category.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = category.Name })">
+                    <form method="post" asp-page-handler="Delete" asp-route-kind="category" asp-route-id="@category.Id" hx-post="@Act("Delete", "&kind=category&id=" + category.Id)" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = category.Name })">
                         <button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button>
                     </form>
                 </li>
@@ -95,40 +109,41 @@
     }
 </section>
 
-<section class="card" id="coupons" data-tab-panel="coupons" hidden="@(Model.ActiveTab != "coupons")">
+<section class="card" id="coupons" data-tab-panel="coupons" hidden="@(Model.ActiveTab != "coupons")" hx-target="this" hx-select="#coupons" hx-swap="outerHTML">
     <h2>@t["digishop.setup.coupons"]</h2>
-    <form method="post" asp-page-handler="Coupon">
+    @Notice("coupons")
+    <form method="post" asp-page-handler="Coupon" hx-post="@Act("Coupon")">
         <div class="field-row">
             <div class="field">
                 <label for="k-code">@t["digishop.setup.code"]</label>
-                <input id="k-code" name="code" required maxlength="50" dir="ltr" />
+                <input id="k-code" name="code" value="@Model.Typed("code")" required maxlength="50" dir="ltr" />
             </div>
             <div class="field">
                 <label for="k-kind">@t["digishop.setup.kind"]</label>
                 <select id="k-kind" name="kind">
                     @foreach (var kind in Enum.GetValues<CouponKind>())
                     {
-                        <option value="@kind">@t["digishop.couponKind." + kind]</option>
+                        <option value="@kind" selected="@(Model.Typed("kind") == kind.ToString())">@t["digishop.couponKind." + kind]</option>
                     }
                 </select>
             </div>
             <div class="field">
                 <label for="k-amount">@t["digishop.setup.amount"]</label>
-                <input id="k-amount" name="amount" type="number" step="any" min="0" value="10" dir="ltr" />
+                <input id="k-amount" name="amount" type="number" step="any" min="0" value="@(Model.Typed("amount") ?? "10")" dir="ltr" />
             </div>
         </div>
         <div class="field-row">
             <div class="field">
                 <label for="k-min">@t["digishop.setup.minimum"]</label>
-                <input id="k-min" name="minimum" type="number" step="any" min="0" value="0" dir="ltr" />
+                <input id="k-min" name="minimum" type="number" step="any" min="0" value="@(Model.Typed("minimum") ?? "0")" dir="ltr" />
             </div>
             <div class="field">
                 <label for="k-limit">@t["digishop.setup.limit"]</label>
-                <input id="k-limit" name="usageLimit" type="number" min="0" value="0" dir="ltr" />
+                <input id="k-limit" name="usageLimit" type="number" min="0" value="@(Model.Typed("usageLimit") ?? "0")" dir="ltr" />
             </div>
             <div class="field">
                 <label for="k-expires">@t["digishop.setup.expires"]</label>
-                <input id="k-expires" name="expiresAt" type="date" />
+                <input id="k-expires" name="expiresAt" type="date" value="@Model.Typed("expiresAt")" />
             </div>
         </div>
         <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.add"]</button></div>
@@ -148,8 +163,8 @@
                             <td data-label="@t["digishop.common.status"]"><span class="badge @(coupon.IsActive ? "badge-success" : "")">@t[coupon.IsActive ? "digishop.common.on" : "digishop.common.off"]</span></td>
                             <td>
                                 <div class="actions">
-                                    <form method="post" asp-page-handler="Toggle" asp-route-kind="coupon" asp-route-id="@coupon.Id"><button type="submit" class="btn">@t[coupon.IsActive ? "digishop.common.turnOff" : "digishop.common.turnOn"]</button></form>
-                                    <form method="post" asp-page-handler="Delete" asp-route-kind="coupon" asp-route-id="@coupon.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = coupon.Code })"><button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button></form>
+                                    <form method="post" asp-page-handler="Toggle" asp-route-kind="coupon" asp-route-id="@coupon.Id" hx-post="@Act("Toggle", "&kind=coupon&id=" + coupon.Id)"><button type="submit" class="btn">@t[coupon.IsActive ? "digishop.common.turnOff" : "digishop.common.turnOn"]</button></form>
+                                    <form method="post" asp-page-handler="Delete" asp-route-kind="coupon" asp-route-id="@coupon.Id" hx-post="@Act("Delete", "&kind=coupon&id=" + coupon.Id)" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = coupon.Code })"><button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button></form>
                                 </div>
                             </td>
                         </tr>
@@ -160,36 +175,37 @@
     }
 </section>
 
-<section class="card" id="shipping" data-tab-panel="shipping" hidden="@(Model.ActiveTab != "shipping")">
+<section class="card" id="shipping" data-tab-panel="shipping" hidden="@(Model.ActiveTab != "shipping")" hx-target="this" hx-select="#shipping" hx-swap="outerHTML">
     <h2>@t["digishop.setup.shipping"]</h2>
-    <form method="post" asp-page-handler="Shipping">
+    @Notice("shipping")
+    <form method="post" asp-page-handler="Shipping" hx-post="@Act("Shipping")">
         <div class="field-row">
             <div class="field">
                 <label for="s-name">@t["digishop.setup.name"]</label>
-                <input id="s-name" name="name" required maxlength="120" dir="auto" />
+                <input id="s-name" name="name" value="@Model.Typed("name")" required maxlength="120" dir="auto" />
             </div>
             <div class="field">
                 <label for="s-kind">@t["digishop.setup.kind"]</label>
                 <select id="s-kind" name="kind">
                     @foreach (var kind in Enum.GetValues<ShippingKind>())
                     {
-                        <option value="@kind">@t["digishop.shippingKind." + kind]</option>
+                        <option value="@kind" selected="@(Model.Typed("kind") == kind.ToString())">@t["digishop.shippingKind." + kind]</option>
                     }
                 </select>
             </div>
             <div class="field">
                 <label for="s-cost">@t["digishop.setup.cost"]</label>
-                <input id="s-cost" name="cost" type="number" step="any" min="0" value="0" dir="ltr" />
+                <input id="s-cost" name="cost" type="number" step="any" min="0" value="@(Model.Typed("cost") ?? "0")" dir="ltr" />
             </div>
         </div>
         <div class="field-row">
             <div class="field">
                 <label for="s-free">@t["digishop.setup.freeOver"]</label>
-                <input id="s-free" name="freeOver" type="number" step="any" min="0" value="0" dir="ltr" />
+                <input id="s-free" name="freeOver" type="number" step="any" min="0" value="@(Model.Typed("freeOver") ?? "0")" dir="ltr" />
             </div>
             <div class="field">
                 <label for="s-order">@t["digishop.setup.order"]</label>
-                <input id="s-order" name="sortOrder" type="number" value="0" dir="ltr" />
+                <input id="s-order" name="sortOrder" type="number" value="@(Model.Typed("sortOrder") ?? "0")" dir="ltr" />
             </div>
         </div>
         <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.add"]</button></div>
@@ -208,8 +224,8 @@
                             <td data-label="@t["digishop.common.status"]"><span class="badge @(method.IsActive ? "badge-success" : "")">@t[method.IsActive ? "digishop.common.on" : "digishop.common.off"]</span></td>
                             <td>
                                 <div class="actions">
-                                    <form method="post" asp-page-handler="Toggle" asp-route-kind="shipping" asp-route-id="@method.Id"><button type="submit" class="btn">@t[method.IsActive ? "digishop.common.turnOff" : "digishop.common.turnOn"]</button></form>
-                                    <form method="post" asp-page-handler="Delete" asp-route-kind="shipping" asp-route-id="@method.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = method.Name })"><button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button></form>
+                                    <form method="post" asp-page-handler="Toggle" asp-route-kind="shipping" asp-route-id="@method.Id" hx-post="@Act("Toggle", "&kind=shipping&id=" + method.Id)"><button type="submit" class="btn">@t[method.IsActive ? "digishop.common.turnOff" : "digishop.common.turnOn"]</button></form>
+                                    <form method="post" asp-page-handler="Delete" asp-route-kind="shipping" asp-route-id="@method.Id" hx-post="@Act("Delete", "&kind=shipping&id=" + method.Id)" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = method.Name })"><button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button></form>
                                 </div>
                             </td>
                         </tr>
@@ -220,20 +236,21 @@
     }
 </section>
 
-<section class="card" id="taxes" data-tab-panel="taxes" hidden="@(Model.ActiveTab != "taxes")">
+<section class="card" id="taxes" data-tab-panel="taxes" hidden="@(Model.ActiveTab != "taxes")" hx-target="this" hx-select="#taxes" hx-swap="outerHTML">
     <h2>@t["digishop.setup.taxes"]</h2>
-    <form method="post" asp-page-handler="Tax">
+    @Notice("taxes")
+    <form method="post" asp-page-handler="Tax" hx-post="@Act("Tax")">
         <div class="field-row">
             <div class="field">
                 <label for="x-name">@t["digishop.setup.name"]</label>
-                <input id="x-name" name="name" maxlength="120" dir="auto" />
+                <input id="x-name" name="name" value="@Model.Typed("name")" maxlength="120" dir="auto" />
             </div>
             <div class="field">
                 <label for="x-rate">@t["digishop.setup.rate"]</label>
-                <input id="x-rate" name="rate" type="number" step="any" min="0" max="100" value="0" dir="ltr" />
+                <input id="x-rate" name="rate" type="number" step="any" min="0" max="100" value="@(Model.Typed("rate") ?? "0")" dir="ltr" />
             </div>
         </div>
-        <label class="check"><input type="checkbox" name="appliesToShipping" value="true" /> @t["digishop.setup.taxShipping"]</label>
+        <label class="check"><input type="checkbox" name="appliesToShipping" value="true" checked="@Model.Kept("appliesToShipping", false)" /> @t["digishop.setup.taxShipping"]</label>
         <p class="field-help">@t["digishop.setup.taxHelp"]</p>
         <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.add"]</button></div>
     </form>
@@ -245,7 +262,7 @@
                 <li>
                     <span dir="auto">@(string.IsNullOrEmpty(rate.Name) ? t["digishop.setup.tax"] : rate.Name)</span>
                     <span class="cell-muted">@t.Number(rate.Rate)%@(rate.AppliesToShipping ? " · " + t["digishop.setup.taxShipping"] : "")</span>
-                    <form method="post" asp-page-handler="Delete" asp-route-kind="tax" asp-route-id="@rate.Id" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = rate.Name })">
+                    <form method="post" asp-page-handler="Delete" asp-route-kind="tax" asp-route-id="@rate.Id" hx-post="@Act("Delete", "&kind=tax&id=" + rate.Id)" data-confirm="@t.Get("digishop.setup.confirmDelete", new { name = rate.Name })">
                         <button type="submit" class="btn btn-danger">@t["digishop.common.delete"]</button>
                     </form>
                 </li>
@@ -254,14 +271,15 @@
     }
 </section>
 
-<section class="card" id="emails" data-tab-panel="emails" hidden="@(Model.ActiveTab != "emails")">
+<section class="card" id="emails" data-tab-panel="emails" hidden="@(Model.ActiveTab != "emails")" hx-target="this" hx-select="#emails" hx-swap="outerHTML">
     <h2>@t["digishop.mail.tab"]</h2>
-    <form method="post" asp-page-handler="Emails">
-        <label class="check"><input type="checkbox" name="emailCustomers" value="true" checked="@Model.Shop.Settings.EmailCustomers" /> @t["digishop.settings.emailCustomers"]</label>
-        <label class="check"><input type="checkbox" name="emailOwner" value="true" checked="@Model.Shop.Settings.EmailOwner" /> @t["digishop.settings.emailOwner"]</label>
+    @Notice("emails")
+    <form method="post" asp-page-handler="Emails" hx-post="@Act("Emails")">
+        <label class="check"><input type="checkbox" name="emailCustomers" value="true" checked="@Model.Kept("emailCustomers", Model.Shop.Settings.EmailCustomers)" /> @t["digishop.settings.emailCustomers"]</label>
+        <label class="check"><input type="checkbox" name="emailOwner" value="true" checked="@Model.Kept("emailOwner", Model.Shop.Settings.EmailOwner)" /> @t["digishop.settings.emailOwner"]</label>
         <div class="field">
             <label for="e-owner">@t["digishop.settings.ownerEmail"]</label>
-            <input id="e-owner" name="ownerEmail" type="email" value="@Model.Shop.Settings.OwnerEmail" maxlength="200" dir="ltr" />
+            <input id="e-owner" name="ownerEmail" type="email" value="@(Model.Typed("ownerEmail") ?? Model.Shop.Settings.OwnerEmail)" maxlength="200" dir="ltr" />
         </div>
         <fieldset class="field">
             <legend>@t["digishop.settings.emailOnStatuses"]</legend>
@@ -273,7 +291,7 @@
         </fieldset>
         <div class="form-actions"><button type="submit" class="btn btn-primary">@t["digishop.common.save"]</button></div>
     </form>
-    <form method="post" asp-page-handler="TestEmail" class="form-actions">
+    <form method="post" asp-page-handler="TestEmail" hx-post="@Act("TestEmail")" class="form-actions">
         <button type="submit" class="btn">@t["digishop.mail.test.button"]</button>
     </form>
 </section>
