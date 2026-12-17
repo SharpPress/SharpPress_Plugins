@@ -1,0 +1,172 @@
+@{
+    var firstPage = Model.Pager == null || Model.Pager.Page == 1;
+    var lead = firstPage && Model.IsOn("leadOn") && Model.Posts.Count > 0;
+    var briefCount = int.TryParse(Model.Setting("briefCount", "6"), out var count) ? Math.Clamp(count, 0, 12) : 6;
+    var used = lead ? Math.Min(3, Model.Posts.Count) : 0;
+    var brief = lead ? Model.Posts.Skip(used).Take(briefCount).ToList() : new List<SharpPress.Services.Themes.ThemePost>();
+    var rest = Model.Posts.Skip(used + brief.Count).ToList();
+    var sections = firstPage ? Model.List("sectionCategories").Take(4).ToList() : new List<string>();
+}
+<div class="home headline-home">
+    <h1 class="visually-hidden">@Model.Site.Name</h1>
+
+    @if (Model.Posts.Count == 0)
+    {
+        <div class="empty-state"><p>@Model.T("theme.home.empty")</p></div>
+    }
+    else
+    {
+        if (lead)
+        {
+            <section class="headline-top" aria-label="@Model.T("theme.headline.topStories")">
+                @{ var main = Model.Posts[0]; }
+                <article class="headline-lead">
+                    @if (!string.IsNullOrEmpty(main.Image))
+                    {
+                        <a class="headline-media" href="@main.Url" tabindex="-1" aria-hidden="true">
+                            <img src="@main.Image" alt="" width="1200" height="675" fetchpriority="high" decoding="async" />
+                        </a>
+                    }
+                    @if (main.Categories.Count > 0)
+                    {
+                        <a class="headline-kicker" href="@main.Categories[0].Url">@main.Categories[0].Label</a>
+                    }
+                    <h2 class="headline-lead-title" dir="auto"><a href="@main.Url">@main.Title</a></h2>
+                    @if (!string.IsNullOrEmpty(main.Excerpt))
+                    {
+                        <p class="headline-dek" dir="auto">@main.Excerpt</p>
+                    }
+                    <p class="meta">
+                        @if (!string.IsNullOrEmpty(main.Author))
+                        {
+                            <span>@main.Author</span>
+                        }
+                        @if (main.PublishedAt.HasValue)
+                        {
+                            <time datetime="@main.PublishedIso">@main.PublishedText</time>
+                        }
+                    </p>
+                </article>
+
+                <div class="headline-second">
+                    @foreach (var post in Model.Posts.Skip(1).Take(2))
+                    {
+                        <article class="headline-story">
+                            @if (!string.IsNullOrEmpty(post.Image))
+                            {
+                                <a class="headline-media" href="@post.Url" tabindex="-1" aria-hidden="true">
+                                    <img src="@post.Image" alt="" width="640" height="360" loading="lazy" decoding="async" />
+                                </a>
+                            }
+                            @if (post.Categories.Count > 0)
+                            {
+                                <a class="headline-kicker" href="@post.Categories[0].Url">@post.Categories[0].Label</a>
+                            }
+                            <h3 class="headline-story-title" dir="auto"><a href="@post.Url">@post.Title</a></h3>
+                        </article>
+                    }
+                </div>
+
+                @if (brief.Count > 0)
+                {
+                    <aside class="headline-brief" aria-labelledby="headline-brief-title">
+                        <h2 id="headline-brief-title" class="headline-label">@Model.T("theme.headline.latest")</h2>
+                        <ol>
+                            @foreach (var post in brief)
+                            {
+                                <li>
+                                    @if (post.PublishedAt.HasValue)
+                                    {
+                                        <time datetime="@post.PublishedIso">@post.PublishedText</time>
+                                    }
+                                    <a href="@post.Url" dir="auto">@post.Title</a>
+                                </li>
+                            }
+                        </ol>
+                    </aside>
+                }
+            </section>
+        }
+
+        if (sections.Count > 0)
+        {
+            <div class="headline-sections">
+                @foreach (var slug in sections)
+                {
+                    var posts = Model.PostsIn(slug, 4);
+                    if (posts.Count == 0)
+                    {
+                        continue;
+                    }
+                    var link = posts.SelectMany(post => post.Categories).FirstOrDefault(category => category.Url.EndsWith("/" + Uri.EscapeDataString(slug), StringComparison.OrdinalIgnoreCase));
+                    var name = link?.Label ?? slug;
+                    var url = link?.Url ?? "/category/" + Uri.EscapeDataString(slug);
+                    <section class="headline-section" aria-label="@name">
+                        <h2 class="headline-label"><a href="@url" dir="auto">@name</a></h2>
+                        @{ var top = posts[0]; }
+                        <article class="headline-story">
+                            @if (!string.IsNullOrEmpty(top.Image))
+                            {
+                                <a class="headline-media" href="@top.Url" tabindex="-1" aria-hidden="true">
+                                    <img src="@top.Image" alt="" width="640" height="360" loading="lazy" decoding="async" />
+                                </a>
+                            }
+                            <h3 class="headline-story-title" dir="auto"><a href="@top.Url">@top.Title</a></h3>
+                        </article>
+                        @if (posts.Count > 1)
+                        {
+                            <ul class="headline-links">
+                                @foreach (var post in posts.Skip(1))
+                                {
+                                    <li><a href="@post.Url" dir="auto">@post.Title</a></li>
+                                }
+                            </ul>
+                        }
+                    </section>
+                }
+            </div>
+        }
+
+        if (rest.Count > 0 || !lead)
+        {
+            <section class="headline-more" aria-labelledby="headline-more-title">
+                <h2 id="headline-more-title" class="headline-label">@Model.T(lead ? "theme.headline.more" : "theme.headline.latest")</h2>
+                <div class="headline-river">
+                    @foreach (var post in lead ? rest : Model.Posts.ToList())
+                    {
+                        <article class="headline-row">
+                            <div class="headline-row-text">
+                                @if (post.Categories.Count > 0)
+                                {
+                                    <a class="headline-kicker" href="@post.Categories[0].Url">@post.Categories[0].Label</a>
+                                }
+                                <h3 class="headline-story-title" dir="auto"><a href="@post.Url">@post.Title</a></h3>
+                                @if (!string.IsNullOrEmpty(post.Excerpt))
+                                {
+                                    <p class="headline-dek" dir="auto">@post.Excerpt</p>
+                                }
+                                <p class="meta">
+                                    @if (post.PublishedAt.HasValue)
+                                    {
+                                        <time datetime="@post.PublishedIso">@post.PublishedText</time>
+                                    }
+                                    @if (Model.Setting("showReadingTime", "true") == "true")
+                                    {
+                                        <span>@Model.Plural("theme.post.minutes", post.ReadingMinutes, new { count = post.ReadingMinutes })</span>
+                                    }
+                                </p>
+                            </div>
+                            @if (!string.IsNullOrEmpty(post.Image))
+                            {
+                                <a class="headline-media headline-thumb" href="@post.Url" tabindex="-1" aria-hidden="true">
+                                    <img src="@post.Image" alt="" width="320" height="240" loading="lazy" decoding="async" />
+                                </a>
+                            }
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+        await IncludeAsync("partials/pager.cshtml", Model);
+    }
+</div>

@@ -1,0 +1,116 @@
+{
+  "bookings": {
+    "description": "Lets visitors book appointments: services with their own length and price, weekly opening hours, free times worked out for each day, confirmation emails and a cancel link.",
+    "menu": "Bookings",
+    "settings": {
+      "title": "Bookings",
+      "notifyEmail": "Send new bookings to this email address (optional)",
+      "autoConfirm": "Confirm bookings right away (otherwise they wait for you)",
+      "stepMinutes": "Minutes between start times",
+      "minNoticeHours": "Hours of notice needed before a booking",
+      "maxDaysAhead": "How many days ahead visitors can book",
+      "perSlot": "Bookings allowed at the same time"
+    },
+    "public": {
+      "title": "Book an appointment",
+      "closed": "Bookings are not open yet.",
+      "bookNow": "Book an appointment",
+      "service": "Service",
+      "minutes": "min",
+      "date": "Day",
+      "seeTimes": "See free times",
+      "noTimes": "There are no free times on this day. Please choose another day.",
+      "times": "Free times on {date}",
+      "name": "Your name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "note": "Anything we should know (optional)",
+      "confirm": "Book"
+    },
+    "result": {
+      "title": "Thank you",
+      "errorTitle": "Not booked",
+      "confirmed": "Your booking for {service} on {when} is confirmed. We sent the details to your email.",
+      "pending": "We received your request for {service} on {when}. You will get an email once it is confirmed.",
+      "cancelLink": "Cancel this booking",
+      "home": "Go to the home page"
+    },
+    "cancel": {
+      "title": "Cancel a booking",
+      "summary": "{service} on {when}.",
+      "button": "Cancel this booking",
+      "done": "Your booking was cancelled.",
+      "already": "This booking is already cancelled.",
+      "past": "This booking has already taken place."
+    },
+    "error": {
+      "expired": "The page expired. Please go back, reload the page and try again.",
+      "choice": "Choose a service and a day first.",
+      "dayRange": "Choose a day from today within the booking window.",
+      "timeTaken": "That time is no longer free. Please choose another time.",
+      "name": "Please enter your name.",
+      "email": "Please enter a valid email address.",
+      "tooLong": "One of the fields is too long.",
+      "notFound": "This booking could not be found or can no longer be changed."
+    },
+    "mail": {
+      "customerSubject": "Your booking: {service}",
+      "customerConfirmed": "Hello {name},\n\nYour booking for {service} on {when} is confirmed.\n\nTo cancel it, open this link:\n{cancel}",
+      "customerPending": "Hello {name},\n\nWe received your request for {service} on {when}. We will email you once it is confirmed.\n\nTo cancel it, open this link:\n{cancel}",
+      "ownerSubject": "New booking: {name}, {when}",
+      "ownerBody": "Name: {name}\nEmail: {email}\nPhone: {phone}\nService: {service}\nTime: {when}\n\n{note}",
+      "cancelledSubject": "Booking cancelled: {name}, {when}",
+      "cancelledBody": "{name} cancelled {service} on {when}."
+    },
+    "status": {
+      "Pending": "Waiting",
+      "Confirmed": "Confirmed",
+      "Cancelled": "Cancelled"
+    },
+    "admin": {
+      "title": "Bookings",
+      "viewPage": "View booking page",
+      "tab": {
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "services": "Services",
+        "hours": "Opening hours"
+      },
+      "none": "There are no bookings here yet.",
+      "when": "When",
+      "who": "Who",
+      "service": "Service",
+      "status": "Status",
+      "actions": "Actions",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "confirmDelete": "Delete this for good?",
+      "saved": "Saved.",
+      "added": "Added.",
+      "deleted": "Deleted.",
+      "addService": "Add a service",
+      "serviceName": "Name",
+      "duration": "Length in minutes",
+      "price": "Price (shown as written)",
+      "order": "Order",
+      "description": "Description",
+      "add": "Add",
+      "save": "Save",
+      "on": "Bookable",
+      "off": "Hidden",
+      "turnOn": "Make bookable",
+      "turnOff": "Hide",
+      "noServices": "Add a service so visitors can book it.",
+      "nameRequired": "Enter a name of up to 120 characters.",
+      "hoursHelp": "Tick the days you are open and set the hours in the site's time zone.",
+      "opens": "Opens",
+      "closes": "Closes",
+      "badHours": "Each open day needs a closing time later than its opening time."
+    },
+    "dashboard": {
+      "title": "Bookings",
+      "week": "{count} bookings in the next 7 days, {pending} waiting for you."
+    }
+  }
+}

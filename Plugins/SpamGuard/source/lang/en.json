@@ -1,0 +1,36 @@
+{
+  "spamguard": {
+    "description": "Stops spam on contact, newsletter, comment, review and sign-up forms with a hidden trap field, a time check, link and word limits, and a per-visitor limit. No outside service is used.",
+    "settings": {
+      "title": "Spam protection",
+      "enabled": "Check public forms for spam",
+      "paths": "Form addresses to check, one per line (* matches one part, for example /shop/product/*/review)",
+      "minSeconds": "Fewest seconds between opening a page and sending its form",
+      "requireScript": "Refuse forms sent without JavaScript (stricter, but visitors without JavaScript cannot send)",
+      "maxLinks": "Most links allowed in one message",
+      "maxPerHour": "Most forms one visitor can send in an hour (0 for no limit)",
+      "blockedWords": "Words or phrases that mark a message as spam, one per line"
+    },
+    "blocked": {
+      "title": "Not sent",
+      "text": "This looks like spam, so it was not sent. If it was not, remove links or unusual words and try again.",
+      "retry": "The form was sent too quickly or the page was open too long. Reload the page, wait a moment and send it again.",
+      "rate": "Too many forms were sent from your connection. Please try again in an hour.",
+      "back": "Go to the home page"
+    },
+    "reason": {
+      "trap": "Hidden field filled in",
+      "noToken": "Sent without JavaScript",
+      "badToken": "Forged page token",
+      "tooFast": "Sent too quickly",
+      "expired": "Page open too long",
+      "links": "Too many links",
+      "words": "Blocked words",
+      "rate": "Too many in an hour"
+    },
+    "dashboard": {
+      "title": "Spam protection",
+      "week": "{count} spam attempts blocked in the last 7 days."
+    }
+  }
+}

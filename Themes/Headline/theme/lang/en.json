@@ -1,0 +1,18 @@
+{
+  "theme": {
+    "headline": {
+      "name": "Headline",
+      "description": "A news and magazine look: a lead story with two more beside it, a latest list, up to four category columns and a dense story river. Serif headlines, thin rules and one accent color.",
+      "home": "Home page",
+      "accent": "Accent color (labels and links)",
+      "showBanner": "Show the banner",
+      "bannerText": "Banner text",
+      "leadOn": "Show the lead story block on the home page",
+      "sectionCategories": "Category columns (up to four)",
+      "briefCount": "How many headlines in the Latest list",
+      "topStories": "Top stories",
+      "latest": "Latest",
+      "more": "More stories"
+    }
+  }
+}

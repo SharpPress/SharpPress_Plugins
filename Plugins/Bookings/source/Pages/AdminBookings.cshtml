@@ -1,0 +1,205 @@
+@page "/admin/bookings"
+@model Bookings.Pages.AdminBookingsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["bookings.admin.title"];
+    var tab = Model.ActiveTab;
+    var dayNames = System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.DayNames;
+}
+
+<header class="page-header">
+    <h1>@t["bookings.admin.title"]</h1>
+    <a href="/book" class="btn" target="_blank" rel="noopener" hx-boost="false">@t["bookings.admin.viewPage"]</a>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
+}
+@if (!string.IsNullOrEmpty(Model.FlashError))
+{
+    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
+}
+
+<nav class="tabs" aria-label="@t["bookings.admin.title"]">
+    @foreach (var name in Bookings.Pages.AdminBookingsModel.Tabs)
+    {
+        <a class="tab" href="/admin/bookings?tab=@name" aria-current="@(tab == name ? "page" : null)">@t["bookings.admin.tab." + name]</a>
+    }
+</nav>
+
+@if (tab is "upcoming" or "past")
+{
+    @if (Model.Bookings.Count == 0)
+    {
+        <div class="empty"><p>@t["bookings.admin.none"]</p></div>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="table-stack">
+                <thead>
+                    <tr>
+                        <th scope="col">@t["bookings.admin.when"]</th>
+                        <th scope="col">@t["bookings.admin.who"]</th>
+                        <th scope="col">@t["bookings.admin.service"]</th>
+                        <th scope="col">@t["bookings.admin.status"]</th>
+                        <th scope="col">@t["bookings.admin.actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in Model.Bookings)
+                    {
+                        <tr>
+                            <td class="cell-title" data-label="@t["bookings.admin.when"]">@t.Date(SharpPress.Localization.SiteTime.ToSite(booking.StartsAt), "g")</td>
+                            <td data-label="@t["bookings.admin.who"]">
+                                <strong dir="auto">@booking.Name</strong><br />
+                                <a dir="ltr" href="mailto:@booking.Email">@booking.Email</a>
+                                @if (booking.Phone.Length > 0)
+                                {
+                                    <br /><a dir="ltr" href="tel:@booking.Phone">@booking.Phone</a>
+                                }
+                                @if (booking.Note.Length > 0)
+                                {
+                                    <p class="field-help" dir="auto">@booking.Note</p>
+                                }
+                            </td>
+                            <td data-label="@t["bookings.admin.service"]" dir="auto">@booking.ServiceName</td>
+                            <td data-label="@t["bookings.admin.status"]">
+                                <span class="badge @(booking.Status == BookingStatus.Confirmed ? "badge-success" : booking.Status == BookingStatus.Pending ? "badge-warning" : "")">@t["bookings.status." + booking.Status]</span>
+                            </td>
+                            <td data-label="@t["bookings.admin.actions"]">
+                                <div class="actions">
+                                    @if (booking.Status != BookingStatus.Confirmed)
+                                    {
+                                        <form method="post" asp-page-handler="Status" asp-route-id="@booking.Id" asp-route-status="Confirmed" asp-route-tab="@tab">
+                                            <button class="btn" type="submit">@t["bookings.admin.confirm"]</button>
+                                        </form>
+                                    }
+                                    @if (booking.Status != BookingStatus.Cancelled)
+                                    {
+                                        <form method="post" asp-page-handler="Status" asp-route-id="@booking.Id" asp-route-status="Cancelled" asp-route-tab="@tab">
+                                            <button class="btn" type="submit">@t["bookings.admin.cancel"]</button>
+                                        </form>
+                                    }
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@booking.Id" asp-route-tab="@tab" data-confirm="@t["bookings.admin.confirmDelete"]">
+                                        <button class="btn btn-danger" type="submit">@t["bookings.admin.delete"]</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+else if (tab == "services")
+{
+    <section class="card">
+        <h2>@t["bookings.admin.addService"]</h2>
+        <form method="post" asp-page-handler="Service" asp-route-id="0">
+            <div class="field-row">
+                <div class="field">
+                    <label for="s-name">@t["bookings.admin.serviceName"]</label>
+                    <input id="s-name" name="name" required maxlength="120" dir="auto" />
+                </div>
+                <div class="field">
+                    <label for="s-duration">@t["bookings.admin.duration"]</label>
+                    <input id="s-duration" name="duration" type="number" min="5" max="1440" value="60" dir="ltr" />
+                </div>
+                <div class="field">
+                    <label for="s-price">@t["bookings.admin.price"]</label>
+                    <input id="s-price" name="price" maxlength="60" dir="auto" />
+                </div>
+                <div class="field">
+                    <label for="s-order">@t["bookings.admin.order"]</label>
+                    <input id="s-order" name="order" type="number" value="0" dir="ltr" />
+                </div>
+            </div>
+            <div class="field">
+                <label for="s-description">@t["bookings.admin.description"]</label>
+                <textarea id="s-description" name="description" rows="2" maxlength="1000" dir="auto"></textarea>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">@t["bookings.admin.add"]</button></div>
+        </form>
+    </section>
+
+    @if (Model.Services.Count == 0)
+    {
+        <div class="empty"><p>@t["bookings.admin.noServices"]</p></div>
+    }
+    else
+    {
+        @foreach (var service in Model.Services)
+        {
+            <section class="card">
+                <form method="post" asp-page-handler="Service" asp-route-id="@service.Id">
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="n-@service.Id">@t["bookings.admin.serviceName"]</label>
+                            <input id="n-@service.Id" name="name" value="@service.Name" required maxlength="120" dir="auto" />
+                        </div>
+                        <div class="field">
+                            <label for="d-@service.Id">@t["bookings.admin.duration"]</label>
+                            <input id="d-@service.Id" name="duration" type="number" min="5" max="1440" value="@service.DurationMinutes" dir="ltr" />
+                        </div>
+                        <div class="field">
+                            <label for="p-@service.Id">@t["bookings.admin.price"]</label>
+                            <input id="p-@service.Id" name="price" value="@service.Price" maxlength="60" dir="auto" />
+                        </div>
+                        <div class="field">
+                            <label for="o-@service.Id">@t["bookings.admin.order"]</label>
+                            <input id="o-@service.Id" name="order" type="number" value="@service.SortOrder" dir="ltr" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="x-@service.Id">@t["bookings.admin.description"]</label>
+                        <textarea id="x-@service.Id" name="description" rows="2" maxlength="1000" dir="auto">@service.Description</textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">@t["bookings.admin.save"]</button>
+                        <span class="badge @(service.IsActive ? "badge-success" : "")">@t[service.IsActive ? "bookings.admin.on" : "bookings.admin.off"]</span>
+                    </div>
+                </form>
+                <div class="actions">
+                    <form method="post" asp-page-handler="ToggleService" asp-route-id="@service.Id">
+                        <button type="submit" class="btn">@t[service.IsActive ? "bookings.admin.turnOff" : "bookings.admin.turnOn"]</button>
+                    </form>
+                    <form method="post" asp-page-handler="DeleteService" asp-route-id="@service.Id" data-confirm="@t["bookings.admin.confirmDelete"]">
+                        <button type="submit" class="btn btn-danger">@t["bookings.admin.delete"]</button>
+                    </form>
+                </div>
+            </section>
+        }
+    }
+}
+else
+{
+    <section class="card">
+        <h2>@t["bookings.admin.tab.hours"]</h2>
+        <p class="field-help">@t["bookings.admin.hoursHelp"]</p>
+        <form method="post" asp-page-handler="Hours">
+            @for (var day = 0; day < 7; day++)
+            {
+                var hours = Model.HoursFor(day);
+                <fieldset class="field-row">
+                    <legend class="screen-reader-text">@dayNames[day]</legend>
+                    <div class="field">
+                        <label class="check"><input type="checkbox" name="open@(day)" value="true" checked="@(hours != null)" /> @dayNames[day]</label>
+                    </div>
+                    <div class="field">
+                        <label for="opens@(day)">@t["bookings.admin.opens"]</label>
+                        <input id="opens@(day)" name="opens@(day)" type="time" value="@(hours?.Opens ?? "09:00")" dir="ltr" />
+                    </div>
+                    <div class="field">
+                        <label for="closes@(day)">@t["bookings.admin.closes"]</label>
+                        <input id="closes@(day)" name="closes@(day)" type="time" value="@(hours?.Closes ?? "17:00")" dir="ltr" />
+                    </div>
+                </fieldset>
+            }
+            <div class="form-actions"><button type="submit" class="btn btn-primary">@t["bookings.admin.save"]</button></div>
+        </form>
+    </section>
+}

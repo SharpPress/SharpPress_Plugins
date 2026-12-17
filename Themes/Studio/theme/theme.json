@@ -1,0 +1,28 @@
+{
+  "id": "studio",
+  "name": "theme.studio.name",
+  "version": "1.0.0",
+  "author": "SharpPress Team",
+  "description": "theme.studio.description",
+  "icon": "assets/icon.svg",
+  "minHostVersion": "3.17.12",
+  "parent": "default",
+  "layouts": [ "default", "full-width" ],
+  "styles": [ "assets/studio.css" ],
+  "settings": [
+    { "key": "accent", "type": "color", "label": "theme.studio.accent", "group": "theme.settings.colors", "default": "#3d5afe", "cssVar": "--site-accent" },
+    { "key": "background", "type": "color", "label": "theme.settings.background", "group": "theme.settings.colors", "default": "#f4f4f2", "cssVar": "--site-bg" },
+    { "key": "text", "type": "color", "label": "theme.settings.text", "group": "theme.settings.colors", "default": "#121212", "cssVar": "--site-text" },
+    { "key": "radius", "type": "number", "label": "theme.settings.radius", "group": "theme.settings.layout", "default": "14", "min": 0, "max": 28, "unit": "px", "cssVar": "--site-radius" },
+    { "key": "introTitle", "type": "text", "label": "theme.studio.introTitle", "group": "theme.studio.home" },
+    { "key": "introText", "type": "textarea", "label": "theme.studio.introText", "group": "theme.studio.home" },
+    { "key": "available", "type": "toggle", "label": "theme.studio.available", "group": "theme.studio.home", "default": "true" },
+    { "key": "contactOn", "type": "toggle", "label": "theme.studio.contactOn", "group": "theme.studio.home", "default": "true" },
+    { "key": "contactLabel", "type": "text", "label": "theme.studio.contactLabel", "group": "theme.studio.home" },
+    { "key": "contactUrl", "type": "text", "label": "theme.studio.contactUrl", "group": "theme.studio.home", "default": "/contact" },
+    { "key": "workCategories", "type": "categories", "label": "theme.studio.workCategories", "group": "theme.studio.home" },
+    { "key": "services", "type": "textarea", "label": "theme.studio.services", "group": "theme.studio.home" },
+    { "key": "showJournal", "type": "toggle", "label": "theme.studio.showJournal", "group": "theme.studio.home", "default": "true" }
+  ],
+  "setup": [ "introTitle", "introText", "workCategories" ]
+}

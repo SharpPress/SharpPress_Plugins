@@ -1,0 +1,128 @@
+@{
+    var firstPage = Model.Pager == null || Model.Pager.Page == 1;
+    var title = Model.Setting("introTitle", Model.Site.Name);
+    var text = Model.Setting("introText", Model.Site.Description);
+    var contactLabel = Model.Setting("contactLabel", Model.T("theme.studio.contactDefault"));
+    var contactUrl = Model.Setting("contactOn", "true") == "true" ? Model.Setting("contactUrl", "/contact") : "";
+    var categories = Model.List("workCategories");
+    var work = new List<SharpPress.Services.Themes.ThemePost>();
+    foreach (var slug in categories)
+    {
+        foreach (var post in Model.PostsIn(slug, 12))
+        {
+            if (work.All(item => item.Id != post.Id))
+            {
+                work.Add(post);
+            }
+        }
+    }
+    work = work.OrderByDescending(post => post.PublishedAt).Take(12).ToList();
+    if (categories.Count == 0)
+    {
+        work = Model.Posts.Where(post => !string.IsNullOrEmpty(post.Image)).ToList();
+    }
+    var services = Model.Setting("services").Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).Take(8).ToList();
+    var journal = Model.IsOn("showJournal") ? Model.Posts.Where(post => work.All(item => item.Id != post.Id)).Take(3).ToList() : new List<SharpPress.Services.Themes.ThemePost>();
+}
+<div class="home studio-home">
+    @if (firstPage)
+    {
+        <header class="studio-intro">
+            @if (Model.IsOn("available"))
+            {
+                <p class="studio-status"><span class="studio-dot" aria-hidden="true"></span>@Model.T("theme.studio.availableText")</p>
+            }
+            <h1 class="studio-title" dir="auto">@title</h1>
+            @if (!string.IsNullOrEmpty(text))
+            {
+                <p class="studio-lead" dir="auto">@text</p>
+            }
+            @if (!string.IsNullOrEmpty(contactUrl))
+            {
+                <p class="studio-actions">
+                    <a class="button" href="@contactUrl">@contactLabel</a>
+                    @if (work.Count > 0)
+                    {
+                        <a class="button button-quiet" href="#studio-work">@Model.T("theme.studio.seeWork")</a>
+                    }
+                </p>
+            }
+        </header>
+    }
+    else
+    {
+        <h1 class="visually-hidden">@Model.Site.Name</h1>
+    }
+
+    @if (firstPage && work.Count > 0)
+    {
+        <section class="studio-work" id="studio-work" aria-labelledby="studio-work-title">
+            <h2 id="studio-work-title" class="studio-heading">@Model.T("theme.studio.work")</h2>
+            <div class="studio-grid">
+                @for (var i = 0; i < work.Count; i++)
+                {
+                    var project = work[i];
+                    <article class="studio-project @(i % 5 == 0 ? "is-wide" : null)">
+                        <a class="studio-project-link" href="@project.Url">
+                            <span class="studio-project-media">
+                                @if (!string.IsNullOrEmpty(project.Image))
+                                {
+                                    <img src="@project.Image" alt="" width="1200" height="900" loading="@(i < 2 ? "eager" : "lazy")" decoding="async" />
+                                }
+                            </span>
+                            <span class="studio-project-text">
+                                <span class="studio-project-title" dir="auto">@project.Title</span>
+                                @if (project.Categories.Count > 0)
+                                {
+                                    <span class="studio-project-meta" dir="auto">@project.Categories[0].Label</span>
+                                }
+                            </span>
+                        </a>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+
+    @if (firstPage && services.Count > 0)
+    {
+        <section class="studio-services" aria-labelledby="studio-services-title">
+            <h2 id="studio-services-title" class="studio-heading">@Model.T("theme.studio.servicesTitle")</h2>
+            <ol class="studio-service-list">
+                @foreach (var service in services)
+                {
+                    <li dir="auto">@service</li>
+                }
+            </ol>
+        </section>
+    }
+
+    @if ((!firstPage || categories.Count > 0) && (journal.Count > 0 || !firstPage))
+    {
+        {
+            <section class="studio-journal" aria-labelledby="studio-journal-title">
+                <h2 id="studio-journal-title" class="studio-heading">@Model.T("theme.studio.journal")</h2>
+                <div class="card-grid">
+                    @foreach (var post in firstPage ? journal : Model.Posts.ToList())
+                    {
+                        Model.Item = post;
+                        Model.ItemStyle = "compact";
+                        await IncludeAsync("partials/card.cshtml", Model);
+                    }
+                </div>
+                @if (!firstPage)
+                {
+                    await IncludeAsync("partials/pager.cshtml", Model);
+                }
+            </section>
+        }
+    }
+
+    @if (firstPage && !string.IsNullOrEmpty(contactUrl))
+    {
+        <section class="studio-cta" aria-labelledby="studio-cta-title">
+            <h2 id="studio-cta-title" class="studio-cta-title">@Model.T("theme.studio.ctaTitle")</h2>
+            <a class="button" href="@contactUrl">@contactLabel</a>
+        </section>
+    }
+</div>

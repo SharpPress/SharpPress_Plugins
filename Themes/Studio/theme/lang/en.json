@@ -1,0 +1,26 @@
+{
+  "theme": {
+    "studio": {
+      "name": "Studio",
+      "description": "A portfolio look for designers, photographers and small agencies: a large introduction, an image-first project grid, a numbered list of services, journal posts and a contact call to action.",
+      "home": "Home page",
+      "accent": "Accent color (links and buttons)",
+      "introTitle": "Introduction heading",
+      "introText": "Introduction text",
+      "available": "Show \"Available for new projects\"",
+      "availableText": "Available for new projects",
+      "contactOn": "Show the contact buttons",
+      "contactLabel": "Contact button text",
+      "contactUrl": "Contact button link",
+      "contactDefault": "Start a project",
+      "workCategories": "Categories that hold your projects",
+      "services": "Services, one per line",
+      "showJournal": "Show recent journal posts on the home page",
+      "seeWork": "See the work",
+      "work": "Selected work",
+      "servicesTitle": "What I do",
+      "journal": "Journal",
+      "ctaTitle": "Have a project in mind? Let's talk."
+    }
+  }
+}

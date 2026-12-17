@@ -1,0 +1,24 @@
+{
+  "id": "headline",
+  "name": "theme.headline.name",
+  "version": "1.0.0",
+  "author": "SharpPress Team",
+  "description": "theme.headline.description",
+  "icon": "assets/icon.svg",
+  "minHostVersion": "3.17.12",
+  "parent": "default",
+  "layouts": [ "default", "full-width" ],
+  "styles": [ "assets/headline.css" ],
+  "settings": [
+    { "key": "accent", "type": "color", "label": "theme.headline.accent", "group": "theme.settings.colors", "default": "#b3122e", "cssVar": "--site-accent" },
+    { "key": "background", "type": "color", "label": "theme.settings.background", "group": "theme.settings.colors", "default": "#ffffff", "cssVar": "--site-bg" },
+    { "key": "text", "type": "color", "label": "theme.settings.text", "group": "theme.settings.colors", "default": "#16181b", "cssVar": "--site-text" },
+    { "key": "radius", "type": "number", "label": "theme.settings.radius", "group": "theme.settings.layout", "default": "2", "min": 0, "max": 12, "unit": "px", "cssVar": "--site-radius" },
+    { "key": "showBanner", "type": "toggle", "label": "theme.headline.showBanner", "group": "theme.settings.branding", "default": "false" },
+    { "key": "bannerText", "type": "text", "label": "theme.headline.bannerText", "group": "theme.settings.branding" },
+    { "key": "leadOn", "type": "toggle", "label": "theme.headline.leadOn", "group": "theme.headline.home", "default": "true" },
+    { "key": "sectionCategories", "type": "categories", "label": "theme.headline.sectionCategories", "group": "theme.headline.home" },
+    { "key": "briefCount", "type": "number", "label": "theme.headline.briefCount", "group": "theme.headline.home", "default": "6", "min": 0, "max": 12 }
+  ],
+  "setup": [ "sectionCategories", "accent" ]
+}
