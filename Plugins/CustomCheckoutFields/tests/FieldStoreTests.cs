@@ -1,0 +1,120 @@
+using DigiShop.Extensions;
+using Xunit;
+
+namespace CustomCheckoutFields.Tests
+{
+    public sealed class MemoryRows : IFieldRows
+    {
+        private int _next = 1;
+        public List<CheckoutFieldRow> Rows { get; } = new();
+        public CheckoutBuiltIns? Built { get; private set; }
+
+        public Task<IReadOnlyList<CheckoutFieldRow>> FieldsAsync() => Task.FromResult<IReadOnlyList<CheckoutFieldRow>>(Rows.ToList());
+        public Task<CheckoutFieldRow?> FieldAsync(int id) => Task.FromResult(Rows.FirstOrDefault(row => row.Id == id));
+
+        public Task SaveAsync(CheckoutFieldRow row)
+        {
+            if (row.Id == 0)
+                row.Id = _next++;
+            Rows.RemoveAll(existing => existing.Id == row.Id);
+            Rows.Add(row);
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteAsync(int id) { Rows.RemoveAll(row => row.Id == id); return Task.CompletedTask; }
+        public Task<CheckoutBuiltIns?> BuiltInsAsync() => Task.FromResult(Built);
+        public Task SaveAsync(CheckoutBuiltIns builtIns) { Built = builtIns; return Task.CompletedTask; }
+    }
+
+    public class FieldStoreTests
+    {
+        private readonly MemoryRows _rows = new();
+        private FieldStore Store() => new(_rows);
+
+        [Fact]
+        public async Task Defaults_keep_the_normal_checkout()
+        {
+            var store = Store();
+            await store.ReloadAsync();
+
+            Assert.Equal(FieldMode.Required, store.Mode("email"));
+            Assert.Equal(FieldMode.Optional, store.Mode("phone"));
+            Assert.Null(store.Mode("name"));
+            Assert.Empty(store.Fields);
+        }
+
+        [Fact]
+        public async Task A_saved_field_reaches_the_checkout_layout()
+        {
+            var store = Store();
+            Assert.Null(await store.SaveAsync(new CheckoutFieldRow { Key = " Username ", Label = " Minecraft username ", Required = true, MaxLength = 16, Pattern = "[A-Za-z0-9_]{3,16}" }));
+
+            var layout = CheckoutLayout.From(new[] { store });
+            var field = Assert.Single(layout.Fields);
+            Assert.Equal(("username", "Minecraft username", true), (field.Key, field.Label, field.Required));
+            Assert.Null(layout.Problem(new Dictionary<string, string> { ["username"] = "Steve_1" }));
+            Assert.Equal("field:username", layout.Problem(new Dictionary<string, string> { ["username"] = "x" }));
+        }
+
+        [Theory]
+        [InlineData("email", "E", "text", 10, "", "", "ccf.error.key")]
+        [InlineData("9lives", "E", "text", 10, "", "", "ccf.error.key")]
+        [InlineData("rank", "", "text", 10, "", "", "ccf.error.label")]
+        [InlineData("rank", "Rank", "colour", 10, "", "", "ccf.error.type")]
+        [InlineData("rank", "Rank", "text", 0, "", "", "ccf.error.maxLength")]
+        [InlineData("rank", "Rank", "select", 10, "", " \n ", "ccf.error.options")]
+        [InlineData("rank", "Rank", "text", 10, "([", "", "ccf.error.pattern")]
+        public async Task Bad_fields_are_refused(string key, string label, string type, int max, string pattern, string options, string problem)
+            => Assert.Equal(problem, await Store().SaveAsync(new CheckoutFieldRow { Key = key, Label = label, Type = type, MaxLength = max, Pattern = pattern, Options = options }));
+
+        [Fact]
+        public async Task Keys_are_unique_and_fields_are_limited()
+        {
+            var store = Store();
+            Assert.Null(await store.SaveAsync(new CheckoutFieldRow { Key = "rank", Label = "Rank" }));
+            Assert.Equal("ccf.error.keyTaken", await store.SaveAsync(new CheckoutFieldRow { Key = "rank", Label = "Again" }));
+
+            for (var i = 1; i < FieldStore.MaxFields; i++)
+                Assert.Null(await store.SaveAsync(new CheckoutFieldRow { Key = "f" + i, Label = "F" }));
+            Assert.Equal("ccf.error.tooMany", await store.SaveAsync(new CheckoutFieldRow { Key = "extra", Label = "Extra" }));
+        }
+
+        [Fact]
+        public async Task List_options_are_cleaned_and_off_fields_are_left_out()
+        {
+            var store = Store();
+            await store.SaveAsync(new CheckoutFieldRow { Key = "server", Label = "Server", Type = "select", Options = " eu \n\nus\neu" });
+            await store.SaveAsync(new CheckoutFieldRow { Key = "old", Label = "Old", IsActive = false });
+
+            var field = Assert.Single(store.Fields);
+            Assert.Equal(new[] { "eu", "us" }, field.Options);
+            Assert.Equal(2, store.All.Count);
+        }
+
+        [Fact]
+        public async Task Built_in_modes_are_saved_and_notes_cannot_be_required()
+        {
+            var store = Store();
+            await store.SaveBuiltInsAsync(FieldMode.Hidden, FieldMode.Required, FieldMode.Required);
+
+            Assert.Equal(FieldMode.Hidden, store.Mode("email"));
+            Assert.Equal(FieldMode.Required, store.Mode("phone"));
+            Assert.Equal(FieldMode.Optional, store.Mode("notes"));
+
+            await store.SaveBuiltInsAsync((FieldMode)42, (FieldMode)42, FieldMode.Hidden);
+            Assert.Equal(FieldMode.Required, store.Mode("email"));
+            Assert.Equal(FieldMode.Optional, store.Mode("phone"));
+            Assert.Equal(FieldMode.Hidden, store.Mode("notes"));
+        }
+
+        [Fact]
+        public async Task Deleting_removes_the_field()
+        {
+            var store = Store();
+            await store.SaveAsync(new CheckoutFieldRow { Key = "rank", Label = "Rank" });
+            await store.DeleteAsync(store.All[0].Id);
+
+            Assert.Empty(store.Fields);
+        }
+    }
+}

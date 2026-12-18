@@ -1,4 +1,5 @@
 using System.Text;
+using DigiShop.Extensions;
 using DigiShop.Payments;
 using Microsoft.AspNetCore.Http;
 using SharpPress.Plugins;
@@ -11,6 +12,7 @@ namespace DigiShop
         {
             ["digishop.checkout.nameRequired"] = "name",
             ["digishop.checkout.emailRequired"] = "email",
+            ["digishop.checkout.phoneRequired"] = "phone",
             ["digishop.checkout.addressRequired"] = "address",
             ["digishop.checkout.shippingRequired"] = "shippingMethodId",
             ["digishop.checkout.gatewayRequired"] = "gatewayId"
@@ -38,7 +40,14 @@ namespace DigiShop
             var chosenGateway = gateways.FirstOrDefault(gateway => gateway.Id == values?.GatewayId) ?? gateways.FirstOrDefault();
             var totals = await _shop.TotalsAsync(view, chosenMethod?.Id ?? 0);
             var signedIn = http.User.Identity?.IsAuthenticated == true ? http.User.Identity.Name ?? string.Empty : string.Empty;
+            var layout = _shop.Layout();
             var errorField = problem != null && ProblemFields.TryGetValue(problem, out var field) ? field : string.Empty;
+            var problemText = problem == null ? string.Empty : T[problem];
+            if (problem != null && problem.StartsWith(CheckoutLayout.ProblemPrefix, StringComparison.Ordinal) && layout.Field(problem[CheckoutLayout.ProblemPrefix.Length..]) is { } badField)
+            {
+                errorField = CheckoutLayout.InputPrefix + badField.Key;
+                problemText = T.Get("digishop.checkout.fieldInvalid", new { field = badField.Label });
+            }
             var crumbs = new[] { new PageLink(T["digishop.shop.title"], "/shop"), new PageLink(T["digishop.cart.title"], "/shop/cart"), new PageLink(T["digishop.checkout.title"], "/shop/checkout") };
 
             var body = new StringBuilder();
@@ -46,19 +55,34 @@ namespace DigiShop
             body.Append($"<header class=\"shop-head\"><h1>{E(T["digishop.checkout.title"])}</h1></header>");
             body.Append(Notice(http));
             if (problem != null)
-                body.Append($"<div class=\"shop-notice shop-notice-error\" role=\"alert\"><p>{E(T[problem])}</p>{(errorField.Length > 0 ? $"<p><a href=\"#shop-{E(errorField)}\">{E(T["digishop.checkout.fixField"])}</a></p>" : "")}</div>");
+                body.Append($"<div class=\"shop-notice shop-notice-error\" role=\"alert\"><p>{E(problemText)}</p>{(errorField.Length > 0 ? $"<p><a href=\"#shop-{E(errorField)}\">{E(T["digishop.checkout.fixField"])}</a></p>" : "")}</div>");
 
             body.Append("<div class=\"shop-checkout-layout\">");
             body.Append("<div class=\"shop-checkout-main\">");
             body.Append($"<form method=\"post\" action=\"/shop/checkout\" class=\"shop-checkout\" novalidate>{Field(http)}");
 
-            void Input(string key, string label, string value, string type = "text", bool required = false, string dir = "auto", string autocomplete = "")
+            void Input(string key, string label, string value, string type = "text", bool required = false, string dir = "auto", string autocomplete = "", bool literal = false, string help = "", IReadOnlyList<string>? options = null, int maxLength = 0)
             {
                 var invalid = key == errorField;
-                body.Append($"<div class=\"shop-field{(invalid ? " is-invalid" : "")}\"><label for=\"shop-{key}\">{E(T[label])}{(required ? "" : $" <span class=\"shop-optional\">{E(T["digishop.checkout.optional"])}</span>")}</label>");
-                body.Append($"<input id=\"shop-{key}\" name=\"{key}\" type=\"{type}\" value=\"{E(value)}\" dir=\"{dir}\"{(required ? " required aria-required=\"true\"" : "")}{(autocomplete.Length > 0 ? $" autocomplete=\"{autocomplete}\"" : "")}{(invalid ? $" aria-invalid=\"true\" aria-describedby=\"shop-{key}-error\" autofocus" : "")} />");
+                var labelText = literal ? label : T[label];
+                body.Append($"<div class=\"shop-field{(invalid ? " is-invalid" : "")}\"><label for=\"shop-{key}\">{E(labelText)}{(required ? "" : $" <span class=\"shop-optional\">{E(T["digishop.checkout.optional"])}</span>")}</label>");
+                var described = string.Join(' ', new[] { invalid ? $"shop-{key}-error" : "", help.Length > 0 ? $"shop-{key}-help" : "" }.Where(id => id.Length > 0));
+                var common = $"id=\"shop-{key}\" name=\"{key}\"{(required ? " required aria-required=\"true\"" : "")}{(described.Length > 0 ? $" aria-describedby=\"{described}\"" : "")}{(invalid ? " aria-invalid=\"true\" autofocus" : "")}";
+                if (options != null)
+                {
+                    body.Append($"<select {common}><option value=\"\"></option>");
+                    foreach (var option in options)
+                        body.Append($"<option value=\"{E(option)}\"{(option == value ? " selected" : "")}>{E(option)}</option>");
+                    body.Append("</select>");
+                }
+                else
+                {
+                    body.Append($"<input {common} type=\"{type}\" value=\"{E(value)}\" dir=\"{dir}\"{(maxLength > 0 ? $" maxlength=\"{maxLength}\"" : "")}{(autocomplete.Length > 0 ? $" autocomplete=\"{autocomplete}\"" : "")} />");
+                }
+                if (help.Length > 0)
+                    body.Append($"<p class=\"shop-help\" id=\"shop-{key}-help\" dir=\"auto\">{E(help)}</p>");
                 if (invalid)
-                    body.Append($"<p class=\"shop-field-error\" id=\"shop-{key}-error\">{E(T[problem!])}</p>");
+                    body.Append($"<p class=\"shop-field-error\" id=\"shop-{key}-error\">{E(problemText)}</p>");
                 body.Append("</div>");
             }
 
@@ -67,8 +91,16 @@ namespace DigiShop
 
             body.Append($"<fieldset class=\"shop-step-box\">{Legend("digishop.checkout.contact")}");
             Input("name", "digishop.checkout.name", values?.Name ?? signedIn, required: true, autocomplete: "name");
-            Input("email", "digishop.checkout.email", values?.Email ?? string.Empty, "email", true, "ltr", "email");
-            Input("phone", "digishop.checkout.phone", values?.Phone ?? string.Empty, "tel", dir: "ltr", autocomplete: "tel");
+            if (layout.Email != FieldMode.Hidden)
+                Input("email", "digishop.checkout.email", values?.Email ?? string.Empty, "email", layout.Email == FieldMode.Required, "ltr", "email");
+            if (layout.Phone != FieldMode.Hidden)
+                Input("phone", "digishop.checkout.phone", values?.Phone ?? string.Empty, "tel", layout.Phone == FieldMode.Required, "ltr", "tel");
+            foreach (var extra in layout.Fields)
+            {
+                var type = extra.Type is "number" or "email" or "tel" ? extra.Type : "text";
+                Input(CheckoutLayout.InputPrefix + extra.Key, extra.Label, values?.Extra?.GetValueOrDefault(extra.Key) ?? string.Empty, type, extra.Required,
+                    extra.Type is "email" or "tel" or "number" ? "ltr" : "auto", literal: true, help: extra.Help, options: extra.Type == "select" ? extra.Options ?? Array.Empty<string>() : null, maxLength: extra.MaxLength);
+            }
             body.Append("</fieldset>");
 
             if (view.NeedsShipping)
@@ -110,7 +142,8 @@ namespace DigiShop
             var saveChecked = http.Request.Method == HttpMethods.Post ? http.Request.Form["saveAddress"] == "1" : addresses.Count == 0;
             if (account.Length > 0 && addresses.Count < Accounts.MaxAddresses)
                 body.Append($"<label class=\"shop-check\"><input type=\"checkbox\" name=\"saveAddress\" value=\"1\"{(saveChecked ? " checked" : "")} /> {E(T["digishop.account.saveThis"])}</label>");
-            body.Append($"<div class=\"shop-field\"><label for=\"shop-notes\">{E(T["digishop.checkout.notes"])}</label><textarea id=\"shop-notes\" name=\"notes\" rows=\"3\" dir=\"auto\" maxlength=\"1000\">{E(values?.Notes)}</textarea></div>");
+            if (layout.Notes != FieldMode.Hidden)
+                body.Append($"<div class=\"shop-field\"><label for=\"shop-notes\">{E(T["digishop.checkout.notes"])}</label><textarea id=\"shop-notes\" name=\"notes\" rows=\"3\" dir=\"auto\" maxlength=\"1000\">{E(values?.Notes)}</textarea></div>");
             var blocked = gateways.Count == 0 || (view.NeedsShipping && methods.Count == 0);
             body.Append($"<button type=\"submit\" class=\"shop-button shop-button-block shop-place\"{(blocked ? " disabled" : "")}>{E(T.Get("digishop.checkout.placeTotal", new { total = _shop.FormatMoney(totals.Total) }))}</button>");
             body.Append($"<p class=\"shop-help\">{E(T["digishop.checkout.secure"])}</p></form></div>");
@@ -136,12 +169,28 @@ namespace DigiShop
                 ["address"] = values?.Address ?? string.Empty, ["city"] = values?.City ?? string.Empty, ["region"] = values?.Region ?? string.Empty,
                 ["postalCode"] = values?.PostalCode ?? string.Empty, ["notes"] = values?.Notes ?? string.Empty
             };
-            checkoutData["problem"] = problem == null ? string.Empty : T[problem];
+            checkoutData["extraFields"] = Rows(layout.Fields, extra => new Dictionary<string, object?>
+            {
+                ["name"] = CheckoutLayout.InputPrefix + extra.Key,
+                ["key"] = extra.Key,
+                ["label"] = extra.Label,
+                ["type"] = extra.Type,
+                ["required"] = extra.Required,
+                ["help"] = extra.Help,
+                ["maxLength"] = extra.MaxLength,
+                ["options"] = extra.Options ?? Array.Empty<string>(),
+                ["value"] = values?.Extra?.GetValueOrDefault(extra.Key) ?? string.Empty
+            });
+            checkoutData["emailMode"] = layout.Email.ToString().ToLowerInvariant();
+            checkoutData["phoneMode"] = layout.Phone.ToString().ToLowerInvariant();
+            checkoutData["notesMode"] = layout.Notes.ToString().ToLowerInvariant();
+            checkoutData["problem"] = problemText;
             checkoutData["errorField"] = errorField;
             checkoutData["needsShipping"] = view.NeedsShipping;
             checkoutData["placeUrl"] = "/shop/checkout";
             checkoutData["blocked"] = blocked;
-            checkoutData["fields"] = new[] { "name", "email", "phone", "address", "city", "region", "postalCode", "notes", "shippingMethodId", "gatewayId" };
+            checkoutData["fields"] = new[] { "name", "email", "phone", "address", "city", "region", "postalCode", "notes", "shippingMethodId", "gatewayId" }
+                .Where(key => layout.ModeOf(key) != FieldMode.Hidden).Concat(layout.Fields.Select(extra => CheckoutLayout.InputPrefix + extra.Key)).ToArray();
             checkoutData["shippingMethods"] = Rows(methods, method => new Dictionary<string, object?>
             {
                 ["id"] = method.Id,
@@ -176,7 +225,8 @@ namespace DigiShop
             var checkout = new CheckoutForm(
                 Value("name", 120), Value("email", 200), Value("phone", 50), Value("address", 300),
                 Value("city", 120), Value("region", 120), Value("postalCode", 20),
-                Value("notes", 1000), FormInt(form, "shippingMethodId"), Value("gatewayId", 60));
+                Value("notes", 1000), FormInt(form, "shippingMethodId"), Value("gatewayId", 60),
+                _shop.Layout().Fields.ToDictionary(extra => extra.Key, extra => Value(CheckoutLayout.InputPrefix + extra.Key, extra.MaxLength + 1)));
 
             var cart = await CartFor(http, true);
             var username = SignedInName(http);
@@ -361,6 +411,25 @@ namespace DigiShop
             body.Append("</ul>");
             if (order.Address.Length > 0)
                 body.Append($"<h2>{E(T["digishop.checkout.address"])}</h2><address dir=\"auto\">{E(order.CustomerName)}<br />{E(order.Address)}<br />{E(order.City)} {E(order.Region)} {E(order.PostalCode)}</address>");
+            var extras = await _shop.OrderFieldRowsAsync(order.Number);
+            if (extras.Count > 0)
+            {
+                body.Append($"<h2>{E(T["digishop.order.details"])}</h2><dl class=\"shop-order-fields\">");
+                foreach (var extra in extras)
+                    body.Append($"<dt dir=\"auto\">{E(extra.Label)}</dt><dd dir=\"auto\">{E(extra.Value)}</dd>");
+                body.Append("</dl>");
+            }
+            foreach (var section in _shop.OrderSections())
+            {
+                try
+                {
+                    body.Append(await section.HtmlAsync(order, items));
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    _context.Logger.LogError($"DigiShop: an order section failed for {order.Number}: {ex.Message}");
+                }
+            }
             body.Append("</section><aside class=\"shop-summary\">");
             body.Append(TotalsTable(new Totals(order.Subtotal, order.Discount, order.Shipping, order.Tax, order.Total, null)));
             body.Append($"<a class=\"shop-button shop-button-block shop-button-quiet\" href=\"/shop\">{E(T["digishop.shop.back"])}</a></aside></div>");
@@ -377,6 +446,7 @@ namespace DigiShop
             orderData["address"] = order.Address;
             orderData["city"] = order.City;
             orderData["placed"] = T.Date(order.CreatedAt, "g");
+            orderData["fields"] = Rows(extras, extra => new Dictionary<string, object?> { ["key"] = extra.Key, ["label"] = extra.Label, ["value"] = extra.Value });
             orderData["progress"] = Rows(progress, step => new Dictionary<string, object?> { ["label"] = T[step.Key], ["done"] = step.Done, ["current"] = step.Current });
             orderData["items"] = Rows(items, item => new Dictionary<string, object?>
             {

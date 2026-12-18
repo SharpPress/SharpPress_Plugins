@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
+using DigiShop.Extensions;
 using DigiShop.Payments;
 using Microsoft.Extensions.DependencyInjection;
 using SharpPress.Plugins;
@@ -8,7 +9,7 @@ using SharpPress.Services;
 
 namespace DigiShop
 {
-    public sealed record CheckoutForm(string Name, string Email, string Phone, string Address, string City, string Region, string PostalCode, string Notes, int ShippingMethodId, string GatewayId);
+    public sealed record CheckoutForm(string Name, string Email, string Phone, string Address, string City, string Region, string PostalCode, string Notes, int ShippingMethodId, string GatewayId, IReadOnlyDictionary<string, string>? Extra = null);
 
     public sealed record CartView(IReadOnlyList<PricedLine> Lines, string CouponCode)
     {
@@ -253,12 +254,20 @@ namespace DigiShop
         public static string? AddressProblem(string address, string city)
             => string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(city) ? "digishop.checkout.addressRequired" : null;
 
-        public static string? Validate(CheckoutForm form, bool needsShipping)
+        public CheckoutLayout Layout() => CheckoutLayout.From(_context.Plugins.GetAll<ICheckoutFieldSource>());
+
+        public static string? Validate(CheckoutForm form, bool needsShipping, CheckoutLayout? layout = null)
         {
+            layout ??= CheckoutLayout.Default;
             if (NameProblem(form.Name) is { } nameProblem)
                 return nameProblem;
-            if (string.IsNullOrWhiteSpace(form.Email) || !form.Email.Contains('@') || form.Email.Length > 200)
+            var email = layout.Email == FieldMode.Hidden ? string.Empty : form.Email.Trim();
+            if ((layout.Email == FieldMode.Required || email.Length > 0) && (email.Length == 0 || !email.Contains('@') || email.Length > 200))
                 return "digishop.checkout.emailRequired";
+            if (layout.Phone == FieldMode.Required && string.IsNullOrWhiteSpace(form.Phone))
+                return "digishop.checkout.phoneRequired";
+            if (layout.Problem(form.Extra ?? new Dictionary<string, string>()) is { } fieldProblem)
+                return fieldProblem;
             if (needsShipping && AddressProblem(form.Address, form.City) is { } addressProblem)
                 return addressProblem;
             if (needsShipping && form.ShippingMethodId <= 0)
@@ -277,7 +286,8 @@ namespace DigiShop
                 if (view.Lines.Count == 0)
                     return (null, "digishop.cart.empty");
 
-                var problem = Validate(form, view.NeedsShipping);
+                var layout = Layout();
+                var problem = Validate(form, view.NeedsShipping, layout);
                 if (problem != null)
                     return (null, problem);
 
@@ -302,13 +312,13 @@ namespace DigiShop
                     AccessKey = NewToken(),
                     Username = username,
                     CustomerName = form.Name.Trim(),
-                    Email = form.Email.Trim(),
-                    Phone = form.Phone.Trim(),
+                    Email = layout.Email == FieldMode.Hidden ? string.Empty : form.Email.Trim(),
+                    Phone = layout.Phone == FieldMode.Hidden ? string.Empty : form.Phone.Trim(),
                     Address = form.Address.Trim(),
                     City = form.City.Trim(),
                     Region = form.Region.Trim(),
                     PostalCode = form.PostalCode.Trim(),
-                    Notes = form.Notes.Trim(),
+                    Notes = layout.Notes == FieldMode.Hidden ? string.Empty : form.Notes.Trim(),
                     Currency = Currency,
                     Subtotal = totals.Subtotal,
                     Discount = totals.Discount,
@@ -321,6 +331,13 @@ namespace DigiShop
                     StockReserved = true
                 };
                 await Db.SaveAsync(order);
+
+                foreach (var field in layout.Fields)
+                {
+                    var value = form.Extra?.GetValueOrDefault(field.Key)?.Trim() ?? string.Empty;
+                    if (value.Length > 0)
+                        await Db.SaveAsync(new ShopOrderField { OrderId = order.Id, OrderNumber = order.Number, Key = field.Key, Label = field.Label.Length > 120 ? field.Label[..120] : field.Label, Value = value });
+                }
 
                 foreach (var line in view.Lines)
                 {
@@ -377,6 +394,30 @@ namespace DigiShop
         }
 
         public Task<ShopOrder?> FindOrderAsync(string number) => Db.FindAsync<ShopOrder>(order => order.Number == number);
+
+        public async Task<IReadOnlyList<ShopOrderField>> OrderFieldRowsAsync(string orderNumber)
+            => await Db.WhereAsync<ShopOrderField>(field => field.OrderNumber == orderNumber);
+
+        public async Task<IReadOnlyDictionary<string, string>> OrderFieldsAsync(string orderNumber)
+            => (await OrderFieldRowsAsync(orderNumber)).GroupBy(field => field.Key).ToDictionary(group => group.Key, group => group.First().Value);
+
+        public async Task<IReadOnlyList<Product>> ProductsAsync()
+            => (await Db.GetAllAsync<Product>()).Where(product => product.TrashedAt == null).OrderBy(product => product.Name).ToList();
+
+        public async Task<bool> SetShippingAsync(int productId, bool requiresShipping)
+        {
+            if (await Db.GetAsync<Product>(productId) is not { } product)
+                return false;
+            if (product.RequiresShipping != requiresShipping)
+            {
+                product.RequiresShipping = requiresShipping;
+                await Db.SaveAsync(product);
+                NotifyCatalogChanged();
+            }
+            return true;
+        }
+
+        public IReadOnlyList<IOrderSection> OrderSections() => _context.Plugins.GetAll<IOrderSection>();
 
         public async Task<IReadOnlyList<ShopOrderItem>> OrderItemsAsync(int orderId) => await Db.WhereAsync<ShopOrderItem>(item => item.OrderId == orderId);
 

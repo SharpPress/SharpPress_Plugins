@@ -15,13 +15,13 @@
     {
       "Id": "4",
       "Name": "DigiShop",
-      "Version": "2.5.6",
+      "Version": "2.6.6",
       "Author": "SharpPress Team",
       "Description": "A complete shop: a shop front with deals and best sellers, filters and sorting, product galleries and specifications, cart, checkout, orders, coupons, shipping, tax, and payment gateways from other plugins.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/DigiShop.zip",
       "MinVersion": "2.15.8",
-      "Sha256": "49048DA4E9BFE3C7104C33644511957DDE2EFDEBE8BEB5A9D88E79FAFBA8428C",
+      "Sha256": "52D16C8F38EA0AF99046A13F7346EBE3A3A67DDB0C376F1609063EFEEEC5C5C3",
       "Translations": { "fa": { "Name": "دیجی‌شاپ", "Description": "یک فروشگاه کامل: ویترین با پیشنهادهای ویژه و پرفروش‌ها، فیلتر و مرتب‌سازی، گالری و مشخصات کالا، سبد خرید، تسویه حساب، سفارش‌ها، کد تخفیف، ارسال، مالیات و درگاه‌های پرداخت از افزونه‌های دیگر." } }
     },
     {
@@ -268,6 +268,32 @@
       "Sha256": "20EACE8F35D64D49EEC9E1A12CF4F7F9CBEC87A7D18EABD6AF5346001E742A08",
       "Requires": [ { "Name": "DigiShop", "MinVersion": "2.5.6" } ],
       "Translations": { "fa": { "Name": "اطلاع‌رسانی پیامکی SMS.ir", "Description": "ارسال پیامک به مشتریان دیجی‌شاپ هنگام ثبت سفارش و تغییر وضعیت آن، و خبر دادن سفارش‌های تازه به صاحب فروشگاه، از طریق SMS.ir." } }
+    },
+    {
+      "Id": "25",
+      "Name": "FileStore",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Sell files in DigiShop. Attach files to any product and buyers get signed, time-limited download links once the order is paid. Products without files stay normal shipped products.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/FileStore/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/FileStore/FileStore.zip",
+      "MinVersion": "3.18.13",
+      "Sha256": "79E96DCDDCF5C1BC8746A8B3FCA019F3FABB6B847D4C2BEDF48BA8BC6CEF4734",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.6.6" } ],
+      "Translations": { "fa": { "Name": "فروش فایل", "Description": "فروش فایل در دیجی‌شاپ. به هر محصولی فایل پیوست کنید تا خریداران پس از پرداخت، لینک دانلود امضاشده و زمان‌دار بگیرند. محصولات بدون فایل همان محصولات ارسالی معمولی می‌مانند." } }
+    },
+    {
+      "Id": "26",
+      "Name": "Custom Checkout Fields",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Choose which details DigiShop asks for at checkout: hide or require email, phone and notes, and add your own fields such as a game username. Other plugins can read the answers.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/CustomCheckoutFields/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/CustomCheckoutFields/CustomCheckoutFields.zip",
+      "MinVersion": "3.18.13",
+      "Sha256": "A47D96AC8804A02D1373E87E59D2717FE95CE03B2B685A2942E85D1E0CB0F54E",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.6.6" } ],
+      "Translations": { "fa": { "Name": "فیلدهای سفارشی تسویه حساب", "Description": "انتخاب اطلاعاتی که دیجی‌شاپ هنگام تسویه حساب می‌پرسد: پنهان یا الزامی کردن ایمیل، تلفن و توضیحات، و افزودن فیلدهای خودتان مثل نام کاربری بازی. افزونه‌های دیگر هم می‌توانند پاسخ‌ها را بخوانند." } }
     }
   ]
 }

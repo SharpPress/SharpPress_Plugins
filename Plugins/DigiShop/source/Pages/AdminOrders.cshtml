@@ -30,7 +30,14 @@
             <dt>@t["digishop.common.status"]</dt><dd><span class="badge">@t["digishop.status." + order.Status]</span></dd>
             <dt>@t["digishop.orders.placed"]</dt><dd>@t.Date(order.CreatedAt, "g")</dd>
             <dt>@t["digishop.checkout.name"]</dt><dd dir="auto">@order.CustomerName</dd>
-            <dt>@t["digishop.checkout.email"]</dt><dd dir="ltr">@order.Email</dd>
+            @if (!string.IsNullOrEmpty(order.Email))
+            {
+                <dt>@t["digishop.checkout.email"]</dt><dd dir="ltr">@order.Email</dd>
+            }
+            @foreach (var extra in Model.Fields)
+            {
+                <dt dir="auto">@extra.Label</dt><dd dir="auto">@extra.Value</dd>
+            }
             @if (!string.IsNullOrEmpty(order.Phone))
             {
                 <dt>@t["digishop.checkout.phone"]</dt><dd dir="ltr">@order.Phone</dd>

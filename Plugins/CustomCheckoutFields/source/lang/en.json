@@ -1,0 +1,69 @@
+{
+  "ccf": {
+    "description": "Choose which details DigiShop asks for at checkout: hide or require email, phone and notes, and add your own fields such as a game username. Other plugins can read the answers.",
+    "menu": "Checkout fields",
+    "title": "Checkout fields",
+    "viewCheckout": "View checkout",
+    "saved": "Saved.",
+    "deleted": "Field deleted.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "actions": "Actions",
+    "confirmDelete": "Delete this field? Answers already saved on orders are kept.",
+    "add": "Add a field",
+    "editing": "Edit {label}",
+    "builtIn": {
+      "title": "Standard fields",
+      "help": "Name is always asked. Address is asked only when the cart has something to ship.",
+      "email": "Email",
+      "phone": "Phone",
+      "notes": "Order notes"
+    },
+    "mode": {
+      "required": "Required",
+      "optional": "Optional",
+      "hidden": "Hidden"
+    },
+    "fields": {
+      "title": "Your fields",
+      "help": "Shown at checkout under the phone field. Answers are saved on the order, shown in the order page, and other plugins can read them by the field's key.",
+      "none": "No fields yet."
+    },
+    "field": {
+      "label": "Label",
+      "key": "Key",
+      "keyHelp": "Lower case letters, digits and _, starting with a letter, for example username. Other plugins read the answer by this key. It can't be changed later.",
+      "type": "Type",
+      "status": "Status",
+      "off": "Off",
+      "maxLength": "Longest answer",
+      "pattern": "Pattern",
+      "patternHelp": "Optional regular expression the whole answer must match, for example [A-Za-z0-9_]{3,16} for a Minecraft name.",
+      "help": "Help text",
+      "options": "Choices",
+      "optionsHelp": "For a list field, one choice per line.",
+      "order": "Order",
+      "required": "Required",
+      "active": "Show at checkout"
+    },
+    "type": {
+      "text": "Text",
+      "number": "Number",
+      "email": "Email",
+      "tel": "Phone",
+      "select": "List"
+    },
+    "error": {
+      "key": "The key needs lower case letters, digits or _, must start with a letter, and can't be a standard field name.",
+      "keyTaken": "Another field already uses this key.",
+      "label": "Enter a label of up to 120 characters.",
+      "type": "Choose a type.",
+      "maxLength": "The longest answer must be from 1 to 1000.",
+      "options": "A list field needs at least one choice.",
+      "pattern": "The pattern is not a valid regular expression.",
+      "tooMany": "You can add up to 20 fields."
+    }
+  }
+}

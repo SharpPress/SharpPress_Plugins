@@ -1,0 +1,57 @@
+{
+  "filestore": {
+    "description": "Sell files in DigiShop. Attach files to any product and buyers get download links once the order is paid. Products without files stay normal shipped products.",
+    "menu": "Product files",
+    "uploaded": "{name} was uploaded.",
+    "deleted": "File deleted.",
+    "saved": "Saved.",
+    "settings": {
+      "title": "FileStore",
+      "maxUpload": "Largest upload (MB)",
+      "maxUploadHelp": "The biggest file you can attach. A web server in front of the site, such as nginx, may need its own limit raised too.",
+      "downloadLimit": "Downloads per file",
+      "downloadLimitHelp": "How many times each buyer can download each file. 0 means no limit.",
+      "linkMinutes": "Download link lifetime (minutes)",
+      "linkMinutesHelp": "Download links are signed and stop working after this many minutes. Buyers get fresh links each time they open their order page.",
+      "completeOrders": "Complete file-only orders when paid",
+      "completeOrdersHelp": "When every item in a paid order is a file with nothing to ship, the order is marked completed."
+    },
+    "admin": {
+      "title": "Product files",
+      "products": "Products",
+      "help": "Attach a file to a product to sell it as a download. Buyers see the download links on their order page once it's paid. Files are kept outside the public web folder and are only sent to buyers of that product. Largest upload: {max} MB.",
+      "noProducts": "Add a product in DigiShop first.",
+      "add": "Attach a file",
+      "product": "Product",
+      "file": "File",
+      "fileOnly": "This product is only a file, so don't ask for an address or shipping",
+      "upload": "Upload",
+      "list": "Products and their files",
+      "files": "Files",
+      "kind": "Delivery",
+      "none": "No files",
+      "delete": "Delete",
+      "confirmDelete": "Delete this file? Buyers will no longer be able to download it.",
+      "physical": "Shipped",
+      "digital": "Download only",
+      "makeDigital": "Make download only",
+      "makePhysical": "Make shipped"
+    },
+    "order": {
+      "title": "Your downloads",
+      "locked": "Download links appear here once the order is paid.",
+      "left": "{count} downloads left"
+    },
+    "download": {
+      "closed": "This download isn't available. The order may not be paid yet, or the download limit was reached.",
+      "missing": "This download was not found.",
+      "expired": "This download link has expired or is not valid. Open your order page again to get a new link."
+    },
+    "error": {
+      "product": "Choose a product.",
+      "empty": "Choose a file to upload.",
+      "tooBig": "The file is larger than {max} MB.",
+      "write": "The file could not be saved on the server."
+    }
+  }
+}

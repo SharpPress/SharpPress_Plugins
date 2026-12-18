@@ -54,6 +54,11 @@ namespace DigiShop
                 await db.CreateTableAsync<ProductReview>();
                 await db.CreateIndexAsync<ProductReview>(nameof(ProductReview.ProductId));
             });
+            await db.MigrateAsync(6, async () =>
+            {
+                await db.CreateTableAsync<DigiShop.Extensions.ShopOrderField>();
+                await db.CreateIndexAsync<DigiShop.Extensions.ShopOrderField>(nameof(DigiShop.Extensions.ShopOrderField.OrderNumber));
+            });
 
             var shop = new ShopService(context);
             Shop = shop;

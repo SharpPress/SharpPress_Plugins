@@ -14,6 +14,7 @@ namespace DigiShop.Pages
         public IReadOnlyList<ShopOrder> Orders { get; private set; } = Array.Empty<ShopOrder>();
         public ShopOrder? Order { get; private set; }
         public IReadOnlyList<ShopOrderItem> Items { get; private set; } = Array.Empty<ShopOrderItem>();
+        public IReadOnlyList<DigiShop.Extensions.ShopOrderField> Fields { get; private set; } = Array.Empty<DigiShop.Extensions.ShopOrderField>();
         public OrderStatus? Filter { get; private set; }
         public static readonly string[] OrderTabs = { "details", "items", "status" };
         public string ActiveTab { get; private set; } = "details";
@@ -27,7 +28,10 @@ namespace DigiShop.Pages
             {
                 Order = await Shop.FindOrderAsync(number);
                 if (Order != null)
+                {
                     Items = await Shop.OrderItemsAsync(Order.Id);
+                    Fields = await Shop.OrderFieldRowsAsync(Order.Number);
+                }
             }
 
             ActiveTab = AdminTabs.Pick(tab, "details", OrderTabs);

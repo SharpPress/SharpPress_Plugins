@@ -59,9 +59,20 @@ public class MyGateway : IPaymentGateway
 - `StartAsync` gets the order number, amount, currency, customer, a `ReturnUrl` for the shopper and a `NotifyUrl` for server-to-server calls. Return `PaymentStart.Redirect(url)` to send the shopper to the provider, or `PaymentStart.Done(result)` when no redirect is needed (for example cash on delivery).
 - `CompleteAsync` is called when the shopper comes back to `ReturnUrl` or the provider calls `NotifyUrl`. `callback.Values` holds the query and form values, and `callback.Amount` is the order total from the database. Always verify the provider's answer (signature or a call to its API) before returning `PaymentResult.Paid`.
 - `IsAvailable(request)` can hide the gateway, for example for an unsupported currency.
-- Other plugins can use `context.Plugins.Get<IShop>()` to read orders, mark them paid or change their status, and can listen to `OrderPlacedEvent` and `OrderPaidEvent`.
+- Other plugins can use `context.Plugins.Get<IShop>()` to read orders, mark them paid or change their status, and can listen to `OrderPlacedEvent`, `OrderPaidEvent` and `OrderStatusChangedEvent`.
 
 `Plugins/DigiShopTestGateway` is a complete example.
+
+## Extending checkout and orders
+
+Other plugins can change what checkout asks and add to the order page. The types are in `DigiShop.Extensions`.
+
+- **Checkout fields:** provide an `ICheckoutFieldSource` with `context.Plugins.Provide<ICheckoutFieldSource>(source)`. `Mode("email" | "phone" | "notes")` returns `Required`, `Optional`, `Hidden`, or `null` to keep the default. `Fields` lists extra fields (`CheckoutField`: key, label, type `text`, `number`, `email`, `tel` or `select`, required, longest answer, pattern, help, choices). DigiShop shows them, checks them, and saves the answers on the order. The Custom Checkout Fields plugin is built on this.
+- **Reading answers:** `IShop.OrderFieldsAsync(orderNumber)` returns the answers by key, for example to give a game rank to the `username` typed at checkout when `OrderPaidEvent` arrives. `OrderStatusChangedEvent` fires whenever an order's status changes.
+- **Order page sections:** provide an `IOrderSection`. Its `HtmlAsync(order, items)` HTML is added under the items on the customer's order page. FileStore uses it for download links.
+- **Products:** `IShop.ProductsAsync()` lists products, and `IShop.SetShippingAsync(productId, requiresShipping)` changes whether a product needs shipping.
+
+Themes that replace the checkout page get `extraFields`, `emailMode`, `phoneMode` and `notesMode` in the page data. Extra inputs are named `f-<key>`. The order page data has `fields`.
 
 ## Replacing pages in a theme
 

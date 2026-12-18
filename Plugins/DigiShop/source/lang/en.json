@@ -72,7 +72,7 @@
       "shipping": "Shipping method", "payment": "Payment", "notes": "Order notes (optional)",
       "place": "Place order", "noShipping": "No shipping method is available yet. Please contact the shop.",
       "noGateway": "No payment method is available yet. Please contact the shop.",
-      "nameRequired": "Enter your name.", "emailRequired": "Enter a valid email address.",
+      "nameRequired": "Enter your name.", "emailRequired": "Enter a valid email address.", "phoneRequired": "Enter your phone number.", "fieldInvalid": "Check the {field} field.",
       "addressRequired": "Enter your street address and city.",
       "shippingRequired": "Choose a shipping method.", "gatewayRequired": "Choose a payment method.",
       "fixField": "Go to the field",
@@ -149,7 +149,7 @@
       "inAccount": "See this order in your account"
     },
     "order": {
-      "title": "Order {number}", "notFound": "Order not found",
+      "title": "Order {number}", "notFound": "Order not found", "details": "Order details",
       "failedHelp": "The payment didn't go through. Contact the shop if money was taken.",
       "placedOn": "Placed {date}", "progress": "Order progress", "items": "Items"
     },

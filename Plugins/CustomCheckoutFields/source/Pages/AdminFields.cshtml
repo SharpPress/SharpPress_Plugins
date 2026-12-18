@@ -1,0 +1,136 @@
+@page "/admin/shop/checkout-fields"
+@model CustomCheckoutFields.Pages.AdminFieldsModel
+@using DigiShop.Extensions
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["ccf.title"];
+    var built = Model.Store.BuiltIns;
+    var edit = Model.Editing;
+    var modes = new[] { FieldMode.Required, FieldMode.Optional, FieldMode.Hidden };
+}
+
+<header class="page-header">
+    <h1>@t["ccf.title"]</h1>
+    <a href="/shop/checkout" class="btn" target="_blank" rel="noopener" hx-boost="false">@t["ccf.viewCheckout"]</a>
+</header>
+
+<section class="card">
+    <h2>@t["ccf.builtIn.title"]</h2>
+    <p class="help">@t["ccf.builtIn.help"]</p>
+    <form method="post" asp-page-handler="BuiltIns" class="form-grid">
+        @foreach (var (name, current) in new[] { ("email", built.Email), ("phone", built.Phone), ("notes", built.Notes) })
+        {
+            <div class="form-group">
+                <label for="ccf-@name">@t["ccf.builtIn." + name]</label>
+                <select id="ccf-@name" name="@name">
+                    @foreach (var mode in modes.Where(mode => name != "notes" || mode != FieldMode.Required))
+                    {
+                        <option value="@mode" selected="@(mode == current)">@t["ccf.mode." + mode.ToString().ToLowerInvariant()]</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["ccf.save"]</button></div>
+    </form>
+</section>
+
+<section class="card">
+    <h2>@t["ccf.fields.title"]</h2>
+    <p class="help">@t["ccf.fields.help"]</p>
+    @if (Model.Store.All.Count == 0)
+    {
+        <div class="empty"><p>@t["ccf.fields.none"]</p></div>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="table-stack">
+                <thead>
+                    <tr>
+                        <th scope="col">@t["ccf.field.label"]</th>
+                        <th scope="col">@t["ccf.field.key"]</th>
+                        <th scope="col">@t["ccf.field.type"]</th>
+                        <th scope="col">@t["ccf.field.status"]</th>
+                        <th scope="col">@t["ccf.actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Store.All)
+                    {
+                        <tr>
+                            <td class="cell-title" data-label="@t["ccf.field.label"]" dir="auto">@row.Label</td>
+                            <td data-label="@t["ccf.field.key"]"><code dir="ltr">@row.Key</code></td>
+                            <td data-label="@t["ccf.field.type"]">@t["ccf.type." + row.Type]</td>
+                            <td data-label="@t["ccf.field.status"]">@(row.IsActive ? (row.Required ? t["ccf.mode.required"] : t["ccf.mode.optional"]) : t["ccf.field.off"])</td>
+                            <td data-label="@t["ccf.actions"]">
+                                <a class="btn btn-sm" href="@CustomCheckoutFields.FieldStore.AdminUrl?edit=@row.Id">@t["ccf.edit"]</a>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id" data-confirm="@t["ccf.confirmDelete"]" style="display:inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">@t["ccf.delete"]</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="card" id="ccf-form">
+    <h2>@(edit == null ? t["ccf.add"] : t.Get("ccf.editing", new { label = edit.Label }))</h2>
+    <form method="post" asp-page-handler="Field" asp-route-id="@(edit?.Id ?? 0)" class="form-grid">
+        <div class="form-group">
+            <label for="ccf-label">@t["ccf.field.label"]</label>
+            <input id="ccf-label" name="label" value="@edit?.Label" maxlength="120" required dir="auto" />
+        </div>
+        <div class="form-group">
+            <label for="ccf-key">@t["ccf.field.key"]</label>
+            <input id="ccf-key" name="key" value="@edit?.Key" maxlength="40" pattern="[a-z][a-z0-9_]{0,39}" required dir="ltr" disabled="@(edit != null)" aria-describedby="ccf-key-help" />
+            <p class="help" id="ccf-key-help">@t["ccf.field.keyHelp"]</p>
+        </div>
+        <div class="form-group">
+            <label for="ccf-type">@t["ccf.field.type"]</label>
+            <select id="ccf-type" name="type">
+                @foreach (var type in CheckoutLayout.Types)
+                {
+                    <option value="@type" selected="@((edit?.Type ?? "text") == type)">@t["ccf.type." + type]</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="ccf-max">@t["ccf.field.maxLength"]</label>
+            <input id="ccf-max" name="maxLength" type="number" min="1" max="1000" value="@(edit?.MaxLength ?? 100)" />
+        </div>
+        <div class="form-group">
+            <label for="ccf-pattern">@t["ccf.field.pattern"]</label>
+            <input id="ccf-pattern" name="pattern" value="@edit?.Pattern" maxlength="300" dir="ltr" aria-describedby="ccf-pattern-help" />
+            <p class="help" id="ccf-pattern-help">@t["ccf.field.patternHelp"]</p>
+        </div>
+        <div class="form-group">
+            <label for="ccf-help">@t["ccf.field.help"]</label>
+            <input id="ccf-help" name="help" value="@edit?.Help" maxlength="300" dir="auto" />
+        </div>
+        <div class="form-group">
+            <label for="ccf-options">@t["ccf.field.options"]</label>
+            <textarea id="ccf-options" name="options" rows="4" dir="auto" aria-describedby="ccf-options-help">@edit?.Options</textarea>
+            <p class="help" id="ccf-options-help">@t["ccf.field.optionsHelp"]</p>
+        </div>
+        <div class="form-group">
+            <label for="ccf-order">@t["ccf.field.order"]</label>
+            <input id="ccf-order" name="sortOrder" type="number" value="@(edit?.SortOrder ?? Model.Store.All.Count)" />
+        </div>
+        <label class="check"><input type="checkbox" name="required" value="true" checked="@(edit?.Required ?? false)" /> @t["ccf.field.required"]</label>
+        @if (edit != null)
+        {
+            <label class="check"><input type="checkbox" name="isActive" value="true" checked="@edit.IsActive" /> @t["ccf.field.active"]</label>
+        }
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@t["ccf.save"]</button>
+            @if (edit != null)
+            {
+                <a class="btn" href="@CustomCheckoutFields.FieldStore.AdminUrl">@t["ccf.cancel"]</a>
+            }
+        </div>
+    </form>
+</section>

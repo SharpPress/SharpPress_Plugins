@@ -1,0 +1,89 @@
+@page "/admin/shop/files"
+@model FileStore.Pages.AdminFilesModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["filestore.admin.title"];
+}
+
+<header class="page-header">
+    <h1>@t["filestore.admin.title"]</h1>
+    <a href="/admin/shop/products" class="btn">@t["filestore.admin.products"]</a>
+</header>
+
+<p class="help">@t.Get("filestore.admin.help", new { max = Model.Files.Settings.MaxUploadMb })</p>
+
+@if (Model.Products.Count == 0)
+{
+    <div class="empty"><p>@t["filestore.admin.noProducts"]</p></div>
+}
+else
+{
+    <section class="card">
+        <h2>@t["filestore.admin.add"]</h2>
+        <form method="post" asp-page-handler="Upload" enctype="multipart/form-data" class="form-grid">
+            <div class="form-group">
+                <label for="fs-product">@t["filestore.admin.product"]</label>
+                <select id="fs-product" name="productId" required>
+                    @foreach (var product in Model.Products)
+                    {
+                        <option value="@product.Id">@product.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="fs-file">@t["filestore.admin.file"]</label>
+                <input id="fs-file" name="upload" type="file" required />
+            </div>
+            <label class="check"><input type="checkbox" name="fileOnly" value="true" checked /> @t["filestore.admin.fileOnly"]</label>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">@t["filestore.admin.upload"]</button></div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>@t["filestore.admin.list"]</h2>
+        <div class="table-container">
+            <table class="table-stack">
+                <thead>
+                    <tr>
+                        <th scope="col">@t["filestore.admin.product"]</th>
+                        <th scope="col">@t["filestore.admin.files"]</th>
+                        <th scope="col">@t["filestore.admin.kind"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        var files = Model.ByProduct[product.Id].ToList();
+                        <tr>
+                            <td class="cell-title" data-label="@t["filestore.admin.product"]" dir="auto">@product.Name</td>
+                            <td data-label="@t["filestore.admin.files"]">
+                                @if (files.Count == 0)
+                                {
+                                    <span class="muted">@t["filestore.admin.none"]</span>
+                                }
+                                <ul class="plain-list">
+                                    @foreach (var file in files)
+                                    {
+                                        <li>
+                                            <span dir="auto">@file.FileName</span> <small>@FileStore.FileShop.Size(file.Size)</small>
+                                            <form method="post" asp-page-handler="Delete" asp-route-id="@file.Id" data-confirm="@t["filestore.admin.confirmDelete"]" style="display:inline">
+                                                <button type="submit" class="btn btn-sm btn-danger">@t["filestore.admin.delete"]</button>
+                                            </form>
+                                        </li>
+                                    }
+                                </ul>
+                            </td>
+                            <td data-label="@t["filestore.admin.kind"]">
+                                <form method="post" asp-page-handler="Shipping" asp-route-productId="@product.Id" asp-route-requiresShipping="@(!product.RequiresShipping)" style="display:inline">
+                                    <span>@(product.RequiresShipping ? t["filestore.admin.physical"] : t["filestore.admin.digital"])</span>
+                                    <button type="submit" class="btn btn-sm">@(product.RequiresShipping ? t["filestore.admin.makeDigital"] : t["filestore.admin.makePhysical"])</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
