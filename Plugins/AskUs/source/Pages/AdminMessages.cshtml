@@ -19,11 +19,6 @@
     <h1>@t["askus.admin.title"]</h1>
 </header>
 
-@if (!string.IsNullOrEmpty(Model.Flash))
-{
-    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
-}
-
 <nav class="filters askus-tabs" aria-label="@t["askus.admin.title"]">
     <a class="btn" href="?status=all" @(status == "all" ? "aria-current=page" : "")>@t["askus.admin.all"]</a>
     <a class="btn" href="?status=unread" @(status == "unread" ? "aria-current=page" : "")>@t["askus.admin.filterUnread"]</a>

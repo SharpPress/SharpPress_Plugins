@@ -24,14 +24,6 @@
     </form>
 </header>
 
-@if (!string.IsNullOrEmpty(Model.Flash))
-{
-    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
-}
-@if (!string.IsNullOrEmpty(Model.FlashError))
-{
-    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
-}
 
 <h2>@t["backupkeeper.admin.files"]</h2>
 @if (Model.Files.Count == 0)

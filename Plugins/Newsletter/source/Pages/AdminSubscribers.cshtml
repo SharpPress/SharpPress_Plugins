@@ -20,10 +20,6 @@
     <p class="field-help">@t.Get("newsletter.admin.summary", new { confirmed = Model.ConfirmedCount, pending = Model.PendingCount })</p>
 </header>
 
-@if (!string.IsNullOrEmpty(Model.Flash))
-{
-    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
-}
 
 <nav class="filters nl-tabs" aria-label="@t["newsletter.admin.title"]">
     <a class="btn" href="?status=all" @(status == "all" ? "aria-current=page" : "")>@t["newsletter.admin.all"]</a>

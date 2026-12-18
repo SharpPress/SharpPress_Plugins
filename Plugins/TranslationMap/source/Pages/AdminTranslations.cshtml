@@ -24,14 +24,6 @@
     </div>
 </header>
 
-@if (!string.IsNullOrEmpty(Model.Flash))
-{
-    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
-}
-@if (!string.IsNullOrEmpty(Model.FlashError))
-{
-    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
-}
 
 @if (Model.Posts.Count == 0)
 {

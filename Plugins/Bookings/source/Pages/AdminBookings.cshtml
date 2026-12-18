@@ -13,14 +13,6 @@
     <a href="/book" class="btn" target="_blank" rel="noopener" hx-boost="false">@t["bookings.admin.viewPage"]</a>
 </header>
 
-@if (!string.IsNullOrEmpty(Model.Flash))
-{
-    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
-}
-@if (!string.IsNullOrEmpty(Model.FlashError))
-{
-    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
-}
 
 <nav class="tabs" aria-label="@t["bookings.admin.title"]">
     @foreach (var name in Bookings.Pages.AdminBookingsModel.Tabs)

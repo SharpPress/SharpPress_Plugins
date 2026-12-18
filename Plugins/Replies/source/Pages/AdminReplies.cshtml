@@ -26,10 +26,6 @@
     </div>
 </header>
 
-@if (!string.IsNullOrEmpty(Model.Flash))
-{
-    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
-}
 
 <nav class="filters rv-tabs" aria-label="@t["replies.admin.title"]">
     <a class="btn" href="?status=pending" @(Model.Filter == "pending" ? "aria-current=page" : "")>@t["replies.admin.pending"] (@Model.PendingCount)</a>

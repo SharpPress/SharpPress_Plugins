@@ -29,14 +29,6 @@
     </div>
 </header>
 
-@if (!string.IsNullOrEmpty(Model.Flash))
-{
-    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
-}
-@if (!string.IsNullOrEmpty(Model.FlashError))
-{
-    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
-}
 
 <section class="card" aria-labelledby="dt-add-title">
     <h2 id="dt-add-title" class="card-title">@t["detour.admin.add"]</h2>

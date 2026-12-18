@@ -28,14 +28,6 @@
     </div>
 </header>
 
-@if (!string.IsNullOrEmpty(Model.Flash))
-{
-    <div class="sp-notice sp-notice-success" role="status"><p>@Model.Flash</p></div>
-}
-@if (!string.IsNullOrEmpty(Model.FlashError))
-{
-    <div class="sp-notice sp-notice-error" role="alert"><p>@Model.FlashError</p></div>
-}
 
 <section class="lw-stats" aria-label="@t["linkwatch.admin.title"]">
     <div class="card lw-stat">
