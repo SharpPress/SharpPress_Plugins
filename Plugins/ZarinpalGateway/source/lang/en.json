@@ -1,0 +1,27 @@
+{
+  "zarinpal": {
+    "description": "Take card payments in DigiShop through Zarinpal, with a sandbox mode for testing.",
+    "name": "Zarinpal",
+    "nameSandbox": "Zarinpal (sandbox, no real money)",
+    "help": "Pay with any Shetab bank card through Zarinpal.",
+    "orderDescription": "Order {order}",
+    "currency": "Zarinpal only takes payments in Rial or Toman.",
+    "refused": "Zarinpal refused the payment (code {code}): {message}",
+    "unreachable": "Zarinpal could not be reached: {error}",
+    "missing": "Zarinpal did not send the payment details back.",
+    "cancelled": "The payment was cancelled or did not go through.",
+    "paid": "Paid through Zarinpal, reference {reference}.",
+    "alreadyVerified": "Zarinpal says this payment was already confirmed before, so it was not counted again. Check the payment in your Zarinpal panel.",
+    "settings": {
+      "title": "Zarinpal",
+      "groups": {
+        "account": "Account",
+        "testing": "Testing"
+      },
+      "merchantId": "Merchant ID",
+      "merchantIdHelp": "The 36 character merchant code from your Zarinpal panel. The site address registered there must match this site.",
+      "sandbox": "Sandbox mode",
+      "sandboxHelp": "Sends payments to Zarinpal's test server. No money moves and every payment can be marked as paid, so turn this off before the shop goes live. The merchant ID is not needed while this is on."
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parspal": {
+    "description": "Take card payments in DigiShop through ParsPal, with a sandbox mode for testing.",
+    "name": "ParsPal",
+    "nameSandbox": "ParsPal (sandbox, no real money)",
+    "help": "Pay with any Shetab bank card through ParsPal.",
+    "orderDescription": "Order {order}",
+    "currency": "ParsPal only takes payments in Rial or Toman.",
+    "refused": "ParsPal refused the payment ({code}): {message}",
+    "unreachable": "ParsPal could not be reached: {error}",
+    "missing": "ParsPal did not send the payment receipt back.",
+    "notPaid": "The payment was cancelled or did not go through (ParsPal status {status}).",
+    "mismatch": "ParsPal says the amount paid does not match this order's total, so it was not counted.",
+    "paid": "Paid through ParsPal, receipt {reference}.",
+    "alreadyVerified": "ParsPal says this receipt was already confirmed before, so it was not counted again. Check the payment in your ParsPal panel.",
+    "settings": {
+      "title": "ParsPal",
+      "groups": {
+        "account": "Account",
+        "testing": "Testing"
+      },
+      "apiKey": "API key",
+      "apiKeyHelp": "The 32 character API key of your gateway from the ParsPal panel. The domain registered for the gateway must be this site.",
+      "sandbox": "Sandbox mode",
+      "sandboxHelp": "Sends payments to ParsPal's test server with its test key. No money moves and every payment can be marked as paid, so turn this off before the shop goes live. The API key is not needed while this is on."
+    }
+  }
+}

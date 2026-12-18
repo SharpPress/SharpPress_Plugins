@@ -216,6 +216,45 @@
       "MinVersion": "3.17.12",
       "Sha256": "6FA5C4598D1AF0CCD5A55BE8E276C4760C9F7A30F847845B0529EE95E9EAE874",
       "Translations": { "fa": { "Name": "محافظ هرزنامه", "Description": "جلوی هرزنامه را در فرم‌های تماس، خبرنامه، دیدگاه، نقد، ثبت‌نام و نوبت‌دهی می‌گیرد: فیلد تله‌ی پنهان، بررسی زمان، محدودیت پیوند و واژه، و محدودیت برای هر بازدیدکننده. از هیچ سرویس بیرونی استفاده نمی‌شود." } }
+    },
+    {
+      "Id": "21",
+      "Name": "Zarinpal Gateway",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Take card payments in DigiShop through Zarinpal, with a sandbox mode for testing.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ZarinpalGateway/icon.png",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ZarinpalGateway/ZarinpalGateway.zip",
+      "MinVersion": "3.18.13",
+      "Sha256": "9E7626B732552C7988296765AE02835BE79594004DF5925F28836A41BBE892AC",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.1.1" } ],
+      "Translations": { "fa": { "Name": "درگاه زرین‌پال", "Description": "دریافت پرداخت کارتی در دیجی‌شاپ با زرین‌پال، همراه با حالت سندباکس برای آزمایش." } }
+    },
+    {
+      "Id": "22",
+      "Name": "Zibal Gateway",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Take card payments in DigiShop through Zibal, with a sandbox mode for testing.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ZibalGateway/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ZibalGateway/ZibalGateway.zip",
+      "MinVersion": "3.18.13",
+      "Sha256": "6D74863C013459058E41BE9E5B4F6B9E92F82093DF5831DDB9B322EF477825BF",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.1.1" } ],
+      "Translations": { "fa": { "Name": "درگاه زیبال", "Description": "دریافت پرداخت کارتی در دیجی‌شاپ با زیبال، همراه با حالت سندباکس برای آزمایش." } }
+    },
+    {
+      "Id": "23",
+      "Name": "ParsPal Gateway",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Take card payments in DigiShop through ParsPal, with a sandbox mode for testing.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ParsPalGateway/icon.png",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ParsPalGateway/ParsPalGateway.zip",
+      "MinVersion": "3.18.13",
+      "Sha256": "5FB0C9F3546ED53C7C5546C95365CA91984DB92690E641FC3506BC562BF7E894",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.1.1" } ],
+      "Translations": { "fa": { "Name": "درگاه پارس‌پال", "Description": "دریافت پرداخت کارتی در دیجی‌شاپ با پارس‌پال، همراه با حالت سندباکس برای آزمایش." } }
     }
   ]
 }

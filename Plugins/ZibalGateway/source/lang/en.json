@@ -1,0 +1,28 @@
+{
+  "zibal": {
+    "description": "Take card payments in DigiShop through Zibal, with a sandbox mode for testing.",
+    "name": "Zibal",
+    "nameSandbox": "Zibal (sandbox, no real money)",
+    "help": "Pay with any Shetab bank card through Zibal.",
+    "orderDescription": "Order {order}",
+    "currency": "Zibal only takes payments in Rial or Toman.",
+    "refused": "Zibal refused the payment (code {code}): {message}",
+    "unreachable": "Zibal could not be reached: {error}",
+    "missing": "Zibal did not send the payment details back.",
+    "notPaid": "The payment was cancelled or did not go through (Zibal status {status}).",
+    "mismatch": "Zibal confirmed a payment that does not match this order's number or total, so it was not counted.",
+    "paid": "Paid through Zibal, reference {reference}.",
+    "alreadyVerified": "Zibal says this payment was already confirmed before, so it was not counted again. Check the payment in your Zibal panel.",
+    "settings": {
+      "title": "Zibal",
+      "groups": {
+        "account": "Account",
+        "testing": "Testing"
+      },
+      "merchant": "Merchant",
+      "merchantHelp": "The merchant code of the gateway in your Zibal panel. The website registered for the gateway must be this site.",
+      "sandbox": "Sandbox mode",
+      "sandboxHelp": "Uses Zibal's test merchant. No money moves and every payment can be marked as paid, so turn this off before the shop goes live. The merchant is not needed while this is on."
+    }
+  }
+}
