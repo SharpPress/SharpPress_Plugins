@@ -403,11 +403,13 @@ namespace DigiShop
                     await Db.SaveAsync(order);
                     await MailStatusAsync(order, OrderStatus.Paid);
                     await _context.Events.PublishAsync(new OrderPaidEvent(order.Number, order.Total, order.Currency, gatewayId));
+                    await PublishStatusAsync(order);
                     return true;
                 case PaymentStatus.Failed or PaymentStatus.Cancelled when order.Status == OrderStatus.Pending:
                     order.Status = OrderStatus.Failed;
                     await ReleaseStockAsync(order);
                     await Db.SaveAsync(order);
+                    await PublishStatusAsync(order);
                     return true;
                 default:
                     await Db.SaveAsync(order);
@@ -437,9 +439,15 @@ namespace DigiShop
             await CountSalesAsync(order);
             await Db.SaveAsync(order);
             if (changed)
+            {
                 await MailStatusAsync(order, status);
+                await PublishStatusAsync(order);
+            }
             return true;
         }
+
+        private async Task PublishStatusAsync(ShopOrder order)
+            => await _context.Events.PublishAsync(new OrderStatusChangedEvent(order.Number, order.Status, order.Total, order.Currency));
 
         public string SiteUrl { get; private set; } = string.Empty;
 
@@ -541,5 +549,21 @@ namespace DigiShop
         public decimal Total { get; }
         public string Currency { get; }
         public string GatewayId { get; }
+    }
+
+    public sealed class OrderStatusChangedEvent : SharpPress.Events.BaseEvent
+    {
+        public OrderStatusChangedEvent(string number, OrderStatus status, decimal total, string currency)
+        {
+            Number = number;
+            Status = status;
+            Total = total;
+            Currency = currency;
+        }
+
+        public string Number { get; }
+        public OrderStatus Status { get; }
+        public decimal Total { get; }
+        public string Currency { get; }
     }
 }

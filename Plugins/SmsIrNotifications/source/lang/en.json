@@ -1,0 +1,34 @@
+{
+  "smsir": {
+    "description": "Text DigiShop customers when they place an order and when its status changes, and alert the shop owner about new orders, through SMS.ir.",
+    "status": {
+      "pending": "Waiting for payment",
+      "paid": "Paid",
+      "processing": "Being prepared",
+      "shipped": "Shipped",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "failed": "Payment failed"
+    },
+    "settings": {
+      "title": "SMS.ir",
+      "groups": {
+        "account": "Account",
+        "customers": "Customer texts",
+        "owner": "Owner alerts"
+      },
+      "apiKey": "API key",
+      "apiKeyHelp": "The API key from the Developers section of your SMS.ir panel. A sandbox key from the panel also works for testing.",
+      "customerTemplate": "Customer template ID",
+      "customerTemplateHelp": "ID of an approved SMS.ir template with #ORDER#, #STATUS# and #NAME#. Leave 0 to send no customer texts.",
+      "notifyPlaced": "Text the customer when an order is placed",
+      "notifyStatus": "Text the customer when the order status changes",
+      "notifyStatusHelp": "Sent for paid, failed and every status you set in the orders page.",
+      "ownerMobile": "Owner mobile",
+      "ownerMobileHelp": "The mobile number that gets an alert for each new order, for example 09121234567.",
+      "ownerTemplate": "Owner template ID",
+      "ownerTemplateHelp": "ID of an approved SMS.ir template with #ORDER#, #AMOUNT# and #NAME#. Leave 0 to send no owner alerts."
+    }
+  }
+}

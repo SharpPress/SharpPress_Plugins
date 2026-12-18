@@ -15,13 +15,13 @@
     {
       "Id": "4",
       "Name": "DigiShop",
-      "Version": "2.4.6",
+      "Version": "2.5.6",
       "Author": "SharpPress Team",
       "Description": "A complete shop: a shop front with deals and best sellers, filters and sorting, product galleries and specifications, cart, checkout, orders, coupons, shipping, tax, and payment gateways from other plugins.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/DigiShop.zip",
       "MinVersion": "2.15.8",
-      "Sha256": "D711C740925941DD5BE54660AB5892236B9BB2411F644B7841E294D7CBA7798B",
+      "Sha256": "49048DA4E9BFE3C7104C33644511957DDE2EFDEBE8BEB5A9D88E79FAFBA8428C",
       "Translations": { "fa": { "Name": "دیجی‌شاپ", "Description": "یک فروشگاه کامل: ویترین با پیشنهادهای ویژه و پرفروش‌ها، فیلتر و مرتب‌سازی، گالری و مشخصات کالا، سبد خرید، تسویه حساب، سفارش‌ها، کد تخفیف، ارسال، مالیات و درگاه‌های پرداخت از افزونه‌های دیگر." } }
     },
     {
@@ -255,6 +255,19 @@
       "Sha256": "485F6E093FF01C151312A7C51C886CFEE40D3A2BA8A3E27FD7D484070B317967",
       "Requires": [ { "Name": "DigiShop", "MinVersion": "2.1.1" } ],
       "Translations": { "fa": { "Name": "درگاه پارس‌پال", "Description": "دریافت پرداخت کارتی در دیجی‌شاپ با پارس‌پال، همراه با حالت سندباکس برای آزمایش." } }
+    },
+    {
+      "Id": "24",
+      "Name": "SMS.ir Notifications",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Text DigiShop customers when they place an order and when its status changes, and alert the shop owner about new orders, through SMS.ir.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/SmsIrNotifications/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/SmsIrNotifications/SmsIrNotifications.zip",
+      "MinVersion": "3.18.13",
+      "Sha256": "20EACE8F35D64D49EEC9E1A12CF4F7F9CBEC87A7D18EABD6AF5346001E742A08",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.5.6" } ],
+      "Translations": { "fa": { "Name": "اطلاع‌رسانی پیامکی SMS.ir", "Description": "ارسال پیامک به مشتریان دیجی‌شاپ هنگام ثبت سفارش و تغییر وضعیت آن، و خبر دادن سفارش‌های تازه به صاحب فروشگاه، از طریق SMS.ir." } }
     }
   ]
 }
