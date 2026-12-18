@@ -39,6 +39,10 @@
             <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=variants" data-tab="variants" aria-current="@(Model.ActiveTab == "variants" ? "page" : null)">@t["digishop.products.variants"]</a>
             <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=gallery" data-tab="gallery" aria-current="@(Model.ActiveTab == "gallery" ? "page" : null)">@t["digishop.products.gallery"]</a>
             <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=specs" data-tab="specs" aria-current="@(Model.ActiveTab == "specs" ? "page" : null)">@t["digishop.products.specs"]</a>
+            @foreach (var extra in Model.Sections)
+            {
+                <a class="tab" href="/admin/shop/products?@editorQuery&amp;tab=@extra.Tab" data-tab="@extra.Tab" aria-current="@(Model.ActiveTab == extra.Tab ? "page" : null)">@extra.Title</a>
+            }
         </nav>
         <div data-tab-panel="details" hidden="@(Model.ActiveTab != "details")">
         <div class="field-row">
@@ -200,6 +204,14 @@
                 </table>
             </div>
         </fieldset>
+
+        @foreach (var extra in Model.Sections)
+        {
+            <fieldset class="customize-group" data-tab-panel="@extra.Tab" hidden="@(Model.ActiveTab != extra.Tab)">
+                <legend>@extra.Title</legend>
+                @Html.Raw(extra.Html)
+            </fieldset>
+        }
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">@t["digishop.products.save"]</button>

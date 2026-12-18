@@ -94,6 +94,24 @@ namespace DigiShop.Tests
             => Assert.Equal(expected, CheckoutLayout.Accepts(new CheckoutField("k", "K", type, MaxLength: 6 + (type == "tel" ? 10 : 0)), value));
 
         [Fact]
+        public void Product_fields_are_asked_only_for_their_products()
+        {
+            var source = new Source();
+            source.List.Add(new CheckoutField("player", "Player", Required: true, ProductIds: new[] { 5, 7 }));
+            source.List.Add(new CheckoutField("note", "Note"));
+            var layout = CheckoutLayout.From(new[] { source });
+
+            Assert.Equal(new[] { "note" }, layout.ForCart(new[] { 1, 2 }).Fields.Select(field => field.Key));
+            Assert.Null(ShopService.Validate(Form(extra: new()), false, layout.ForCart(new[] { 1 })));
+            var ranked = layout.ForCart(new[] { 1, 7 });
+            Assert.Equal(new[] { "player", "note" }, ranked.Fields.Select(field => field.Key));
+            Assert.Equal("field:player", ShopService.Validate(Form(extra: new()), false, ranked));
+
+            var plain = CheckoutLayout.From(new[] { new Source() });
+            Assert.Same(plain, plain.ForCart(new[] { 1 }));
+        }
+
+        [Fact]
         public void A_broken_pattern_refuses_instead_of_throwing()
             => Assert.False(CheckoutLayout.Accepts(new CheckoutField("k", "K", Pattern: "(["), "x"));
     }

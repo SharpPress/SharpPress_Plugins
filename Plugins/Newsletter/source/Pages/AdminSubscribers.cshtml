@@ -59,7 +59,7 @@ else
                                 <span class="badge badge-warning">@t["newsletter.admin.pending"]</span>
                             }
                         </td>
-                        <td class="nl-date" data-label="@t["newsletter.admin.subscribed"]">@t.Date(SharpPress.Localization.SiteTime.ToSite(subscriber.CreatedAt), "g")</td>
+                        <td class="nl-date" data-label="@t["newsletter.admin.subscribed"]">@t.Date(subscriber.CreatedAt, "g")</td>
                         <td data-label="@t["newsletter.admin.actions"]">
                             <form method="post" asp-page-handler="Remove" asp-route-id="@subscriber.Id" asp-route-status="@status" class="nl-inline nl-actions"
                                   onsubmit="return confirm('@t["newsletter.admin.confirmRemove"]');">

@@ -67,7 +67,7 @@ else
                             <span class="badge @(item.Comment.Status == Replies.CommentStatus.Approved ? "badge-success" : item.Comment.Status == Replies.CommentStatus.Spam ? "badge-danger" : "badge-warning")">@t["replies.admin.status." + item.Comment.Status.ToString().ToLowerInvariant()]</span>
                         </td>
                         <td data-label="@t["replies.admin.post"]">@LtrStart@item.PostTitle@LtrEnd</td>
-                        <td class="rv-nowrap" data-label="@t["replies.admin.when"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(item.Comment.CreatedAt), "g")</td>
+                        <td class="rv-nowrap" data-label="@t["replies.admin.when"]" dir="ltr">@t.Date(item.Comment.CreatedAt, "g")</td>
                         <td data-label="@t["replies.admin.actions"]">
                             <div class="rv-actions">
                                 @if (item.Comment.Status != Replies.CommentStatus.Approved)

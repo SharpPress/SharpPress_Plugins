@@ -40,7 +40,7 @@ namespace DigiShop
             var chosenGateway = gateways.FirstOrDefault(gateway => gateway.Id == values?.GatewayId) ?? gateways.FirstOrDefault();
             var totals = await _shop.TotalsAsync(view, chosenMethod?.Id ?? 0);
             var signedIn = http.User.Identity?.IsAuthenticated == true ? http.User.Identity.Name ?? string.Empty : string.Empty;
-            var layout = _shop.Layout();
+            var layout = _shop.Layout().ForCart(view.Lines.Select(line => line.Product.Id));
             var errorField = problem != null && ProblemFields.TryGetValue(problem, out var field) ? field : string.Empty;
             var problemText = problem == null ? string.Empty : T[problem];
             if (problem != null && problem.StartsWith(CheckoutLayout.ProblemPrefix, StringComparison.Ordinal) && layout.Field(problem[CheckoutLayout.ProblemPrefix.Length..]) is { } badField)

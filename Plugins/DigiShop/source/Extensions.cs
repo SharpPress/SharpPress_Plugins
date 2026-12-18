@@ -20,7 +20,17 @@ namespace DigiShop.Extensions
         int MaxLength = 200,
         string Pattern = "",
         string Help = "",
-        IReadOnlyList<string>? Options = null);
+        IReadOnlyList<string>? Options = null,
+        IReadOnlyList<int>? ProductIds = null)
+    {
+        public CheckoutField(string Key, string Label, string Type, bool Required, int MaxLength, string Pattern, string Help, IReadOnlyList<string>? Options)
+            : this(Key, Label, Type, Required, MaxLength, Pattern, Help, Options, null)
+        {
+        }
+
+        public bool AppliesTo(IEnumerable<int> cartProductIds)
+            => ProductIds is not { Count: > 0 } || cartProductIds.Any(ProductIds.Contains);
+    }
 
     public interface ICheckoutFieldSource
     {
@@ -31,6 +41,14 @@ namespace DigiShop.Extensions
     public interface IOrderSection
     {
         Task<string> HtmlAsync(ShopOrder order, IReadOnlyList<ShopOrderItem> items);
+    }
+
+    public interface IProductEditorSection
+    {
+        string Key { get; }
+        string Title { get; }
+        Task<string> HtmlAsync(Product product);
+        Task<string?> SaveAsync(Product product, Microsoft.AspNetCore.Http.IFormCollection form);
     }
 
     public class ShopOrderField : FeatherData
@@ -74,6 +92,12 @@ namespace DigiShop.Extensions
         };
 
         public CheckoutField? Field(string key) => Fields.FirstOrDefault(field => field.Key == key);
+
+        public CheckoutLayout ForCart(IEnumerable<int> productIds)
+        {
+            var ids = productIds.ToList();
+            return Fields.All(field => field.AppliesTo(ids)) ? this : new CheckoutLayout(Email, Phone, Notes, Fields.Where(field => field.AppliesTo(ids)).ToList());
+        }
 
         public static bool ValidKey(string key) => KeyRule.IsMatch(key);
 

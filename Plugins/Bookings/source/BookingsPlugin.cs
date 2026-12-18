@@ -63,7 +63,7 @@ namespace Bookings
             var t = context.Translations;
             var pending = upcoming.Count(booking => booking.Status == BookingStatus.Pending);
             var lines = string.Concat(upcoming.Take(5).Select(booking =>
-                $"<li>{WebUtility.HtmlEncode(t.Date(SiteTime.ToSite(booking.StartsAt), "g"))} · {WebUtility.HtmlEncode(booking.Name)} · {WebUtility.HtmlEncode(booking.ServiceName)}</li>"));
+                $"<li>{WebUtility.HtmlEncode(t.Date(booking.StartsAt, "g"))} · {WebUtility.HtmlEncode(booking.Name)} · {WebUtility.HtmlEncode(booking.ServiceName)}</li>"));
             var summary = WebUtility.HtmlEncode(t.Get("bookings.dashboard.week", new { count = upcoming.Count, pending }));
             return $"<p><a href=\"/admin/bookings\">{summary}</a></p>" + (lines.Length > 0 ? $"<ul>{lines}</ul>" : "");
         }

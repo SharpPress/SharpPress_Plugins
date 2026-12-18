@@ -41,7 +41,7 @@
     <div class="card lw-stat">
         <span class="field-help">@t["linkwatch.admin.lastRun"]</span>
         <strong class="lw-nowrap" dir="ltr">
-            @(Model.LastFinishedUtc.HasValue ? t.Date(SharpPress.Localization.SiteTime.ToSite(Model.LastFinishedUtc.Value), "g") : t["linkwatch.admin.never"])
+            @(Model.LastFinishedUtc.HasValue ? t.Date(Model.LastFinishedUtc.Value, "g") : t["linkwatch.admin.never"])
         </strong>
     </div>
 </section>
@@ -92,7 +92,7 @@ else
                             }
                         </td>
                         <td data-label="@t["linkwatch.admin.post"]"><a href="/admin/posts/@link.PostId/edit">@LtrStart@link.PostTitle@LtrEnd</a></td>
-                        <td class="lw-nowrap" data-label="@t["linkwatch.admin.checkedAt"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(link.CheckedAt), "g")</td>
+                        <td class="lw-nowrap" data-label="@t["linkwatch.admin.checkedAt"]" dir="ltr">@t.Date(link.CheckedAt, "g")</td>
                     </tr>
                 }
             </tbody>

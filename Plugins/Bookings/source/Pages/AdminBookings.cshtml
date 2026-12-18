@@ -44,7 +44,7 @@
                     @foreach (var booking in Model.Bookings)
                     {
                         <tr>
-                            <td class="cell-title" data-label="@t["bookings.admin.when"]">@t.Date(SharpPress.Localization.SiteTime.ToSite(booking.StartsAt), "g")</td>
+                            <td class="cell-title" data-label="@t["bookings.admin.when"]">@t.Date(booking.StartsAt, "g")</td>
                             <td data-label="@t["bookings.admin.who"]">
                                 <strong dir="auto">@booking.Name</strong><br />
                                 <a dir="ltr" href="mailto:@booking.Email">@booking.Email</a>

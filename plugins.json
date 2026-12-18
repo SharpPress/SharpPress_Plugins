@@ -15,13 +15,13 @@
     {
       "Id": "4",
       "Name": "DigiShop",
-      "Version": "2.6.6",
+      "Version": "2.7.6",
       "Author": "SharpPress Team",
       "Description": "A complete shop: a shop front with deals and best sellers, filters and sorting, product galleries and specifications, cart, checkout, orders, coupons, shipping, tax, and payment gateways from other plugins.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/DigiShop.zip",
       "MinVersion": "2.15.8",
-      "Sha256": "52D16C8F38EA0AF99046A13F7346EBE3A3A67DDB0C376F1609063EFEEEC5C5C3",
+      "Sha256": "1FD335BAFA31A6A3193983CD5814E93F92BD9D77F877CE0697BE4826BDE4F186",
       "Translations": { "fa": { "Name": "دیجی‌شاپ", "Description": "یک فروشگاه کامل: ویترین با پیشنهادهای ویژه و پرفروش‌ها، فیلتر و مرتب‌سازی، گالری و مشخصات کالا، سبد خرید، تسویه حساب، سفارش‌ها، کد تخفیف، ارسال، مالیات و درگاه‌های پرداخت از افزونه‌های دیگر." } }
     },
     {
@@ -40,25 +40,25 @@
     {
       "Id": "6",
       "Name": "AskUs",
-      "Version": "1.0.1",
+      "Version": "1.0.2",
       "Author": "SharpPress Team",
       "Description": "A contact form for your site. Messages are kept in the admin panel and can also be emailed to you.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/AskUs/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/AskUs/AskUs.zip",
       "MinVersion": "3.17.11",
-      "Sha256": "AEB25D49EDF501C57EE11BBCA3E555D0F2F0A00A4A19F0A11A2319226FE95CE2",
+      "Sha256": "6F943A2E0C3BF3EC6DA641D75DCA2B0CF0B3541B6FBFC9C7BDAF0D18CCA6180A",
       "Translations": { "fa": { "Name": "فرم تماس", "Description": "فرم تماس برای سایت شما. پیام‌ها در پنل مدیریت ذخیره می‌شوند و می‌توانند به ایمیل شما هم فرستاده شوند." } }
     },
     {
       "Id": "7",
       "Name": "Newsletter",
-      "Version": "1.0.1",
+      "Version": "1.0.2",
       "Author": "SharpPress Team",
       "Description": "A newsletter sign-up form with double opt-in, a subscriber list for the admin panel and a CSV export.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Newsletter/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Newsletter/Newsletter.zip",
       "MinVersion": "3.17.11",
-      "Sha256": "FA6E12D439C2E9AF4420E07A8611FF32A60DBAA775FEA9BF3D27E2442D71DF98",
+      "Sha256": "C2BBFFC39C20698D0809DDAB0502D198E7BA2A744FF736495E2C1DA6F78B3EFF",
       "Translations": { "fa": { "Name": "خبرنامه", "Description": "فرم عضویت در خبرنامه با تأیید دوطرفه، فهرست مشترکان در پنل مدیریت و خروجی CSV." } }
     },
     {
@@ -88,37 +88,37 @@
     {
       "Id": "10",
       "Name": "BackupKeeper",
-      "Version": "1.0.1",
+      "Version": "1.0.2",
       "Author": "SharpPress Team",
       "Description": "Daily compressed copies of the site database, with the newest copies kept and a download link for each.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/BackupKeeper/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/BackupKeeper/BackupKeeper.zip",
       "MinVersion": "3.17.11",
-      "Sha256": "AD906DDAAD47199D2385FBE96A94519320202E5F6405A5AFCE45602585994886",
+      "Sha256": "DD7BA5C5CA32257BB336218CF6A27DB9897F8EB9E08A747683FB5265E2F1CC30",
       "Translations": { "fa": { "Name": "پشتیبان‌گیری", "Description": "نسخه‌های فشرده روزانه از پایگاه داده سایت، با نگهداری از تازه‌ترین نسخه‌ها و پیوند دانلود برای هر نسخه." } }
     },
     {
       "Id": "11",
       "Name": "LinkWatch",
-      "Version": "1.0.1",
+      "Version": "1.0.2",
       "Author": "SharpPress Team",
       "Description": "Checks the web links in published posts every week and lists the ones that are broken.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/LinkWatch/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/LinkWatch/LinkWatch.zip",
       "MinVersion": "3.17.11",
-      "Sha256": "02DFC86E5D27B7A341C6885E70A78A9356E8C7119AFBAD8393474797A701387D",
+      "Sha256": "A06A5E79B0F8066330313CEBC957061115E9D6F3E498DF5676598AFAF93E6439",
       "Translations": { "fa": { "Name": "بررسی پیوندها", "Description": "هر هفته پیوندهای وب در نوشته‌های منتشرشده را بررسی می‌کند و پیوندهای خراب را فهرست می‌کند." } }
     },
     {
       "Id": "12",
       "Name": "Replies",
-      "Version": "1.0.1",
+      "Version": "1.0.2",
       "Author": "SharpPress Team",
       "Description": "Threaded comments under posts, with approval, spam marking and an admin moderation queue.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Replies/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Replies/Replies.zip",
       "MinVersion": "3.17.11",
-      "Sha256": "19F0A6C510DFF23453EDE1A46D11E4059601C01DEC381A56A1FBB87A20F5C11C",
+      "Sha256": "41AE8D194469D01233FB85EFC28FFBA2D691EE4C19A3C4F827004D40DE44DD1A",
       "Translations": { "fa": { "Name": "دیدگاه‌ها", "Description": "دیدگاه‌های تودرتو زیر نوشته‌ها، با تأیید، علامت‌گذاری هرزنامه و صف بررسی در پنل مدیریت." } }
     },
     {
@@ -136,13 +136,13 @@
     {
       "Id": "14",
       "Name": "AuditTrail",
-      "Version": "1.0.0",
+      "Version": "1.0.1",
       "Author": "SharpPress Team",
       "Description": "A log of sign-ins, failed sign-ins, role changes, bans, plugin changes and other important actions, with search and CSV export.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/AuditTrail/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/AuditTrail/AuditTrail.zip",
       "MinVersion": "3.17.11",
-      "Sha256": "7E370061FB3BBBA07D48F894C555E3781CA893B2CA58F99C0DDFAA60CBC8C0ED",
+      "Sha256": "A2D39A15BA755A7E232068118E84D49882EB94F684B6B38A4DD00F3E82659F8D",
       "Translations": { "fa": { "Name": "گزارش فعالیت‌ها", "Description": "ثبت ورود، ورود ناموفق، تغییر نقش‌ها، مسدودسازی‌ها، تغییرات افزونه‌ها و کارهای مهم دیگر، با جستجو و خروجی CSV." } }
     },
     {
@@ -196,13 +196,13 @@
     {
       "Id": "19",
       "Name": "Bookings",
-      "Version": "1.0.1",
+      "Version": "1.0.2",
       "Author": "SharpPress Team",
       "Description": "Lets visitors book appointments: services with their own length and price, weekly opening hours, free times worked out for each day, confirmation emails and a cancel link.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Bookings/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Bookings/Bookings.zip",
       "MinVersion": "3.17.12",
-      "Sha256": "1D78858A14BAB2B5B25E2026557D80D0D2D17A347722AA401420DDD5713BED90",
+      "Sha256": "ABF633E4F0B4D01D4EB49DED8BC6020F53D75B84628F80A544CDFF002392ADA5",
       "Translations": { "fa": { "Name": "نوبت‌دهی", "Description": "بازدیدکنندگان می‌توانند نوبت رزرو کنند: خدمت‌ها با مدت و قیمت خودشان، ساعت‌های کاری هفتگی، زمان‌های آزاد هر روز، ایمیل تأیید و پیوند لغو." } }
     },
     {
@@ -285,15 +285,28 @@
     {
       "Id": "26",
       "Name": "Custom Checkout Fields",
-      "Version": "1.0.0",
+      "Version": "1.1.0",
       "Author": "SharpPress Team",
       "Description": "Choose which details DigiShop asks for at checkout: hide or require email, phone and notes, and add your own fields such as a game username. Other plugins can read the answers.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/CustomCheckoutFields/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/CustomCheckoutFields/CustomCheckoutFields.zip",
       "MinVersion": "3.18.13",
-      "Sha256": "A47D96AC8804A02D1373E87E59D2717FE95CE03B2B685A2942E85D1E0CB0F54E",
-      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.6.6" } ],
+      "Sha256": "20411670C6AFC0887E83E40E7EEEE65B5E12626396DE7AC3607CEA0FC18A9B3E",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.7.6" } ],
       "Translations": { "fa": { "Name": "فیلدهای سفارشی تسویه حساب", "Description": "انتخاب اطلاعاتی که دیجی‌شاپ هنگام تسویه حساب می‌پرسد: پنهان یا الزامی کردن ایمیل، تلفن و توضیحات، و افزودن فیلدهای خودتان مثل نام کاربری بازی. افزونه‌های دیگر هم می‌توانند پاسخ‌ها را بخوانند." } }
+    },
+    {
+      "Id": "27",
+      "Name": "RankRun",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Sell game ranks and items in DigiShop. Each product runs its own console commands on your Pufferland game server when the order is paid, with refund and expiry commands, and retries while the server is offline.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/RankRun/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/RankRun/RankRun.zip",
+      "MinVersion": "3.18.13",
+      "Sha256": "1D7E9F034B22F4A72F57D7ABA87F70A7677BF51C7E54A7A63DF3F4D4E7E1B411",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.7.6" }, { "Name": "Custom Checkout Fields", "MinVersion": "1.1.0" } ],
+      "Translations": { "fa": { "Name": "رنک‌ران", "Description": "فروش رنک و آیتم بازی در دیجی‌شاپ. هر محصول پس از پرداخت سفارش، دستورهای کنسول خودش را روی سرور بازی شما در پافرلند اجرا می‌کند؛ همراه با دستورهای بازپرداخت و پایان مدت، و تا روشن شدن سرور دوباره تلاش می‌کند." } }
     }
   ]
 }

@@ -46,7 +46,10 @@
       "optionsHelp": "For a list field, one choice per line.",
       "order": "Order",
       "required": "Required",
-      "active": "Show at checkout"
+      "active": "Show at checkout",
+      "products": "Only for these products",
+      "productsHelp": "Ask this only when the cart has one of the ticked products. Leave all unticked to ask on every order.",
+      "onlyFor": "Only for: {products}"
     },
     "type": {
       "text": "Text",
@@ -56,6 +59,7 @@
       "select": "List"
     },
     "error": {
+      "missing": "There is no field with that key.",
       "key": "The key needs lower case letters, digits or _, must start with a letter, and can't be a standard field name.",
       "keyTaken": "Another field already uses this key.",
       "label": "Enter a label of up to 120 characters.",

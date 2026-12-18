@@ -286,7 +286,7 @@ namespace DigiShop
                 if (view.Lines.Count == 0)
                     return (null, "digishop.cart.empty");
 
-                var layout = Layout();
+                var layout = Layout().ForCart(view.Lines.Select(line => line.Product.Id));
                 var problem = Validate(form, view.NeedsShipping, layout);
                 if (problem != null)
                     return (null, problem);
@@ -418,6 +418,9 @@ namespace DigiShop
         }
 
         public IReadOnlyList<IOrderSection> OrderSections() => _context.Plugins.GetAll<IOrderSection>();
+
+        public IReadOnlyList<IProductEditorSection> EditorSections()
+            => _context.Plugins.GetAll<IProductEditorSection>().Where(section => CheckoutLayout.ValidKey(section.Key)).GroupBy(section => section.Key).Select(group => group.First()).ToList();
 
         public async Task<IReadOnlyList<ShopOrderItem>> OrderItemsAsync(int orderId) => await Db.WhereAsync<ShopOrderItem>(item => item.OrderId == orderId);
 

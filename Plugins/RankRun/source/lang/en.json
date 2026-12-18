@@ -1,0 +1,91 @@
+{
+  "rankrun": {
+    "description": "Sell game ranks and items in DigiShop. Each product runs its own console commands on your Pufferland server when the order is paid, with undo commands for refunds and timed ranks.",
+    "menu": "Rank deliveries",
+    "field": {
+      "label": "Minecraft username",
+      "help": "Your in-game name. Your purchase is delivered to this player."
+    },
+    "settings": {
+      "title": "RankRun",
+      "groups": {
+        "pufferland": "Pufferland"
+      },
+      "apiKey": "API key",
+      "apiKeyHelp": "A Pufferland API key (ptlc_...) from API keys in your Pufferland account. It needs access to your servers and the console permission.",
+      "apiAddress": "API address",
+      "apiAddressHelp": "Leave as https://pufferland.ir/api/client. Change it only for testing."
+    },
+    "editor": {
+      "title": "RankRun",
+      "help": "Console commands to run on your game server for this product. Write one command per line, without a leading /. Use {player} for the name typed at checkout, {order} for the order number, {product} for the product name and {quantity} for how many were bought. Lines starting with # are skipped. Commands run once for each unit bought. Leave Commands empty to sell this product normally.",
+      "server": "Game server",
+      "noServers": "No servers were found. Set the API key in RankRun settings, or type the server's 8-character identifier.",
+      "serversFailed": "Pufferland could not be reached ({error}). Type the server's 8-character identifier instead.",
+      "commands": "Commands when paid",
+      "commandsHelp": "For example: lp user {player} parent add vip",
+      "undo": "Commands on refund or cancel",
+      "undoHelp": "Run when a paid order is refunded or cancelled. For example: lp user {player} parent remove vip",
+      "days": "Rank length (days)",
+      "daysHelp": "0 means forever. Otherwise the commands below run this many days after delivery.",
+      "expire": "Commands when it ends",
+      "expireHelp": "Run when the rank length is over. For example: lp user {player} parent remove vip"
+    },
+    "error": {
+      "server": "Choose the game server for this product's commands.",
+      "commands": "Add the commands to run when the order is paid.",
+      "player": "The order has no valid player name, so no commands were sent."
+    },
+    "kind": {
+      "grant": "Purchase",
+      "undo": "Refund",
+      "expire": "Expiry"
+    },
+    "status": {
+      "pending": "Waiting",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "order": {
+      "title": "Game delivery",
+      "waiting": "Waiting for the game server. It will be delivered as soon as the server is online.",
+      "cancelled": "Cancelled.",
+      "failed": "Not delivered yet. The shop has been told and will fix it.",
+      "done": {
+        "grant": "Delivered to {player}",
+        "undo": "Removed from {player}",
+        "expire": "Ended for {player}"
+      },
+      "until": "until {date}"
+    },
+    "admin": {
+      "title": "Rank deliveries",
+      "help": "Each paid order with a RankRun product sends its commands to Pufferland. If the server is offline, it tries again every minute for 24 hours.",
+      "test": "Test connection",
+      "testTitle": "Connection test",
+      "testOk": "Pufferland answered and lists {count} servers:",
+      "noKey": "No Pufferland API key is set, so nothing can be delivered.",
+      "openSettings": "Open settings",
+      "none": "Nothing here.",
+      "order": "Order",
+      "what": "Product",
+      "player": "Player",
+      "status": "Status",
+      "actions": "Actions",
+      "progress": "{done} of {total} commands",
+      "commands": "Commands",
+      "runAgain": "Run again",
+      "cancel": "Cancel",
+      "confirmCancel": "Stop this delivery? Commands already sent are not undone.",
+      "started": "Sent again. Check the status below.",
+      "cantRun": "This delivery can't be run again.",
+      "cancelledOne": "Delivery cancelled.",
+      "filter": {
+        "pending": "Waiting",
+        "failed": "Failed",
+        "all": "All"
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+@page "/admin/shop/rankrun"
+@model RankRun.Pages.AdminDeliveriesModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["rankrun.admin.title"];
+}
+
+<header class="page-header">
+    <h1>@t["rankrun.admin.title"]</h1>
+    <a href="/admin/shop/rankrun?test=true&amp;filter=@Model.Filter" class="btn">@t["rankrun.admin.test"]</a>
+</header>
+
+@if (!Model.HasKey)
+{
+    <div class="sp-notice sp-notice-warning" role="status"><p>@t["rankrun.admin.noKey"] <a href="/admin/plugin-settings/RankRun">@t["rankrun.admin.openSettings"]</a></p></div>
+}
+
+@if (Model.Tested)
+{
+    <section class="card">
+        <h2>@t["rankrun.admin.testTitle"]</h2>
+        @if (Model.ServersProblem != null)
+        {
+            <p role="alert">@t.Get("rankrun.editor.serversFailed", new { error = Model.ServersProblem })</p>
+        }
+        else if (Model.Servers.Count == 0)
+        {
+            <p>@t["rankrun.editor.noServers"]</p>
+        }
+        else
+        {
+            <p>@t.Get("rankrun.admin.testOk", new { count = Model.Servers.Count })</p>
+            <ul>
+                @foreach (var server in Model.Servers)
+                {
+                    <li><span dir="auto">@server.Name</span> <code dir="ltr">@server.Identifier</code></li>
+                }
+            </ul>
+        }
+    </section>
+}
+
+<p class="help">@t["rankrun.admin.help"]</p>
+
+<nav class="tabs" aria-label="@t["rankrun.admin.title"]">
+    @foreach (var name in RankRun.Pages.AdminDeliveriesModel.Filters)
+    {
+        <a class="tab" href="/admin/shop/rankrun?filter=@name" aria-current="@(Model.Filter == name ? "page" : null)">@t["rankrun.admin.filter." + name]</a>
+    }
+</nav>
+
+@if (Model.Deliveries.Count == 0)
+{
+    <div class="empty"><p>@t["rankrun.admin.none"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["rankrun.admin.order"]</th>
+                    <th scope="col">@t["rankrun.admin.what"]</th>
+                    <th scope="col">@t["rankrun.admin.player"]</th>
+                    <th scope="col">@t["rankrun.admin.status"]</th>
+                    <th scope="col">@t["rankrun.admin.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var delivery in Model.Deliveries)
+                {
+                    var total = delivery.Lines().Count;
+                    <tr>
+                        <td class="cell-title" data-label="@t["rankrun.admin.order"]"><a href="/admin/shop/orders?number=@delivery.OrderNumber" dir="ltr">@delivery.OrderNumber</a><br /><small>@t.Date(delivery.CreatedAt, "g")</small></td>
+                        <td data-label="@t["rankrun.admin.what"]"><span dir="auto">@delivery.ProductName</span><br /><small>@t["rankrun.kind." + delivery.Kind.ToString().ToLowerInvariant()] · <code dir="ltr">@delivery.Server</code></small></td>
+                        <td data-label="@t["rankrun.admin.player"]"><code dir="ltr">@delivery.Player</code></td>
+                        <td data-label="@t["rankrun.admin.status"]">
+                            <span class="badge">@t["rankrun.status." + delivery.Status.ToString().ToLowerInvariant()]</span>
+                            <small>@t.Get("rankrun.admin.progress", new { done = delivery.Done, total })</small>
+                            @if (delivery.ExpiresAt is { } expires && !delivery.Closed)
+                            {
+                                <br /><small>@t.Get("rankrun.order.until", new { date = t.Date(expires, "d") })</small>
+                            }
+                            @if (delivery.LastError.Length > 0)
+                            {
+                                <br /><small class="muted" dir="auto">@delivery.LastError</small>
+                            }
+                            <details><summary>@t["rankrun.admin.commands"]</summary><pre dir="ltr">@delivery.Commands</pre></details>
+                        </td>
+                        <td data-label="@t["rankrun.admin.actions"]">
+                            @if (delivery.Status is RankRun.DeliveryStatus.Pending or RankRun.DeliveryStatus.Failed or RankRun.DeliveryStatus.Cancelled && delivery.Commands.Length > 0)
+                            {
+                                <form method="post" asp-page-handler="Run" asp-route-id="@delivery.Id" asp-route-filter="@Model.Filter" style="display:inline">
+                                    <button type="submit" class="btn btn-sm">@t["rankrun.admin.runAgain"]</button>
+                                </form>
+                            }
+                            @if (delivery.Status is RankRun.DeliveryStatus.Pending or RankRun.DeliveryStatus.Failed)
+                            {
+                                <form method="post" asp-page-handler="Cancel" asp-route-id="@delivery.Id" asp-route-filter="@Model.Filter" data-confirm="@t["rankrun.admin.confirmCancel"]" style="display:inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">@t["rankrun.admin.cancel"]</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

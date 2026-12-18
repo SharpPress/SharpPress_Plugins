@@ -62,7 +62,13 @@
                             <td class="cell-title" data-label="@t["ccf.field.label"]" dir="auto">@row.Label</td>
                             <td data-label="@t["ccf.field.key"]"><code dir="ltr">@row.Key</code></td>
                             <td data-label="@t["ccf.field.type"]">@t["ccf.type." + row.Type]</td>
-                            <td data-label="@t["ccf.field.status"]">@(row.IsActive ? (row.Required ? t["ccf.mode.required"] : t["ccf.mode.optional"]) : t["ccf.field.off"])</td>
+                            <td data-label="@t["ccf.field.status"]">
+                                @(row.IsActive ? (row.Required ? t["ccf.mode.required"] : t["ccf.mode.optional"]) : t["ccf.field.off"])
+                                @if (Model.ProductNames(row) is { Length: > 0 } names)
+                                {
+                                    <br /><small dir="auto">@t.Get("ccf.field.onlyFor", new { products = names })</small>
+                                }
+                            </td>
                             <td data-label="@t["ccf.actions"]">
                                 <a class="btn btn-sm" href="@CustomCheckoutFields.FieldStore.AdminUrl?edit=@row.Id">@t["ccf.edit"]</a>
                                 <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id" data-confirm="@t["ccf.confirmDelete"]" style="display:inline">
@@ -120,6 +126,18 @@
             <label for="ccf-order">@t["ccf.field.order"]</label>
             <input id="ccf-order" name="sortOrder" type="number" value="@(edit?.SortOrder ?? Model.Store.All.Count)" />
         </div>
+        @if (Model.Products.Count > 0)
+        {
+            var chosen = CustomCheckoutFields.FieldStore.ParseIds(edit?.ProductIds);
+            <fieldset class="form-group">
+                <legend>@t["ccf.field.products"]</legend>
+                <p class="help">@t["ccf.field.productsHelp"]</p>
+                @foreach (var product in Model.Products)
+                {
+                    <label class="check"><input type="checkbox" name="productIds" value="@product.Id" checked="@chosen.Contains(product.Id)" /> <span dir="auto">@product.Name</span></label>
+                }
+            </fieldset>
+        }
         <label class="check"><input type="checkbox" name="required" value="true" checked="@(edit?.Required ?? false)" /> @t["ccf.field.required"]</label>
         @if (edit != null)
         {

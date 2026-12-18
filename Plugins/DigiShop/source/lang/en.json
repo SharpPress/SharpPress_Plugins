@@ -185,7 +185,7 @@
       "all": "All products", "lowStock": "Low on stock", "empty": "No products yet. Add your first product above.",
       "notTracked": "Not tracked", "onSale": "On sale", "hidden": "Hidden",
       "confirmDelete": "Delete the product \"{name}\"? This cannot be undone.", "deleted": "Product deleted.",
-      "saved": "Product saved.", "nameRequired": "Enter a product name.",
+      "saved": "Product saved.", "sectionFailed": "The {section} settings could not be saved. See the log.", "nameRequired": "Enter a product name.",
       "badImage": "The image address must start with / or https://.",
       "brand": "Brand", "featured": "Show as a featured product",
       "saleStarts": "Sale starts (UTC)", "saleEnds": "Sale ends (UTC)",

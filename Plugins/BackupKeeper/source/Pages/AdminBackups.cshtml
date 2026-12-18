@@ -48,7 +48,7 @@ else
                     <tr>
                         <td class="bk-ltr" data-label="@t["backupkeeper.admin.name"]">@file.Name</td>
                         <td class="bk-nowrap bk-ltr" data-label="@t["backupkeeper.admin.size"]">@((file.Bytes / 1024.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)) KB</td>
-                        <td class="bk-nowrap" data-label="@t["backupkeeper.admin.written"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(file.WrittenUtc), "g")</td>
+                        <td class="bk-nowrap" data-label="@t["backupkeeper.admin.written"]" dir="ltr">@t.Date(file.WrittenUtc, "g")</td>
                         <td data-label="@t["backupkeeper.admin.actions"]" class="bk-actions">
                             <a class="btn" href="/admin/backups/download?name=@Uri.EscapeDataString(file.Name)">@t["backupkeeper.admin.download"]</a>
                             <form method="post" asp-page-handler="Delete" asp-route-name="@file.Name" class="bk-inline"
@@ -83,7 +83,7 @@ else
                 @foreach (var run in Model.Runs)
                 {
                     <tr>
-                        <td class="bk-nowrap" data-label="@t["backupkeeper.admin.when"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(run.RunAt), "g")</td>
+                        <td class="bk-nowrap" data-label="@t["backupkeeper.admin.when"]" dir="ltr">@t.Date(run.RunAt, "g")</td>
                         <td data-label="@t["backupkeeper.admin.how"]">@(run.Automatic ? t["backupkeeper.admin.automatic"] : t["backupkeeper.admin.manual"])</td>
                         <td data-label="@t["backupkeeper.admin.result"]">
                             @if (run.Succeeded)

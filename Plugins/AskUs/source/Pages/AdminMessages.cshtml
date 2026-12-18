@@ -52,7 +52,7 @@ else
                         <td data-label="@t["askus.admin.message"]">
                             <p class="askus-body">@(message.Body.Length > 180 ? message.Body[..180] + "…" : message.Body)</p>
                         </td>
-                        <td class="askus-date" data-label="@t["askus.admin.received"]">@t.Date(SharpPress.Localization.SiteTime.ToSite(message.CreatedAt), "g")</td>
+                        <td class="askus-date" data-label="@t["askus.admin.received"]">@t.Date(message.CreatedAt, "g")</td>
                         <td data-label="@t["askus.admin.status"]">
                             @if (message.IsRead)
                             {

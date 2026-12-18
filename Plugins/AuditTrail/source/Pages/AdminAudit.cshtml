@@ -77,7 +77,7 @@ else
                 @foreach (var entry in Model.Entries)
                 {
                     <tr>
-                        <td class="au-nowrap" data-label="@t["audit.admin.when"]" dir="ltr">@t.Date(SharpPress.Localization.SiteTime.ToSite(entry.At), "g")</td>
+                        <td class="au-nowrap" data-label="@t["audit.admin.when"]" dir="ltr">@t.Date(entry.At, "g")</td>
                         <td class="au-ltr" data-label="@t["audit.admin.who"]">@entry.Actor</td>
                         <td data-label="@t["audit.admin.what"]">
                             @t["audit.action." + entry.Action]

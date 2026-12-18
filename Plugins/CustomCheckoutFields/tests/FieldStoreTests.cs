@@ -108,6 +108,61 @@ namespace CustomCheckoutFields.Tests
         }
 
         [Fact]
+        public async Task Product_limits_are_kept_and_cleaned()
+        {
+            var store = Store();
+            Assert.Null(await store.SaveAsync(new CheckoutFieldRow { Key = "player", Label = "Player", ProductIds = " 7, 5,x,5,-1,0" }));
+
+            Assert.Equal("5,7", store.All.Single().ProductIds);
+            Assert.Equal(new[] { 5, 7 }, store.Fields.Single().ProductIds);
+            Assert.True(store.Fields.Single().AppliesTo(new[] { 7 }));
+            Assert.False(store.Fields.Single().AppliesTo(new[] { 1 }));
+
+            await store.SaveAsync(new CheckoutFieldRow { Key = "note", Label = "Note" });
+            Assert.Null(store.Fields.Single(field => field.Key == "note").ProductIds);
+        }
+
+        [Fact]
+        public async Task Ensure_creates_a_field_once_and_keeps_admin_changes()
+        {
+            var store = Store();
+            var payload = new { key = "Player", label = "Minecraft username", required = true, maxLength = 16, pattern = "[A-Za-z0-9_]{3,16}", productIds = new[] { 5 } };
+
+            Assert.Equal("player", await store.EnsureAsync(FieldRequest.From(payload)));
+            var row = store.All.Single();
+            Assert.Equal(("Minecraft username", true, 16, "5"), (row.Label, row.Required, row.MaxLength, row.ProductIds));
+
+            row.Label = "Your name";
+            Assert.Equal("player", await store.EnsureAsync(FieldRequest.From(payload)));
+            Assert.Equal("Your name", store.All.Single().Label);
+
+            Assert.Equal("ccf.error.key", await store.EnsureAsync(FieldRequest.From(new { key = "email", label = "x" })));
+            Assert.Single(store.All);
+        }
+
+        [Fact]
+        public async Task Set_products_updates_only_existing_fields()
+        {
+            var store = Store();
+            await store.SaveAsync(new CheckoutFieldRow { Key = "player", Label = "Player" });
+
+            Assert.Equal("player", await store.SetProductsAsync(FieldRequest.From(new { key = "player", productIds = new[] { 9, 3 } })));
+            Assert.Equal(new[] { 3, 9 }, store.Fields.Single().ProductIds);
+            Assert.Equal("ccf.error.missing", await store.SetProductsAsync(FieldRequest.From(new { key = "other", productIds = new[] { 1 } })));
+
+            await store.SetProductsAsync(FieldRequest.From(new { key = "player", productIds = Array.Empty<int>() }));
+            Assert.Null(store.Fields.Single().ProductIds);
+        }
+
+        [Fact]
+        public void Requests_read_json_and_nothing()
+        {
+            Assert.Equal(string.Empty, FieldRequest.From(null).Key);
+            var element = System.Text.Json.JsonDocument.Parse("{\"Key\":\"a\",\"ProductIds\":[2]}").RootElement;
+            Assert.Equal(("a", 2), (FieldRequest.From(element).Key, FieldRequest.From(element).ProductIds.Single()));
+        }
+
+        [Fact]
         public async Task Deleting_removes_the_field()
         {
             var store = Store();

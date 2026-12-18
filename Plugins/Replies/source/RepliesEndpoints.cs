@@ -96,7 +96,7 @@ namespace Replies
             var reply = item.Depth + 1 < CommentRules.MaxDepth
                 ? $"<details class=\"rp-reply\"><summary>{WebUtility.HtmlEncode(t["replies.public.reply"])}</summary>{RenderForm(t, postId, comment.Id, token, signedInName)}</details>"
                 : string.Empty;
-            return $"<li class=\"rp-item\"><p class=\"rp-meta\"><strong>{WebUtility.HtmlEncode(author)}</strong> · {WebUtility.HtmlEncode(t.Date(SharpPress.Localization.SiteTime.ToSite(comment.CreatedAt), "g"))}</p><p class=\"rp-body\">{WebUtility.HtmlEncode(comment.Body)}</p>{reply}</li>";
+            return $"<li class=\"rp-item\"><p class=\"rp-meta\"><strong>{WebUtility.HtmlEncode(author)}</strong> · {WebUtility.HtmlEncode(t.Date(comment.CreatedAt, "g"))}</p><p class=\"rp-body\">{WebUtility.HtmlEncode(comment.Body)}</p>{reply}</li>";
         }
 
         private static string RenderForm(ITranslator t, int postId, int parentId, string token, string? signedInName)

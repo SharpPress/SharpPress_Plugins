@@ -33,6 +33,27 @@ namespace DigiShop.Pages
         public bool InTrash { get; private set; }
         public IReadOnlyList<int> UndoIds { get; private set; } = Array.Empty<int>();
         public ILookup<int, ProductVariant> AllVariants { get; private set; } = Array.Empty<ProductVariant>().ToLookup(variant => variant.ProductId);
+        public IReadOnlyList<(string Tab, string Title, string Html)> Sections { get; private set; } = Array.Empty<(string, string, string)>();
+        public const string SectionTabPrefix = "x-";
+
+        private IEnumerable<string> AllTabs() => ProductTabs.Concat(Shop.EditorSections().Select(section => SectionTabPrefix + section.Key));
+
+        private async Task<IReadOnlyList<(string Tab, string Title, string Html)>> SectionsAsync(Product product)
+        {
+            var list = new List<(string, string, string)>();
+            foreach (var section in Shop.EditorSections())
+            {
+                try
+                {
+                    list.Add((SectionTabPrefix + section.Key, section.Title, await section.HtmlAsync(product)));
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    DigiShopPlugin.Context?.Logger.LogError($"DigiShop: the product editor section '{section.Key}' failed: {ex.Message}");
+                }
+            }
+            return list;
+        }
 
         public int StockOf(Product product) => ShopService.StockOf(product, AllVariants[product.Id]);
 
@@ -75,7 +96,7 @@ namespace DigiShop.Pages
                 return RedirectToPage("/Login");
 
             Categories = await Shop.CategoriesAsync();
-            ActiveTab = AdminTabs.Pick(tab, "details", ProductTabs);
+            ActiveTab = AdminTabs.Pick(tab, "details", AllTabs().ToArray());
             if (create)
                 Editing = new Product();
             else if (id is { } productId)
@@ -92,6 +113,9 @@ namespace DigiShop.Pages
                 Images = await Shop.ImagesAsync(productId);
                 Attributes = await Shop.AttributesAsync(productId);
             }
+
+            if (Editing != null)
+                Sections = await SectionsAsync(Editing);
 
             LowStockOnly = lowStock;
             var threshold = Shop.Settings.LowStockThreshold;
@@ -124,7 +148,7 @@ namespace DigiShop.Pages
             if (!await IsAdminAsync())
                 return RedirectToPage("/Login");
 
-            var activeTab = AdminTabs.Pick(tab, "details", ProductTabs);
+            var activeTab = AdminTabs.Pick(tab, "details", AllTabs().ToArray());
             var product = id > 0 ? await Db.GetAsync<Product>(id) : new Product();
             if (product == null)
                 return RedirectToPage();
@@ -181,7 +205,24 @@ namespace DigiShop.Pages
             await SaveVariantsAsync(product.Id);
             await SaveImagesAsync(product.Id);
             await SaveAttributesAsync(product.Id);
+            var problems = new List<string>();
+            foreach (var section in Shop.EditorSections())
+            {
+                try
+                {
+                    if (await section.SaveAsync(product, Request.Form) is { Length: > 0 } problem)
+                        problems.Add(problem);
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    DigiShopPlugin.Context?.Logger.LogError($"DigiShop: the product editor section '{section.Key}' failed to save: {ex.Message}");
+                    problems.Add(T.Get("digishop.products.sectionFailed", new { section = section.Title }));
+                }
+            }
+
             Flash = T["digishop.products.saved"];
+            if (problems.Count > 0)
+                FlashError = string.Join(' ', problems);
             return RedirectToPage(new { id = product.Id, tab = activeTab });
         }
 

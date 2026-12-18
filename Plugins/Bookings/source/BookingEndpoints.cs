@@ -261,7 +261,7 @@ namespace Bookings
                 return;
             }
 
-            var when = T.Date(SiteTime.ToSite(booking.StartsAt), "f");
+            var when = T.Date(booking.StartsAt, "f");
             var summary = T.Get("bookings.cancel.summary", new { service = booking.ServiceName, when });
             if (!BookingRules.CanCancel(booking, _clock()))
             {
@@ -297,7 +297,7 @@ namespace Bookings
 
             booking.Status = BookingStatus.Cancelled;
             await _context.Database.SaveAsync(booking);
-            var when = T.Date(SiteTime.ToSite(booking.StartsAt), "f");
+            var when = T.Date(booking.StartsAt, "f");
             var settings = _context.Settings.Get<BookingSettings>();
             if (settings.NotifyEmail.Trim().Length > 0)
                 await SendAsync(http, settings.NotifyEmail.Trim(), T.Get("bookings.mail.cancelledSubject", new { name = booking.Name, when }), T.Get("bookings.mail.cancelledBody", new { name = booking.Name, service = booking.ServiceName, when }));

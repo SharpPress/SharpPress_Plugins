@@ -4,7 +4,7 @@ using SharpPress.Models;
 using SharpPress.Plugins;
 
 [assembly: PluginApiVersion(2)]
-[assembly: PluginDependency("DigiShop", MinVersion = "2.6.6")]
+[assembly: PluginDependency("DigiShop", MinVersion = "2.7.6")]
 
 namespace CustomCheckoutFields
 {
@@ -28,10 +28,13 @@ namespace CustomCheckoutFields
                 await context.Database.CreateTableAsync<CheckoutFieldRow>();
                 await context.Database.CreateTableAsync<CheckoutBuiltIns>();
             });
+            await context.Database.MigrateAsync(2, () => context.Database.CreateTableAsync<CheckoutFieldRow>());
             var store = new FieldStore(new DatabaseRows(context.Database));
             await store.ReloadAsync();
             Store = store;
             context.Plugins.Provide<ICheckoutFieldSource>(store);
+            context.Plugins.Handle(FieldStore.EnsureMessage, async payload => await store.EnsureAsync(FieldRequest.From(payload)));
+            context.Plugins.Handle(FieldStore.ProductsMessage, async payload => await store.SetProductsAsync(FieldRequest.From(payload)));
             context.RegisterAdminMenuItem("ccf.menu", Icon, FieldStore.AdminUrl, 13);
         }
 
@@ -57,6 +60,27 @@ namespace CustomCheckoutFields
         public string Options { get; set; } = string.Empty;
         public int SortOrder { get; set; }
         public bool IsActive { get; set; } = true;
+        [StringLength(2000)] public string ProductIds { get; set; } = string.Empty;
+    }
+
+    public sealed class FieldRequest
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
+        public string Type { get; set; } = "text";
+        public bool Required { get; set; }
+        public int MaxLength { get; set; } = 100;
+        public string Pattern { get; set; } = string.Empty;
+        public string Help { get; set; } = string.Empty;
+        public int[] ProductIds { get; set; } = Array.Empty<int>();
+
+        public static FieldRequest From(object? payload)
+        {
+            if (payload == null)
+                return new FieldRequest();
+            var json = payload is System.Text.Json.JsonElement element ? element.GetRawText() : System.Text.Json.JsonSerializer.Serialize(payload);
+            return System.Text.Json.JsonSerializer.Deserialize<FieldRequest>(json, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new FieldRequest();
+        }
     }
 
     public class CheckoutBuiltIns : FeatherData
@@ -93,6 +117,8 @@ namespace CustomCheckoutFields
     public sealed class FieldStore : ICheckoutFieldSource
     {
         public const string AdminUrl = "/admin/shop/checkout-fields";
+        public const string EnsureMessage = "ccf.ensureField";
+        public const string ProductsMessage = "ccf.setFieldProducts";
         public const int MaxFields = 20;
         private static readonly string[] Reserved = { "name", "email", "phone", "address", "city", "region", "postalcode", "notes", "gatewayid", "shippingmethodid" };
 
@@ -123,7 +149,51 @@ namespace CustomCheckoutFields
         }
 
         public static CheckoutField ToField(CheckoutFieldRow row)
-            => new(row.Key, row.Label, row.Type, row.Required, row.MaxLength, row.Pattern, row.Help, row.Type == "select" ? SplitOptions(row.Options) : null);
+            => new(row.Key, row.Label, row.Type, row.Required, row.MaxLength, row.Pattern, row.Help, row.Type == "select" ? SplitOptions(row.Options) : null,
+                ParseIds(row.ProductIds) is { Count: > 0 } ids ? ids : null);
+
+        public static IReadOnlyList<int> ParseIds(string? raw)
+            => (raw ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(part => int.TryParse(part, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : 0)
+                .Where(id => id > 0).Distinct().OrderBy(id => id).ToList();
+
+        public static string JoinIds(IEnumerable<int> ids) => string.Join(',', ParseIds(string.Join(',', ids)));
+
+        public async Task<object?> EnsureAsync(FieldRequest request)
+        {
+            var key = request.Key.Trim().ToLowerInvariant();
+            if (_all.FirstOrDefault(row => row.Key == key) is { } existing)
+                return existing.Key;
+
+            var problem = await SaveAsync(new CheckoutFieldRow
+            {
+                Key = key,
+                Label = request.Label,
+                Type = request.Type,
+                Required = request.Required,
+                MaxLength = request.MaxLength,
+                Pattern = request.Pattern,
+                Help = request.Help,
+                ProductIds = JoinIds(request.ProductIds),
+                SortOrder = _all.Count
+            });
+            return problem ?? key;
+        }
+
+        public async Task<object?> SetProductsAsync(FieldRequest request)
+        {
+            var key = request.Key.Trim().ToLowerInvariant();
+            if (_all.FirstOrDefault(row => row.Key == key) is not { } row)
+                return "ccf.error.missing";
+            var ids = JoinIds(request.ProductIds);
+            if (row.ProductIds != ids)
+            {
+                row.ProductIds = ids;
+                await _rows.SaveAsync(row);
+                await ReloadAsync();
+            }
+            return key;
+        }
 
         public static IReadOnlyList<string> SplitOptions(string options)
             => options.Split('\n').Select(option => option.Trim()).Where(option => option.Length > 0).Distinct().Take(50).ToList();
@@ -135,6 +205,7 @@ namespace CustomCheckoutFields
             row.Pattern = row.Pattern.Trim();
             row.Help = row.Help.Trim();
             row.Options = string.Join('\n', SplitOptions(row.Options));
+            row.ProductIds = JoinIds(ParseIds(row.ProductIds));
 
             if (!CheckoutLayout.ValidKey(row.Key) || Reserved.Contains(row.Key))
                 return "ccf.error.key";
