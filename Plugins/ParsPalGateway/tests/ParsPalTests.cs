@@ -33,13 +33,141 @@ namespace ParsPalGateway.Tests
         }
     }
 
+    public sealed class MemoryStore : IPendingStore
+    {
+        public List<ParsPalPending> Items { get; } = new();
+        public Task AddAsync(ParsPalPending pending) { Items.RemoveAll(item => item.OrderNumber == pending.OrderNumber); Items.Add(pending); return Task.CompletedTask; }
+        public Task<ParsPalPending?> FindAsync(string orderNumber) => Task.FromResult(Items.FirstOrDefault(item => item.OrderNumber == orderNumber));
+        public Task<IReadOnlyList<ParsPalPending>> AllAsync() => Task.FromResult<IReadOnlyList<ParsPalPending>>(Items.ToList());
+        public Task RemoveAsync(ParsPalPending pending) { Items.Remove(pending); return Task.CompletedTask; }
+    }
+
+    public sealed class Shop : DigiShop.Payments.IShop
+    {
+        public Dictionary<string, DigiShop.ShopOrder> Orders { get; } = new();
+        public List<(string Order, PaymentResult Result)> Applied { get; } = new();
+        public string Currency => "IRT";
+        public string FormatMoney(decimal amount) => amount.ToString();
+        public Task<DigiShop.ShopOrder?> FindOrderAsync(string number) => Task.FromResult(Orders.GetValueOrDefault(number));
+        public Task<IReadOnlyList<DigiShop.ShopOrderItem>> OrderItemsAsync(int orderId) => Task.FromResult<IReadOnlyList<DigiShop.ShopOrderItem>>(Array.Empty<DigiShop.ShopOrderItem>());
+        public Task<bool> ApplyPaymentAsync(string orderNumber, string gatewayId, PaymentResult result) { Applied.Add((orderNumber, result)); return Task.FromResult(true); }
+        public Task<bool> SetStatusAsync(string orderNumber, DigiShop.OrderStatus status) => Task.FromResult(true);
+    }
+
     public class ParsPalTests
     {
-        private static (ParsPalPayments Gateway, Server Server) Create(bool sandbox = false, string key = "live-key", bool fail = false)
+        private static readonly DateTime Now = new(2026, 12, 18, 12, 0, 0, DateTimeKind.Utc);
+
+        private readonly MemoryStore _store = new();
+        private readonly Shop _shop = new();
+        private DateTime _now = Now;
+
+        private (ParsPalPayments Gateway, Server Server) Create(bool sandbox = false, string key = "live-key", bool fail = false)
         {
             var server = new Server { Fail = fail };
             var settings = new ParsPalSettings { ApiKey = key, Sandbox = sandbox };
-            return (new ParsPalPayments(new Text(), () => settings, new HttpClient(server)), server);
+            return (new ParsPalPayments(new Text(), () => settings, new HttpClient(server), _store, () => _shop, () => _now, _ => { }), server);
+        }
+
+        private void Started(long paymentId = 42, TimeSpan? ago = null)
+        {
+            _store.Items.Add(new ParsPalPending { OrderNumber = "SP-1", PaymentId = paymentId, Rials = 150000, StartedAt = Now - (ago ?? TimeSpan.FromMinutes(10)) });
+            _shop.Orders["SP-1"] = new DigiShop.ShopOrder { Number = "SP-1", Status = DigiShop.OrderStatus.Pending };
+        }
+
+        [Fact]
+        public async Task StartRemembersThePaymentId()
+        {
+            var (gateway, server) = Create();
+            server.Answers.Enqueue((HttpStatusCode.OK, """{"status":"ACCEPTED","payment_id":42,"link":"https://pay.parspal.com/p/42"}"""));
+
+            await gateway.StartAsync(Request(), CancellationToken.None);
+
+            Assert.Equal(42, Assert.Single(_store.Items).PaymentId);
+        }
+
+        [Fact]
+        public async Task AReceiptFromAnotherPaymentIsRefused()
+        {
+            var (gateway, server) = Create();
+            Started(paymentId: 7);
+            server.Answers.Enqueue((HttpStatusCode.OK, """{"status":"SUCCESSFUL","paid_amount":150000,"currency":"IRR","id":42}"""));
+
+            var result = await gateway.CompleteAsync(Callback(), CancellationToken.None);
+
+            Assert.Equal(PaymentStatus.Failed, result.Status);
+            Assert.Contains("wrongPayment", result.Message);
+        }
+
+        [Fact]
+        public async Task AnAlreadyVerifiedReceiptOfThisOrderIsCheckedAndPaid()
+        {
+            var (gateway, server) = Create();
+            Started();
+            server.Answers.Enqueue((HttpStatusCode.OK, """{"status":"VERIFIED"}"""));
+            server.Answers.Enqueue((HttpStatusCode.OK, """{"status":"ACCEPTED","is_paymented":true,"is_verified":true,"amount":150000,"receipt_number":"R-55"}"""));
+
+            var result = await gateway.CompleteAsync(Callback(), CancellationToken.None);
+
+            Assert.Equal(PaymentStatus.Paid, result.Status);
+            Assert.Equal("https://api.parspal.com/v1/payment/inquiry", server.Calls[1].Url);
+            Assert.Contains("\"payment_id\":42", server.Calls[1].Body);
+            Assert.Empty(_store.Items);
+        }
+
+        [Fact]
+        public async Task SettlingVerifiesAPaidButUnverifiedPayment()
+        {
+            var (gateway, server) = Create();
+            Started();
+            server.Answers.Enqueue((HttpStatusCode.OK, """{"status":"ACCEPTED","is_paymented":true,"is_verified":false,"amount":150000,"receipt_number":"R-9"}"""));
+            server.Answers.Enqueue((HttpStatusCode.OK, """{"status":"SUCCESSFUL","paid_amount":150000,"currency":"IRR","id":42}"""));
+
+            await gateway.SettleAsync(CancellationToken.None);
+
+            var (_, result) = Assert.Single(_shop.Applied);
+            Assert.Equal((PaymentStatus.Paid, "R-9"), (result.Status, result.TransactionId));
+            Assert.Contains("R-9", server.Calls[1].Body);
+            Assert.Empty(_store.Items);
+        }
+
+        [Theory]
+        [InlineData("""{"status":"ACCEPTED","is_paymented":false,"is_verified":false,"amount":150000,"receipt_number":""}""")]
+        [InlineData("""{"status":"FAILED","error_type":"INVALID_DATA"}""")]
+        public async Task SettlingWaitsThenGivesUpOnAnUnpaidOrder(string answer)
+        {
+            var (gateway, server) = Create();
+            Started();
+            server.Answers.Enqueue((HttpStatusCode.OK, answer));
+            await gateway.SettleAsync(CancellationToken.None);
+            Assert.Empty(_shop.Applied);
+
+            _now = Now.AddHours(2);
+            server.Answers.Enqueue((HttpStatusCode.OK, answer));
+            await gateway.SettleAsync(CancellationToken.None);
+
+            Assert.Equal(PaymentStatus.Failed, Assert.Single(_shop.Applied).Result.Status);
+            Assert.Empty(_store.Items);
+        }
+
+        [Fact]
+        public async Task SettlingSkipsNewPaymentsAndForgetsFinishedOrdersAndWaitsWhenDown()
+        {
+            var (gateway, server) = Create();
+            Started(ago: TimeSpan.FromSeconds(10));
+            await gateway.SettleAsync(CancellationToken.None);
+            Assert.Empty(server.Calls);
+
+            _shop.Orders["SP-1"].Status = DigiShop.OrderStatus.Paid;
+            _now = Now.AddMinutes(5);
+            await gateway.SettleAsync(CancellationToken.None);
+            Assert.Empty(_store.Items);
+
+            var (down, _) = Create(fail: true);
+            Started(ago: TimeSpan.FromHours(5));
+            await down.SettleAsync(CancellationToken.None);
+            Assert.Single(_store.Items);
+            Assert.Empty(_shop.Applied);
         }
 
         private static PaymentRequest Request(decimal amount = 15000, string currency = "IRT", string name = "Sara")

@@ -11,6 +11,9 @@
     "missing": "Zarinpal did not send the payment details back.",
     "cancelled": "The payment was cancelled or did not go through.",
     "paid": "Paid through Zarinpal, reference {reference}.",
+    "wrongAuthority": "Zarinpal returned a different payment than the one started for this order, so it was not counted.",
+    "notPaid": "Zarinpal says this payment was not completed.",
+    "expired": "The payment was not completed within two hours.",
     "alreadyVerified": "Zarinpal says this payment was already confirmed before, so it was not counted again. Check the payment in your Zarinpal panel.",
     "settings": {
       "title": "Zarinpal",

@@ -31,15 +31,158 @@ namespace ZarinpalGateway.Tests
         }
     }
 
+    public sealed class MemoryStore : IPendingStore
+    {
+        public List<ZarinpalPending> Items { get; } = new();
+        public Task AddAsync(ZarinpalPending pending) { Items.RemoveAll(item => item.OrderNumber == pending.OrderNumber); Items.Add(pending); return Task.CompletedTask; }
+        public Task<ZarinpalPending?> FindAsync(string orderNumber) => Task.FromResult(Items.FirstOrDefault(item => item.OrderNumber == orderNumber));
+        public Task<IReadOnlyList<ZarinpalPending>> AllAsync() => Task.FromResult<IReadOnlyList<ZarinpalPending>>(Items.ToList());
+        public Task RemoveAsync(ZarinpalPending pending) { Items.Remove(pending); return Task.CompletedTask; }
+    }
+
+    public sealed class Shop : DigiShop.Payments.IShop
+    {
+        public Dictionary<string, DigiShop.ShopOrder> Orders { get; } = new();
+        public List<(string Order, PaymentResult Result)> Applied { get; } = new();
+        public string Currency => "IRT";
+        public string FormatMoney(decimal amount) => amount.ToString();
+        public Task<DigiShop.ShopOrder?> FindOrderAsync(string number) => Task.FromResult(Orders.GetValueOrDefault(number));
+        public Task<IReadOnlyList<DigiShop.ShopOrderItem>> OrderItemsAsync(int orderId) => Task.FromResult<IReadOnlyList<DigiShop.ShopOrderItem>>(Array.Empty<DigiShop.ShopOrderItem>());
+        public Task<bool> ApplyPaymentAsync(string orderNumber, string gatewayId, PaymentResult result) { Applied.Add((orderNumber, result)); return Task.FromResult(true); }
+        public Task<bool> SetStatusAsync(string orderNumber, DigiShop.OrderStatus status) => Task.FromResult(true);
+    }
+
     public class ZarinpalTests
     {
         private const string Merchant = "11111111-2222-3333-4444-555555555555";
+        private static readonly DateTime Now = new(2026, 12, 18, 12, 0, 0, DateTimeKind.Utc);
 
-        private static (ZarinpalPayments Gateway, Server Server) Create(bool sandbox = false, string merchant = Merchant, bool fail = false)
+        private readonly MemoryStore _store = new();
+        private readonly Shop _shop = new();
+        private DateTime _now = Now;
+
+        private (ZarinpalPayments Gateway, Server Server) Create(bool sandbox = false, string merchant = Merchant, bool fail = false)
         {
             var server = new Server { Fail = fail };
             var settings = new ZarinpalSettings { MerchantId = merchant, Sandbox = sandbox };
-            return (new ZarinpalPayments(new Text(), () => settings, new HttpClient(server)), server);
+            return (new ZarinpalPayments(new Text(), () => settings, new HttpClient(server), _store, () => _shop, () => _now, _ => { }), server);
+        }
+
+        private void Started(string authority = "A123", DigiShop.OrderStatus status = DigiShop.OrderStatus.Pending, TimeSpan? ago = null)
+        {
+            _store.Items.Add(new ZarinpalPending { OrderNumber = "SP-1", Authority = authority, Rials = 15000, StartedAt = Now - (ago ?? TimeSpan.FromMinutes(10)) });
+            _shop.Orders["SP-1"] = new DigiShop.ShopOrder { Number = "SP-1", Status = status };
+        }
+
+        [Fact]
+        public async Task StartRemembersTheAuthority()
+        {
+            var (gateway, server) = Create();
+            server.Answers.Enqueue("""{"data":{"code":100,"authority":"A0001"},"errors":[]}""");
+
+            await gateway.StartAsync(Request(), CancellationToken.None);
+
+            var pending = Assert.Single(_store.Items);
+            Assert.Equal(("SP-1", "A0001", 15000L), (pending.OrderNumber, pending.Authority, pending.Rials));
+        }
+
+        [Fact]
+        public async Task AReturnWithAnotherOrdersAuthorityIsRefused()
+        {
+            var (gateway, server) = Create();
+            Started(authority: "A999");
+
+            Assert.Equal(PaymentStatus.Failed, (await gateway.CompleteAsync(Callback(), CancellationToken.None)).Status);
+            Assert.Empty(server.Calls);
+            Assert.Single(_store.Items);
+        }
+
+        [Fact]
+        public async Task AnAlreadyVerifiedPaymentOfThisOrderIsPaidAndForgotten()
+        {
+            var (gateway, server) = Create();
+            Started();
+            server.Answers.Enqueue("""{"data":{"code":101,"message":"Verified","ref_id":77},"errors":[]}""");
+
+            var result = await gateway.CompleteAsync(Callback(), CancellationToken.None);
+
+            Assert.Equal(PaymentStatus.Paid, result.Status);
+            Assert.Equal("77", result.TransactionId);
+            Assert.Empty(_store.Items);
+        }
+
+        [Fact]
+        public async Task AnUnreachableReturnKeepsThePaymentForLater()
+        {
+            var (gateway, _) = Create(fail: true);
+            Started();
+
+            Assert.Equal(PaymentStatus.Pending, (await gateway.CompleteAsync(Callback(), CancellationToken.None)).Status);
+            Assert.Single(_store.Items);
+        }
+
+        [Fact]
+        public async Task SettlingMarksAPaidOrderPaid()
+        {
+            var (gateway, server) = Create();
+            Started();
+            server.Answers.Enqueue("""{"data":{"code":100,"ref_id":55},"errors":[]}""");
+
+            await gateway.SettleAsync(CancellationToken.None);
+
+            var (order, result) = Assert.Single(_shop.Applied);
+            Assert.Equal(("SP-1", PaymentStatus.Paid, "55"), (order, result.Status, result.TransactionId));
+            Assert.Empty(_store.Items);
+            Assert.Contains("A123", server.Calls[0].Body);
+        }
+
+        [Fact]
+        public async Task SettlingWaitsThenGivesUpOnAnUnpaidOrder()
+        {
+            var (gateway, server) = Create();
+            Started(ago: TimeSpan.FromMinutes(30));
+            server.Answers.Enqueue("""{"data":[],"errors":{"code":-51,"message":"not paid"}}""");
+
+            await gateway.SettleAsync(CancellationToken.None);
+            Assert.Empty(_shop.Applied);
+            Assert.Single(_store.Items);
+
+            _now = Now.AddHours(2);
+            server.Answers.Enqueue("""{"data":[],"errors":{"code":-51,"message":"not paid"}}""");
+            await gateway.SettleAsync(CancellationToken.None);
+
+            Assert.Equal(PaymentStatus.Failed, Assert.Single(_shop.Applied).Result.Status);
+            Assert.Empty(_store.Items);
+        }
+
+        [Fact]
+        public async Task SettlingSkipsNewPaymentsAndForgetsFinishedOrders()
+        {
+            var (gateway, server) = Create();
+            Started(ago: TimeSpan.FromSeconds(30));
+
+            await gateway.SettleAsync(CancellationToken.None);
+            Assert.Single(_store.Items);
+
+            _shop.Orders["SP-1"].Status = DigiShop.OrderStatus.Paid;
+            _now = Now.AddMinutes(5);
+            await gateway.SettleAsync(CancellationToken.None);
+
+            Assert.Empty(_store.Items);
+            Assert.Empty(server.Calls);
+            Assert.Empty(_shop.Applied);
+        }
+
+        [Fact]
+        public async Task SettlingKeepsWaitingWhenZarinpalIsDown()
+        {
+            var (gateway, _) = Create(fail: true);
+            Started(ago: TimeSpan.FromHours(3));
+
+            await gateway.SettleAsync(CancellationToken.None);
+
+            Assert.Empty(_shop.Applied);
+            Assert.Single(_store.Items);
         }
 
         private static PaymentRequest Request(decimal amount = 1500, string currency = "IRT")

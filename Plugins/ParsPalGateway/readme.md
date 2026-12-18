@@ -16,4 +16,8 @@ Turn on **Sandbox mode** to send payments to `sandbox.api.parspal.com` with Pars
 
 ## How a payment is checked
 
-The shopper is sent to the `link` that ParsPal returns, then posted back with `status` and `receipt_number`. When `status` is `100`, the plugin calls ParsPal's verify service with the order total. The order is marked paid only when verify answers `SUCCESSFUL`, and the receipt number is saved as the transaction ID. `VERIFIED` means the receipt was already confirmed earlier, so it is not counted again.
+When a payment starts, the plugin remembers the `payment_id` ParsPal gave for the order. The shopper is sent to the `link` that ParsPal returns, then posted back with `status` and `receipt_number`. When `status` is `100`, the plugin calls ParsPal's verify service with the order total. The order is marked paid only when verify answers `SUCCESSFUL` for the payment started for this order, and the receipt number is saved as the transaction ID. A receipt from a different payment is refused. If verify answers `VERIFIED` (already confirmed), the plugin asks ParsPal's inquiry service about this order's payment and counts it when it is paid.
+
+## Payments that are left pending
+
+If ParsPal can't be reached when the shopper comes back, or the shopper never comes back, the order stays pending. Every 5 minutes the plugin asks ParsPal's inquiry service about orders that have been pending for at least 2 minutes. It verifies the payment and marks the order paid as soon as ParsPal shows it as paid. An order that still isn't paid after 2 hours is marked failed. Each step is written to the site log.

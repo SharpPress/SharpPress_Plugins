@@ -12,6 +12,9 @@
     "notPaid": "The payment was cancelled or did not go through (Zibal status {status}).",
     "mismatch": "Zibal confirmed a payment that does not match this order's number or total, so it was not counted.",
     "paid": "Paid through Zibal, reference {reference}.",
+    "wrongTrack": "Zibal returned a different payment than the one started for this order, so it was not counted.",
+    "notCompleted": "Zibal says this payment was not completed.",
+    "expired": "The payment was not completed within two hours.",
     "alreadyVerified": "Zibal says this payment was already confirmed before, so it was not counted again. Check the payment in your Zibal panel.",
     "settings": {
       "title": "Zibal",

@@ -12,6 +12,9 @@
     "notPaid": "The payment was cancelled or did not go through (ParsPal status {status}).",
     "mismatch": "ParsPal says the amount paid does not match this order's total, so it was not counted.",
     "paid": "Paid through ParsPal, receipt {reference}.",
+    "wrongPayment": "ParsPal confirmed a receipt from a different payment than the one started for this order, so it was not counted.",
+    "notCompleted": "ParsPal says this payment was not completed.",
+    "expired": "The payment was not completed within two hours.",
     "alreadyVerified": "ParsPal says this receipt was already confirmed before, so it was not counted again. Check the payment in your ParsPal panel.",
     "settings": {
       "title": "ParsPal",

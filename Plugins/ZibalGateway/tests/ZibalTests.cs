@@ -31,13 +31,156 @@ namespace ZibalGateway.Tests
         }
     }
 
+    public sealed class MemoryStore : IPendingStore
+    {
+        public List<ZibalPending> Items { get; } = new();
+        public Task AddAsync(ZibalPending pending) { Items.RemoveAll(item => item.OrderNumber == pending.OrderNumber); Items.Add(pending); return Task.CompletedTask; }
+        public Task<ZibalPending?> FindAsync(string orderNumber) => Task.FromResult(Items.FirstOrDefault(item => item.OrderNumber == orderNumber));
+        public Task<IReadOnlyList<ZibalPending>> AllAsync() => Task.FromResult<IReadOnlyList<ZibalPending>>(Items.ToList());
+        public Task RemoveAsync(ZibalPending pending) { Items.Remove(pending); return Task.CompletedTask; }
+    }
+
+    public sealed class Shop : DigiShop.Payments.IShop
+    {
+        public Dictionary<string, DigiShop.ShopOrder> Orders { get; } = new();
+        public List<(string Order, PaymentResult Result)> Applied { get; } = new();
+        public string Currency => "IRT";
+        public string FormatMoney(decimal amount) => amount.ToString();
+        public Task<DigiShop.ShopOrder?> FindOrderAsync(string number) => Task.FromResult(Orders.GetValueOrDefault(number));
+        public Task<IReadOnlyList<DigiShop.ShopOrderItem>> OrderItemsAsync(int orderId) => Task.FromResult<IReadOnlyList<DigiShop.ShopOrderItem>>(Array.Empty<DigiShop.ShopOrderItem>());
+        public Task<bool> ApplyPaymentAsync(string orderNumber, string gatewayId, PaymentResult result) { Applied.Add((orderNumber, result)); return Task.FromResult(true); }
+        public Task<bool> SetStatusAsync(string orderNumber, DigiShop.OrderStatus status) => Task.FromResult(true);
+    }
+
     public class ZibalTests
     {
-        private static (ZibalPayments Gateway, Server Server) Create(bool sandbox = false, string merchant = "my-merchant", bool fail = false)
+        private static readonly DateTime Now = new(2026, 12, 18, 12, 0, 0, DateTimeKind.Utc);
+
+        private readonly MemoryStore _store = new();
+        private readonly Shop _shop = new();
+        private DateTime _now = Now;
+
+        private (ZibalPayments Gateway, Server Server) Create(bool sandbox = false, string merchant = "my-merchant", bool fail = false)
         {
             var server = new Server { Fail = fail };
             var settings = new ZibalSettings { Merchant = merchant, Sandbox = sandbox };
-            return (new ZibalPayments(new Text(), () => settings, new HttpClient(server)), server);
+            return (new ZibalPayments(new Text(), () => settings, new HttpClient(server), _store, () => _shop, () => _now, _ => { }), server);
+        }
+
+        private void Started(long trackId = 9900, TimeSpan? ago = null)
+        {
+            _store.Items.Add(new ZibalPending { OrderNumber = "SP-1", TrackId = trackId, Rials = 15000, StartedAt = Now - (ago ?? TimeSpan.FromMinutes(10)) });
+            _shop.Orders["SP-1"] = new DigiShop.ShopOrder { Number = "SP-1", Status = DigiShop.OrderStatus.Pending };
+        }
+
+        [Fact]
+        public async Task StartRemembersTheTrackId()
+        {
+            var (gateway, server) = Create();
+            server.Answers.Enqueue("""{"trackId":42,"result":100}""");
+
+            await gateway.StartAsync(Request(), CancellationToken.None);
+
+            Assert.Equal(42, Assert.Single(_store.Items).TrackId);
+        }
+
+        [Fact]
+        public async Task AReturnWithAnotherOrdersTrackIdIsRefused()
+        {
+            var (gateway, server) = Create();
+            Started(trackId: 1);
+
+            Assert.Equal(PaymentStatus.Failed, (await gateway.CompleteAsync(Callback(), CancellationToken.None)).Status);
+            Assert.Empty(server.Calls);
+        }
+
+        [Fact]
+        public async Task AnAlreadyVerifiedPaymentOfThisOrderIsCheckedAndPaid()
+        {
+            var (gateway, server) = Create();
+            Started();
+            server.Answers.Enqueue("""{"result":201,"message":"already verified"}""");
+            server.Answers.Enqueue("""{"result":100,"status":1,"amount":15000,"orderId":"SP-1","refNumber":88}""");
+
+            var result = await gateway.CompleteAsync(Callback(), CancellationToken.None);
+
+            Assert.Equal(PaymentStatus.Paid, result.Status);
+            Assert.Equal("88", result.TransactionId);
+            Assert.Equal("https://gateway.zibal.ir/v1/inquiry", server.Calls[1].Url);
+            Assert.Empty(_store.Items);
+        }
+
+        [Fact]
+        public async Task AnAlreadyVerifiedPaymentThatInquiryDoesNotConfirmFails()
+        {
+            var (gateway, server) = Create();
+            Started();
+            server.Answers.Enqueue("""{"result":201}""");
+            server.Answers.Enqueue("""{"result":100,"status":3}""");
+
+            Assert.Equal(PaymentStatus.Failed, (await gateway.CompleteAsync(Callback(), CancellationToken.None)).Status);
+        }
+
+        [Fact]
+        public async Task SettlingMarksAPaidOrderPaid()
+        {
+            var (gateway, server) = Create();
+            Started();
+            server.Answers.Enqueue("""{"result":100,"amount":15000,"orderId":"SP-1","refNumber":5}""");
+
+            await gateway.SettleAsync(CancellationToken.None);
+
+            Assert.Equal(PaymentStatus.Paid, Assert.Single(_shop.Applied).Result.Status);
+            Assert.Empty(_store.Items);
+        }
+
+        [Fact]
+        public async Task SettlingWaitsThenGivesUpOnAnUnpaidOrder()
+        {
+            var (gateway, server) = Create();
+            Started();
+            server.Answers.Enqueue("""{"result":202}""");
+            await gateway.SettleAsync(CancellationToken.None);
+            Assert.Empty(_shop.Applied);
+
+            _now = Now.AddHours(2);
+            server.Answers.Enqueue("""{"result":202}""");
+            await gateway.SettleAsync(CancellationToken.None);
+
+            Assert.Equal(PaymentStatus.Failed, Assert.Single(_shop.Applied).Result.Status);
+            Assert.Empty(_store.Items);
+        }
+
+        [Fact]
+        public async Task SettlingSkipsNewPaymentsAndForgetsFinishedOrdersAndWaitsWhenDown()
+        {
+            var (gateway, server) = Create();
+            Started(ago: TimeSpan.FromSeconds(10));
+            await gateway.SettleAsync(CancellationToken.None);
+            Assert.Empty(server.Calls);
+
+            _shop.Orders["SP-1"].Status = DigiShop.OrderStatus.Cancelled;
+            _now = Now.AddMinutes(5);
+            await gateway.SettleAsync(CancellationToken.None);
+            Assert.Empty(_store.Items);
+
+            var (down, _) = Create(fail: true);
+            Started(ago: TimeSpan.FromHours(5));
+            await down.SettleAsync(CancellationToken.None);
+            Assert.Single(_store.Items);
+            Assert.Empty(_shop.Applied);
+        }
+
+        [Fact]
+        public async Task NothingIsSettledWithoutTheShop()
+        {
+            var server = new Server();
+            var gateway = new ZibalPayments(new Text(), () => new ZibalSettings(), new HttpClient(server), _store, () => null, () => _now, _ => { });
+            Started();
+
+            await gateway.SettleAsync(CancellationToken.None);
+
+            Assert.Empty(server.Calls);
         }
 
         private static PaymentRequest Request(decimal amount = 1500, string currency = "IRT")

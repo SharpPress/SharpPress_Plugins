@@ -15,4 +15,8 @@ Turn on **Sandbox mode** to use Zibal's test merchant (`zibal`) on the normal ga
 
 ## How a payment is checked
 
-The shopper is sent to `https://gateway.zibal.ir/start/{trackId}` and comes back with `trackId`, `success`, `status` and `orderId`. When `success` is `1`, the plugin calls Zibal's verify service. The order is marked paid only when verify answers `100` and the amount and order number it returns match the order. The `refNumber` is saved as the transaction ID. An answer of `201` means the payment was already confirmed earlier, so it is not counted again.
+When a payment starts, the plugin remembers the `trackId` Zibal gave for the order. The shopper is sent to `https://gateway.zibal.ir/start/{trackId}` and comes back with `trackId`, `success`, `status` and `orderId`. A return with a different `trackId` than the one remembered for that order is refused. When `success` is `1`, the plugin calls Zibal's verify service. The order is marked paid only when verify answers `100` and the amount and order number it returns match the order. The `refNumber` is saved as the transaction ID. If verify answers `201` (already confirmed) for the payment started for this order, the plugin asks Zibal's inquiry service and counts the payment when it is confirmed and matches.
+
+## Payments that are left pending
+
+If Zibal can't be reached when the shopper comes back, or the shopper never comes back, the order stays pending. Every 5 minutes the plugin checks orders that have been pending for at least 2 minutes and marks them paid as soon as Zibal confirms the payment. An order that still isn't paid after 2 hours is marked failed. Each step is written to the site log.
