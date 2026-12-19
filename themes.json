@@ -16,7 +16,7 @@
     {
       "Id": "redstore",
       "Name": "RedStore",
-      "Version": "1.0.1",
+      "Version": "1.0.2",
       "Author": "SharpPress Team",
       "Description": "A shop-only marketplace theme for DigiShop: red brand color, search-led header, category strip, deals rail with a countdown, dense product cards and a bottom bar on phones.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/icon.svg",
@@ -24,7 +24,7 @@
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/redstore.zip",
       "MinVersion": "2.11.3",
       "Requires": { "DigiShop": "2.0.0" },
-      "Sha256": "173A318503DBE40E95C99FE78B825881D4C93B0BADB5DE5E45C524CCF311C1FD",
+      "Sha256": "5470189A1BFBDADB6AC1EC1C4ECDF153624E1413156BBF565501807EC3EC5546",
       "Translations": { "fa": { "Name": "ردستور", "Description": "پوستهٔ فروشگاهی ویژهٔ دیجی‌شاپ: رنگ قرمز، سربرگ با جست‌وجوی بزرگ، نوار دسته‌ها، نوار پیشنهادهای ویژه با شمارش معکوس، کارت‌های فشردهٔ کالا و نوار پایین در گوشی." } }
     },
     {

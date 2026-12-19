@@ -770,7 +770,7 @@
         gap: 8px;
         min-block-size: 56px;
         color: var(--muted);
-        font-size: 0.72rem;
+        font-size: 0.8125rem;
         text-decoration: none;
     }
 
@@ -791,11 +791,32 @@
     .theme-redstore .digishop .shop-sticky-buy {
         inset-block-end: 56px;
     }
+
+    .theme-redstore .rs-header-nav-inner {
+        position: relative;
+    }
+
+    .theme-redstore .rs-categories {
+        position: static;
+    }
+
+    .theme-redstore .rs-categories-panel {
+        inset-inline: var(--space-4);
+        inline-size: auto;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .rs-rail {
         scroll-snap-type: none;
+    }
+}
+
+@media (pointer: coarse) {
+    .theme-redstore input:not([type="checkbox"], [type="radio"], [type="range"]),
+    .theme-redstore select,
+    .theme-redstore textarea {
+        font-size: max(16px, 1em);
     }
 }
 
