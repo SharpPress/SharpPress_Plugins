@@ -404,6 +404,21 @@ namespace DigiShop
         public async Task<IReadOnlyList<Product>> ProductsAsync()
             => (await Db.GetAllAsync<Product>()).Where(product => product.TrashedAt == null).OrderBy(product => product.Name).ToList();
 
+        public async Task<Product?> SaveProductAsync(Product product)
+        {
+            product.Name = product.Name.Trim();
+            if (product.Name.Length == 0)
+                return null;
+            if (string.IsNullOrWhiteSpace(product.Slug))
+                product.Slug = DigiShop.Pages.ShopPageModel.Slugify(product.Name);
+            var slug = product.Slug;
+            for (var number = 2; await Db.FindAsync<Product>(other => other.Slug == product.Slug && other.Id != product.Id) != null; number++)
+                product.Slug = $"{slug}-{number}";
+            await Db.SaveAsync(product);
+            NotifyCatalogChanged();
+            return product;
+        }
+
         public async Task<bool> SetShippingAsync(int productId, bool requiresShipping)
         {
             if (await Db.GetAsync<Product>(productId) is not { } product)

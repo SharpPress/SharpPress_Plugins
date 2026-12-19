@@ -11,6 +11,14 @@ namespace RankRun
 
         [Display(Name = "rankrun.settings.apiAddress", Description = "rankrun.settings.apiAddressHelp", GroupName = "rankrun.settings.groups.pufferland")]
         public string ApiAddress { get; set; } = PufferlandClient.DefaultAddress;
+
+        [Display(Name = "rankrun.settings.defaultServer", Description = "rankrun.settings.defaultServerHelp", GroupName = "rankrun.settings.groups.pufferland")]
+        [StringLength(64)]
+        public string DefaultServer { get; set; } = string.Empty;
+
+        [Display(Name = "rankrun.settings.defaultServerName", GroupName = "rankrun.settings.groups.pufferland")]
+        [StringLength(200)]
+        public string DefaultServerName { get; set; } = string.Empty;
     }
 
     public class RankProduct : FeatherData

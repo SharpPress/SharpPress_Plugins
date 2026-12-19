@@ -9,11 +9,13 @@
 <header class="page-header">
     <h1>@t["rankrun.admin.title"]</h1>
     <a href="/admin/shop/rankrun?test=true&amp;filter=@Model.Filter" class="btn">@t["rankrun.admin.test"]</a>
+    <a href="/admin/setup?open=RankRun/connect" class="btn">@t["rankrun.setup.connect.title"]</a>
+    <a href="/admin/setup?open=RankRun/ranks" class="btn">@t["rankrun.setup.ranks.title"]</a>
 </header>
 
 @if (!Model.HasKey)
 {
-    <div class="sp-notice sp-notice-warning" role="status"><p>@t["rankrun.admin.noKey"] <a href="/admin/plugin-settings/RankRun">@t["rankrun.admin.openSettings"]</a></p></div>
+    <div class="sp-notice sp-notice-warning" role="status"><p>@t["rankrun.admin.noKey"] <a href="/admin/setup?open=RankRun/connect">@t["rankrun.setup.connect.title"]</a></p></div>
 }
 
 @if (Model.Tested)

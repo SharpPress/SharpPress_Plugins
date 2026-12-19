@@ -816,6 +816,98 @@
           "Image": "media:ys-sunrise"
         }
       ]
+    },
+    {
+      "Id": "minecraft-shop",
+      "Name": "Minecraft shop",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A ready store for a Minecraft server in Persian: the BlockShop theme, ranks, item kits and crate keys that run their commands on your Pufferland server after payment, and a setup that connects your server and creates your ranks or lets you skip.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/BlockShop/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/minecraft-shop/screenshot.png",
+      "Translations": { "fa": { "Name": "فروشگاه ماینکرفت", "Description": "فروشگاه آمادهٔ سرور ماینکرفت به فارسی: پوستهٔ بلاک‌شاپ، رنک‌ها، بسته‌های آیتم و کلید صندوق که پس از پرداخت دستورهایشان روی سرور پافرلند شما اجرا می‌شود، و راه‌اندازی‌ای که سرور را وصل می‌کند و رنک‌ها را می‌سازد یا اجازهٔ رد کردن می‌دهد." } },
+      "MinVersion": "3.22.17",
+      "Labels": [ "shop", "game" ],
+      "Languages": [ "fa" ],
+      "Theme": {
+        "Id": "blockshop",
+        "Settings": {
+          "heroTitle": "از سرور حمایت کنید، با استایل بازی کنید",
+          "heroText": "رنک‌ها، بسته‌های آیتم و کلیدها چند لحظه پس از پرداخت در بازی تحویل داده می‌شوند. هنگام پرداخت نام دقیق خود در بازی را وارد کنید."
+        }
+      },
+      "Plugins": [
+        {
+          "Name": "DigiShop",
+          "MinVersion": "2.8.6",
+          "Settings": { "Currency": "IRT" },
+          "SkipSetup": true,
+          "Content": {
+            "categories": [
+              { "name": "رنک‌ها", "slug": "ranks", "description": "رنک‌های سرور با امکانات ویژه.", "image": "media:mc-rank-legend", "sortOrder": 1 },
+              { "name": "آیتم‌ها", "slug": "items", "description": "بسته‌های آیتم که مستقیم در بازی تحویل داده می‌شوند.", "image": "media:mc-kit-starter", "sortOrder": 2 },
+              { "name": "کلیدها", "slug": "keys", "description": "کلید صندوق‌های جایزه.", "image": "media:mc-key-epic", "sortOrder": 3 }
+            ],
+            "products": [
+              { "name": "VIP", "slug": "vip", "category": "ranks", "summary": "پیشوند VIP در چت\nکیت روزانهٔ VIP\n۲ خانهٔ ذخیره‌شده\nورود حتی وقتی سرور پر است", "description": "<p>رنک VIP به مدت ۳۰ روز. پس از پرداخت، رنک برای نام کاربری‌ای که وارد کرده‌اید فعال می‌شود.</p>", "image": "media:mc-rank-vip", "price": 50000, "requiresShipping": false, "isActive": false },
+              { "name": "MVP", "slug": "mvp", "category": "ranks", "summary": "همهٔ امکانات VIP\nپیشوند رنگی MVP\n۵ خانهٔ ذخیره‌شده\nپرواز در لابی", "description": "<p>رنک MVP به مدت ۳۰ روز. پس از پرداخت، رنک برای نام کاربری‌ای که وارد کرده‌اید فعال می‌شود.</p>", "image": "media:mc-rank-mvp", "price": 120000, "requiresShipping": false, "featured": true, "isActive": false },
+              { "name": "Legend", "slug": "legend", "category": "ranks", "summary": "همهٔ امکانات MVP\nپیشوند طلایی Legend\nخانهٔ ذخیره‌شدهٔ نامحدود\nبرای همیشه", "description": "<p>رنک Legend برای همیشه. پس از پرداخت، رنک برای نام کاربری‌ای که وارد کرده‌اید فعال می‌شود.</p>", "image": "media:mc-rank-legend", "price": 250000, "requiresShipping": false, "isActive": false },
+              { "name": "بستهٔ شروع", "slug": "starter-kit", "category": "items", "summary": "شمشیر آهنی، زره چرمی و ۳۲ نان.", "description": "<p>برای شروع سریع بازی: یک شمشیر آهنی، یک دست زره چرمی و ۳۲ نان.</p>", "image": "media:mc-kit-starter", "price": 15000, "requiresShipping": false, "isActive": false },
+              { "name": "بستهٔ الماس", "slug": "diamond-kit", "category": "items", "summary": "۱۶ الماس و یک کلنگ الماسی.", "description": "<p>۱۶ الماس و یک کلنگ الماسی، مستقیم در کوله‌پشتی شما.</p>", "image": "media:mc-kit-diamond", "price": 45000, "requiresShipping": false, "isActive": false },
+              { "name": "بستهٔ جنگجو", "slug": "warrior-kit", "category": "items", "summary": "شمشیر الماسی و ۸ سیب طلایی.", "description": "<p>یک شمشیر الماسی و ۸ سیب طلایی برای نبردهای سخت.</p>", "image": "media:mc-kit-warrior", "price": 35000, "requiresShipping": false, "isActive": false },
+              { "name": "کلید معمولی", "slug": "common-key", "category": "keys", "summary": "یک کلید صندوق معمولی.", "description": "<p>یک کلید برای باز کردن صندوق معمولی در لابی.</p>", "image": "media:mc-key-common", "price": 10000, "requiresShipping": false, "isActive": false },
+              { "name": "کلید حماسی", "slug": "epic-key", "category": "keys", "summary": "یک کلید صندوق حماسی با جایزه‌های کمیاب.", "description": "<p>یک کلید برای باز کردن صندوق حماسی با شانس جایزه‌های کمیاب.</p>", "image": "media:mc-key-epic", "price": 30000, "requiresShipping": false, "isActive": false }
+            ]
+          }
+        },
+        { "Name": "Custom Checkout Fields", "MinVersion": "1.2.0", "SkipSetup": true },
+        {
+          "Name": "RankRun",
+          "MinVersion": "1.1.0",
+          "Content": [
+            { "product": "vip", "commands": "lp user {player} parent add vip", "days": 30 },
+            { "product": "mvp", "commands": "lp user {player} parent add mvp", "days": 30 },
+            { "product": "legend", "commands": "lp user {player} parent add legend", "days": 0 },
+            { "product": "starter-kit", "commands": "give {player} minecraft:iron_sword 1\ngive {player} minecraft:leather_chestplate 1\ngive {player} minecraft:bread 32" },
+            { "product": "diamond-kit", "commands": "give {player} minecraft:diamond 16\ngive {player} minecraft:diamond_pickaxe 1" },
+            { "product": "warrior-kit", "commands": "give {player} minecraft:diamond_sword 1\ngive {player} minecraft:golden_apple 8" },
+            { "product": "common-key", "commands": "# Change this line to your crate plugin's command\ncrate key give {player} common 1" },
+            { "product": "epic-key", "commands": "# Change this line to your crate plugin's command\ncrate key give {player} epic 1" }
+          ]
+        }
+      ],
+      "Site": { "Name": "سرور بلاکی", "Tagline": "فروشگاه رنک و آیتم سرور", "DefaultLanguage": "fa", "EnabledLanguages": [ "fa" ], "PostsPerPage": 12 },
+      "Media": [
+        { "Name": "mc-rank-vip", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/minecraft-shop/media/rank-vip.png", "Sha256": "0AEDCFC87936077F44F4D014C08FB6C56E8784E3BEB316504E61101570DAC684", "Alt": "نشان رنک VIP" },
+        { "Name": "mc-rank-mvp", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/minecraft-shop/media/rank-mvp.png", "Sha256": "9CCB6F73C4F1AC56BC12D97E2D14876AC7D30AC2D952B6C8C5FA328E21E5B506", "Alt": "نشان رنک MVP" },
+        { "Name": "mc-rank-legend", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/minecraft-shop/media/rank-legend.png", "Sha256": "BF0C49DA12A1CA612A56EF9A9ED30F95C2FC9BEC688CA5F2D4D77D55A5F9ACA6", "Alt": "نشان رنک Legend" },
+        { "Name": "mc-kit-starter", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/minecraft-shop/media/kit-starter.png", "Sha256": "D45FC937DE34A1D4B8CFF2875FA11B49F3E98EB5BE305A0237DD6497B2F64EA5", "Alt": "صندوق بستهٔ شروع" },
+        { "Name": "mc-kit-diamond", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/minecraft-shop/media/kit-diamond.png", "Sha256": "3511D77F4F2419F8FD36314C6EED8A84E35D62EF73372AD04DEBD90D2DCE39A4", "Alt": "الماس بستهٔ الماس" },
+        { "Name": "mc-kit-warrior", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/minecraft-shop/media/kit-warrior.png", "Sha256": "2B282D5C71AD16436361077C054A5C5F9ED5FFE81263A2838F7AA355B4119FAD", "Alt": "شمشیر بستهٔ جنگجو" },
+        { "Name": "mc-key-common", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/minecraft-shop/media/key-common.png", "Sha256": "BE3A6E2ABB114C31C26A7C2EF0377325CA00157DAC7AF1209F145B85D86F6B9B", "Alt": "کلید معمولی" },
+        { "Name": "mc-key-epic", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/minecraft-shop/media/key-epic.png", "Sha256": "DC9631D420BE7CAB9FA354F804BE147714F122580E0EBB9E4394AF79ED85386B", "Alt": "کلید حماسی" }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "رنک‌ها", "Url": "/shop/category/ranks" },
+          { "Label": "آیتم‌ها", "Url": "/shop/category/items" },
+          { "Label": "کلیدها", "Url": "/shop/category/keys" },
+          { "Label": "راهنمای خرید", "Url": "/page/how-to-buy" },
+          { "Label": "قوانین", "Url": "/page/rules" }
+        ],
+        "footer": [
+          { "Label": "راهنمای خرید", "Url": "/page/how-to-buy" },
+          { "Label": "قوانین", "Url": "/page/rules" },
+          { "Label": "بازپرداخت", "Url": "/page/refunds" },
+          { "Label": "تماس با ما", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "راهنمای خرید", "Slug": "how-to-buy", "Content": "<ol><li>رنک یا آیتمی را که می‌خواهید انتخاب کنید و به سبد خرید بیفزایید.</li><li>هنگام پرداخت، نام کاربری دقیق خود در بازی را وارد کنید. حروف کوچک و بزرگ مهم است.</li><li>پرداخت را کامل کنید.</li><li>چند لحظه بعد خرید شما در بازی تحویل داده می‌شود. اگر آنلاین نیستید، دفعهٔ بعد که سرور روشن باشد تحویل داده می‌شود.</li></ol><p>اگر پس از ۱۵ دقیقه چیزی دریافت نکردید، از صفحهٔ تماس با ما پیام دهید و شمارهٔ سفارش را بنویسید.</p>" },
+        { "Title": "قوانین", "Slug": "rules", "Content": "<ul><li>به بازیکنان دیگر احترام بگذارید.</li><li>استفاده از هک و برنامه‌های تقلب ممنوع است.</li><li>رنک خریداری‌شده به معنی معافیت از قوانین نیست.</li></ul><p>این متن نمونه است؛ آن را با قوانین سرور خودتان عوض کنید.</p>" },
+        { "Title": "بازپرداخت", "Slug": "refunds", "Content": "<p>اگر خرید شما به دلیل مشکل از سمت ما تحویل داده نشود، مبلغ را بازمی‌گردانیم. با بازپرداخت، رنک یا آیتم از حساب بازی برداشته می‌شود.</p><p>این متن نمونه است؛ آن را با قوانین فروشگاه خودتان عوض کنید.</p>" },
+        { "Title": "تماس با ما", "Slug": "contact", "Content": "<p>نشانی دیسکورد، ایمیل و ساعت پاسخ‌گویی را اینجا بنویسید.</p>" }
+      ]
     }
   ]
 }

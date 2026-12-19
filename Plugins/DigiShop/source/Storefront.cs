@@ -112,6 +112,7 @@ namespace DigiShop
                 return CategoryRows(index, null);
             });
             _context.Pages.Share("digishop.sections", async _ => SectionsMap(await _shop.Catalog.IndexAsync()));
+            _context.Pages.Share("digishop.byCategory", async _ => ByCategory(await _shop.Catalog.IndexAsync()));
         }
 
         private static string Field(HttpContext http)
@@ -286,6 +287,19 @@ namespace DigiShop
             }
 
             return data;
+        }
+
+        public const int CategorySize = 24;
+
+        private Dictionary<string, object?> ByCategory(CatalogIndex index)
+        {
+            var map = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var category in index.Categories)
+            {
+                var ids = index.WithDescendants(category.Id);
+                map[category.Slug] = ProductRows(index.Products.Where(item => ids.Contains(item.Product.CategoryId)).OrderBy(item => item.LowestPrice(index.Now)).Take(CategorySize));
+            }
+            return map;
         }
 
         private List<IReadOnlyDictionary<string, object?>> ProductRows(IEnumerable<CatalogProduct> items) => Rows(items, item => ProductData(item, false));

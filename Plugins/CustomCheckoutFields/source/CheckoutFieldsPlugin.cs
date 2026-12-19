@@ -29,6 +29,7 @@ namespace CustomCheckoutFields
                 await context.Database.CreateTableAsync<CheckoutBuiltIns>();
             });
             await context.Database.MigrateAsync(2, () => context.Database.CreateTableAsync<CheckoutFieldRow>());
+            await context.Database.MigrateAsync(3, () => context.Database.CreateTableAsync<CheckoutFieldRow>());
             var store = new FieldStore(new DatabaseRows(context.Database));
             await store.ReloadAsync();
             Store = store;
@@ -61,6 +62,13 @@ namespace CustomCheckoutFields
         public int SortOrder { get; set; }
         public bool IsActive { get; set; } = true;
         [StringLength(2000)] public string ProductIds { get; set; } = string.Empty;
+        public string Texts { get; set; } = string.Empty;
+    }
+
+    public sealed class FieldText
+    {
+        public string Label { get; set; } = string.Empty;
+        public string Help { get; set; } = string.Empty;
     }
 
     public sealed class FieldRequest
@@ -73,6 +81,7 @@ namespace CustomCheckoutFields
         public string Pattern { get; set; } = string.Empty;
         public string Help { get; set; } = string.Empty;
         public int[] ProductIds { get; set; } = Array.Empty<int>();
+        public Dictionary<string, FieldText> Texts { get; set; } = new();
 
         public static FieldRequest From(object? payload)
         {
@@ -129,7 +138,48 @@ namespace CustomCheckoutFields
 
         public FieldStore(IFieldRows rows) => _rows = rows;
 
-        public IReadOnlyList<CheckoutField> Fields => _fields;
+        public IReadOnlyList<CheckoutField> Fields => Localized(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+        public IReadOnlyList<CheckoutField> Localized(string language)
+        {
+            if (_all.All(row => row.Texts.Length == 0))
+                return _fields;
+            return _all.Where(row => row.IsActive).Select(row =>
+            {
+                var field = ToField(row);
+                var texts = ParseTexts(row.Texts);
+                if (!texts.TryGetValue(language, out var text))
+                    return field;
+                var label = text.Label.Length > 0 && texts.Values.Any(entry => entry.Label == row.Label) ? text.Label : row.Label;
+                var help = texts.Values.Any(entry => entry.Help == row.Help) ? text.Help : row.Help;
+                return field with { Label = label, Help = help };
+            }).ToList();
+        }
+
+        public static Dictionary<string, FieldText> ParseTexts(string? raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+                return new Dictionary<string, FieldText>();
+            try
+            {
+                return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, FieldText>>(raw) ?? new Dictionary<string, FieldText>();
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return new Dictionary<string, FieldText>();
+            }
+        }
+
+        public static string JoinTexts(Dictionary<string, FieldText>? texts)
+            => texts == null || texts.Count == 0 ? string.Empty : System.Text.Json.JsonSerializer.Serialize(texts
+                .Where(pair => pair.Key.Length is > 0 and <= 10 && pair.Value != null)
+                .ToDictionary(pair => pair.Key.ToLowerInvariant(), pair => new FieldText { Label = Cut(pair.Value.Label, 120), Help = Cut(pair.Value.Help, 300) }));
+
+        private static string Cut(string? value, int max)
+        {
+            var text = (value ?? string.Empty).Trim();
+            return text.Length > max ? text[..max] : text;
+        }
         public IReadOnlyList<CheckoutFieldRow> All => _all;
         public CheckoutBuiltIns BuiltIns => _builtIns;
 
@@ -163,7 +213,16 @@ namespace CustomCheckoutFields
         {
             var key = request.Key.Trim().ToLowerInvariant();
             if (_all.FirstOrDefault(row => row.Key == key) is { } existing)
+            {
+                var texts = JoinTexts(request.Texts);
+                if (texts.Length > 0 && texts != existing.Texts)
+                {
+                    existing.Texts = texts;
+                    await _rows.SaveAsync(existing);
+                    await ReloadAsync();
+                }
                 return existing.Key;
+            }
 
             var problem = await SaveAsync(new CheckoutFieldRow
             {
@@ -175,6 +234,7 @@ namespace CustomCheckoutFields
                 Pattern = request.Pattern,
                 Help = request.Help,
                 ProductIds = JoinIds(request.ProductIds),
+                Texts = JoinTexts(request.Texts),
                 SortOrder = _all.Count
             });
             return problem ?? key;

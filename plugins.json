@@ -15,13 +15,13 @@
     {
       "Id": "4",
       "Name": "DigiShop",
-      "Version": "2.7.6",
+      "Version": "2.8.6",
       "Author": "SharpPress Team",
       "Description": "A complete shop: a shop front with deals and best sellers, filters and sorting, product galleries and specifications, cart, checkout, orders, coupons, shipping, tax, and payment gateways from other plugins.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/DigiShop/DigiShop.zip",
       "MinVersion": "2.15.8",
-      "Sha256": "1FD335BAFA31A6A3193983CD5814E93F92BD9D77F877CE0697BE4826BDE4F186",
+      "Sha256": "F91F92C72FC72A8781EF24E62A3100CE56B8EABCEB142B31DB99BC1A85B7FE9C",
       "Translations": { "fa": { "Name": "دیجی‌شاپ", "Description": "یک فروشگاه کامل: ویترین با پیشنهادهای ویژه و پرفروش‌ها، فیلتر و مرتب‌سازی، گالری و مشخصات کالا، سبد خرید، تسویه حساب، سفارش‌ها، کد تخفیف، ارسال، مالیات و درگاه‌های پرداخت از افزونه‌های دیگر." } }
     },
     {
@@ -285,27 +285,27 @@
     {
       "Id": "26",
       "Name": "Custom Checkout Fields",
-      "Version": "1.1.0",
+      "Version": "1.2.0",
       "Author": "SharpPress Team",
       "Description": "Choose which details DigiShop asks for at checkout: hide or require email, phone and notes, and add your own fields such as a game username. Other plugins can read the answers.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/CustomCheckoutFields/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/CustomCheckoutFields/CustomCheckoutFields.zip",
       "MinVersion": "3.18.13",
-      "Sha256": "20411670C6AFC0887E83E40E7EEEE65B5E12626396DE7AC3607CEA0FC18A9B3E",
+      "Sha256": "EA5E8487206008B73179A4706F15D7F8A6D4CD0F10CC141DC4321FD070AE9D55",
       "Requires": [ { "Name": "DigiShop", "MinVersion": "2.7.6" } ],
       "Translations": { "fa": { "Name": "فیلدهای سفارشی تسویه حساب", "Description": "انتخاب اطلاعاتی که دیجی‌شاپ هنگام تسویه حساب می‌پرسد: پنهان یا الزامی کردن ایمیل، تلفن و توضیحات، و افزودن فیلدهای خودتان مثل نام کاربری بازی. افزونه‌های دیگر هم می‌توانند پاسخ‌ها را بخوانند." } }
     },
     {
       "Id": "27",
       "Name": "RankRun",
-      "Version": "1.0.0",
+      "Version": "1.1.0",
       "Author": "SharpPress Team",
       "Description": "Sell game ranks and items in DigiShop. Each product runs its own console commands on your Pufferland game server when the order is paid, with refund and expiry commands, and retries while the server is offline.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/RankRun/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/RankRun/RankRun.zip",
-      "MinVersion": "3.18.13",
-      "Sha256": "1D7E9F034B22F4A72F57D7ABA87F70A7677BF51C7E54A7A63DF3F4D4E7E1B411",
-      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.7.6" }, { "Name": "Custom Checkout Fields", "MinVersion": "1.1.0" } ],
+      "MinVersion": "3.22.17",
+      "Sha256": "D07CE63DD5D0E983E26C3AD9C6DA1A886C8ABD9695C05E8524EFD626F27FC6C9",
+      "Requires": [ { "Name": "DigiShop", "MinVersion": "2.8.6" }, { "Name": "Custom Checkout Fields", "MinVersion": "1.2.0" } ],
       "Translations": { "fa": { "Name": "رنک‌ران", "Description": "فروش رنک و آیتم بازی در دیجی‌شاپ. هر محصول پس از پرداخت سفارش، دستورهای کنسول خودش را روی سرور بازی شما در پافرلند اجرا می‌کند؛ همراه با دستورهای بازپرداخت و پایان مدت، و تا روشن شدن سرور دوباره تلاش می‌کند." } }
     }
   ]

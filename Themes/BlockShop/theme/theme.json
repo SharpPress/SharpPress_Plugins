@@ -1,0 +1,29 @@
+{
+  "id": "blockshop",
+  "name": "theme.blockshop.name",
+  "version": "1.0.0",
+  "author": "SharpPress Team",
+  "description": "theme.blockshop.description",
+  "icon": "assets/icon.svg",
+  "minHostVersion": "3.22.17",
+  "parent": "default",
+  "requires": { "DigiShop": "2.8.6" },
+  "layouts": [ "default", "full-width" ],
+  "styles": [ "assets/blockshop.css" ],
+  "settings": [
+    { "key": "accent", "type": "select", "label": "theme.blockshop.accent", "group": "theme.settings.colors", "default": "emerald", "options": [ { "value": "emerald", "label": "theme.blockshop.emerald" }, { "value": "gold", "label": "theme.blockshop.gold" }, { "value": "redstone", "label": "theme.blockshop.redstone" }, { "value": "diamond", "label": "theme.blockshop.diamond" } ] },
+    { "key": "width", "type": "number", "label": "theme.settings.width", "group": "theme.settings.layout", "default": "1240", "min": 960, "max": 1600, "unit": "px", "cssVar": "--site-width" },
+    { "key": "serverIp", "type": "text", "label": "theme.blockshop.serverIp", "group": "theme.blockshop.server" },
+    { "key": "showPlayers", "type": "toggle", "label": "theme.blockshop.showPlayers", "group": "theme.blockshop.server", "default": "false" },
+    { "key": "discordUrl", "type": "text", "label": "theme.blockshop.discordUrl", "group": "theme.blockshop.server" },
+    { "key": "voteUrl", "type": "text", "label": "theme.blockshop.voteUrl", "group": "theme.blockshop.server" },
+    { "key": "heroTitle", "type": "text", "label": "theme.blockshop.heroTitle", "group": "theme.blockshop.home" },
+    { "key": "heroText", "type": "textarea", "label": "theme.blockshop.heroText", "group": "theme.blockshop.home" },
+    { "key": "heroImage", "type": "image", "label": "theme.blockshop.heroImage", "group": "theme.blockshop.home" },
+    { "key": "ranksCategory", "type": "text", "label": "theme.blockshop.ranksCategory", "group": "theme.blockshop.home", "default": "ranks" },
+    { "key": "itemsCategory", "type": "text", "label": "theme.blockshop.itemsCategory", "group": "theme.blockshop.home", "default": "items" },
+    { "key": "keysCategory", "type": "text", "label": "theme.blockshop.keysCategory", "group": "theme.blockshop.home", "default": "keys" },
+    { "key": "showSteps", "type": "toggle", "label": "theme.blockshop.showSteps", "group": "theme.blockshop.home", "default": "true" }
+  ],
+  "setup": [ "serverIp", "discordUrl", "voteUrl" ]
+}

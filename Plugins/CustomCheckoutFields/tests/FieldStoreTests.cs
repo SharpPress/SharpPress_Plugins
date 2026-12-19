@@ -141,6 +141,33 @@ namespace CustomCheckoutFields.Tests
         }
 
         [Fact]
+        public async Task Fields_show_the_visitors_language_until_the_owner_edits_them()
+        {
+            var store = Store();
+            var texts = new Dictionary<string, object> { ["en"] = new { label = "Minecraft username", help = "Your name" }, ["fa"] = new { label = "نام کاربری ماینکرفت", help = "نام شما" } };
+            Assert.Equal("player", await store.EnsureAsync(FieldRequest.From(new { key = "player", label = "Minecraft username", help = "Your name", texts })));
+            Assert.Equal(("نام کاربری ماینکرفت", "نام شما"), (store.Localized("fa").Single().Label, store.Localized("fa").Single().Help));
+            Assert.Equal("Minecraft username", store.Localized("de").Single().Label);
+            Assert.Equal("Minecraft username", store.Fields.Single().Label);
+
+            var old = store.All.Single();
+            old.Texts = string.Empty;
+            Assert.Equal("player", await store.EnsureAsync(FieldRequest.From(new { key = "player", label = "x", texts })));
+            Assert.Contains("fa", store.All.Single().Texts);
+
+            var row = store.All.Single();
+            row.Label = "Gamer tag";
+            await store.SaveAsync(row);
+            Assert.Equal("Gamer tag", store.Localized("fa").Single().Label);
+            Assert.Equal("نام شما", store.Localized("fa").Single().Help);
+
+            Assert.Empty(FieldStore.ParseTexts("{bad"));
+            Assert.Empty(FieldStore.ParseTexts(null));
+            Assert.Equal(string.Empty, FieldStore.JoinTexts(null));
+            Assert.Contains("\"x\"", FieldStore.JoinTexts(new Dictionary<string, FieldText> { ["EN"] = new() { Label = " x " }, ["toolonglanguage"] = new() { Label = "y" } }).Replace(" ", string.Empty));
+        }
+
+        [Fact]
         public async Task Set_products_updates_only_existing_fields()
         {
             var store = Store();

@@ -1,0 +1,91 @@
+@{
+    var footerMenu = Model.Menu("footer");
+    var footerText = Model.Setting("footerText");
+    var hasShop = Model.HasPlugin("DigiShop");
+    var cart = hasShop ? await Model.SharedMapAsync("digishop.cart") : new Dictionary<string, object?>();
+    var cartCount = SharpPress.Services.Themes.ThemeView.Text(cart, "count");
+    var cartCountText = SharpPress.Services.Themes.ThemeView.Text(cart, "countText");
+    var discord = Model.Setting("discordUrl").Trim();
+    var vote = Model.Setting("voteUrl").Trim();
+    var ranks = Model.Setting("ranksCategory", "ranks").Trim();
+    var items = Model.Setting("itemsCategory", "items").Trim();
+}
+<footer class="site-footer bs-footer">
+    <div class="bs-grass" aria-hidden="true"></div>
+    <div class="container">
+        @if (Model.HasRegion("footer"))
+        {
+            <div class="footer-widgets">@Raw(Model.Region("footer"))</div>
+        }
+        <div class="footer-bottom">
+            <div class="footer-about">
+                <p class="footer-brand">@Model.Site.Name</p>
+                <p class="footer-text">@(string.IsNullOrEmpty(footerText) ? Model.Site.Description : footerText)</p>
+                @if (discord.Length > 0 || vote.Length > 0)
+                {
+                    <p class="bs-footer-links">
+                        @if (discord.Length > 0)
+                        {
+                            <a class="button button-quiet" href="@discord" rel="noopener" target="_blank">@Model.T("theme.blockshop.discord")</a>
+                        }
+                        @if (vote.Length > 0)
+                        {
+                            <a class="button button-quiet" href="@vote" rel="noopener" target="_blank">@Model.T("theme.blockshop.vote")</a>
+                        }
+                    </p>
+                }
+            </div>
+            @if (footerMenu.Count > 0)
+            {
+                <nav class="footer-nav" aria-label="@Model.T("theme.nav.footer")">
+                    <ul>
+                        @foreach (var item in footerMenu)
+                        {
+                            <li><a href="@item.Url">@item.Label</a></li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+        <div class="footer-legal">
+            <p>@Raw("&copy;") @DateTime.UtcNow.Year @Model.Site.Name</p>
+            <p class="bs-disclaimer">@Model.T("theme.blockshop.notAffiliated")</p>
+        </div>
+    </div>
+</footer>
+<nav class="bs-bottom-bar" aria-label="@Model.T("theme.blockshop.quickNav")">
+    <a href="/" aria-current="@(Model.Path == "/" ? "page" : null)">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 11h3v9h12v-9h3L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" /></svg>
+        <span>@Model.T("theme.nav.home")</span>
+    </a>
+    @if (hasShop)
+    {
+        <a href="/shop/category/@ranks" aria-current="@(Model.Path == "/shop/category/" + ranks ? "page" : null)">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 9l4 3 4-7 4 7 4-3-2 10H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" /></svg>
+            <span>@Model.T("theme.blockshop.ranks")</span>
+        </a>
+        <a href="/shop/category/@items" aria-current="@(Model.Path == "/shop/category/" + items ? "page" : null)">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" /></svg>
+            <span>@Model.T("theme.blockshop.items")</span>
+        </a>
+        <a href="/shop/cart" aria-current="@(Model.Path == "/shop/cart" ? "page" : null)">
+            <span class="bs-bottom-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 5h3l2 10h9l2-7H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" /><rect x="9" y="18" width="3" height="3" fill="currentColor" /><rect x="16" y="18" width="3" height="3" fill="currentColor" /></svg>
+                @if (!string.IsNullOrEmpty(cartCount) && cartCount != "0")
+                {
+                    <span class="bs-badge" data-cart-count>@cartCountText</span>
+                }
+            </span>
+            <span>@Model.T("theme.blockshop.cart")</span>
+        </a>
+    }
+    else
+    {
+        <a href="@(Model.User.IsSignedIn ? "/admin" : "/login")">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="8" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M4 21v-5h16v5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+            <span>@Model.T(Model.User.IsSignedIn ? "theme.blockshop.account" : "theme.blockshop.signIn")</span>
+        </a>
+    }
+</nav>
+<script src="@Model.VersionedAsset("assets/blockshop.js")" defer></script>
+@Raw(Model.Footer)@Raw(Model.AdminBarHtml)

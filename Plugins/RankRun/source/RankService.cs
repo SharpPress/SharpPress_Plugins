@@ -97,6 +97,8 @@ namespace RankRun
             return result.Take(MaxLinesPerDelivery).ToList();
         }
 
+        public Task<IReadOnlyList<RankProduct>> ProductsAsync() => _rows.ProductsAsync();
+
         public async Task<RankProduct?> ProductAsync(int productId) => (await _rows.ProductsAsync()).FirstOrDefault(item => item.ProductId == productId);
 
         public static bool IsEmpty(RankProduct product)
@@ -132,6 +134,47 @@ namespace RankRun
 
             await SyncFieldAsync();
             return null;
+        }
+
+        public async Task ImportAsync(int productId, string server, string serverName, string commands, string undo, int days, string expire)
+        {
+            var existing = await ProductAsync(productId);
+            var row = existing ?? new RankProduct { ProductId = productId };
+            row.Server = server.Trim();
+            row.ServerName = serverName.Trim();
+            row.Commands = Clean(commands);
+            row.UndoCommands = Clean(undo.Length == 0 ? UndoOf(commands) : undo);
+            row.ExpireCommands = Clean(days > 0 && expire.Length == 0 ? row.UndoCommands : expire);
+            row.Days = Math.Clamp(days, 0, 3650);
+            if (IsEmpty(row))
+                return;
+            await _rows.SaveAsync(row);
+            await SyncFieldAsync();
+        }
+
+        public async Task<int> UseServerWhereMissingAsync(string server, string serverName)
+        {
+            var changed = 0;
+            foreach (var row in (await _rows.ProductsAsync()).Where(item => item.Server.Length == 0))
+            {
+                row.Server = server;
+                row.ServerName = serverName;
+                await _rows.SaveAsync(row);
+                changed++;
+            }
+            return changed;
+        }
+
+        public static string UndoOf(string commands)
+        {
+            var lines = commands.Replace("\r", string.Empty).Split('\n')
+                .Select(line => line.Trim())
+                .Where(line => line.Length > 0 && !line.StartsWith('#'))
+                .Select(line => Regex.Replace(line, @"\bparent\s+(add|set)\b", "parent remove", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+                .Select(line => Regex.Replace(line, @"\bpermission\s+set\s+(\S+)(\s+true)?\b", "permission unset $1", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+                .Where(line => line.Contains("parent remove", StringComparison.OrdinalIgnoreCase) || Regex.IsMatch(line, @"\bpermission\s+unset\b", RegexOptions.IgnoreCase))
+                .ToList();
+            return string.Join('\n', lines);
         }
 
         private static string Clean(string text)

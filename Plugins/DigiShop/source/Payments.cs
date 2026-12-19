@@ -61,5 +61,7 @@ namespace DigiShop.Payments
             => Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>());
         Task<IReadOnlyList<Product>> ProductsAsync() => Task.FromResult<IReadOnlyList<Product>>(Array.Empty<Product>());
         Task<bool> SetShippingAsync(int productId, bool requiresShipping) => Task.FromResult(false);
+        Task<IReadOnlyList<ShopCategory>> CategoriesAsync() => Task.FromResult<IReadOnlyList<ShopCategory>>(Array.Empty<ShopCategory>());
+        Task<Product?> SaveProductAsync(Product product) => Task.FromResult<Product?>(null);
     }
 }
