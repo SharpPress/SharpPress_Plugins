@@ -184,13 +184,13 @@
     {
       "Id": "18",
       "Name": "ImageOptimizer",
-      "Version": "1.0.0",
+      "Version": "1.1.0",
       "Author": "SharpPress Team",
       "Description": "Converts new JPEG and PNG uploads to WebP and makes images in posts load lazily.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ImageOptimizer/icon.svg",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/ImageOptimizer/ImageOptimizer.zip",
-      "MinVersion": "3.17.11",
-      "Sha256": "3AC5660850FFED714C7DB7F84D3C16830F98D1861B15BE0CB64821D11E7C9950",
+      "MinVersion": "3.24.17",
+      "Sha256": "922956D8F66CC64DFF9FB0EFC9AB3B92F510D22013BB5D759E77CD8B966E3FB9",
       "Translations": { "fa": { "Name": "بهینه‌ساز تصویر", "Description": "تصاویر JPEG و PNG جدید را به WebP تبدیل می‌کند و تصاویر نوشته‌ها را با تأخیر بارگذاری می‌کند." } }
     },
     {
