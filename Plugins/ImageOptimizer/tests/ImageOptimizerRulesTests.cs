@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text;
-using SkiaSharp;
+using ImageMagick;
 using Xunit;
 
 namespace ImageOptimizer.Tests
@@ -24,7 +24,7 @@ namespace ImageOptimizer.Tests
         [Fact]
         public void PhotosBecomeSmallerWebp()
         {
-            var jpeg = Encode(Gradient(640, 480), SKEncodedImageFormat.Jpeg, 95);
+            var jpeg = Encode(Gradient(640, 480), MagickFormat.Jpeg, 95);
 
             var webp = ImageOptimizerRules.ToWebp(jpeg, ".jpg", 80, 0);
 
@@ -37,14 +37,14 @@ namespace ImageOptimizer.Tests
         [Fact]
         public void LargeImagesAreShrunkToTheLimit()
         {
-            var png = Encode(Gradient(3000, 1000), SKEncodedImageFormat.Png, 100);
+            var png = Encode(Gradient(3000, 1000), MagickFormat.Png, 100);
 
             var webp = ImageOptimizerRules.ToWebp(png, ".png", 80, 1000);
 
             Assert.NotNull(webp);
-            using var decoded = SKBitmap.Decode(webp!);
-            Assert.Equal(1000, decoded.Width);
-            Assert.Equal(333, decoded.Height);
+            using var decoded = new MagickImage(webp!);
+            Assert.Equal(1000u, decoded.Width);
+            Assert.Equal(333u, decoded.Height);
         }
 
         [Theory]
@@ -66,35 +66,35 @@ namespace ImageOptimizer.Tests
         [Fact]
         public void RotatedPhotosStandUpright()
         {
-            using var source = RedThenBlue();
-            using var turned = ImageOptimizerRules.Orient(source, SKEncodedOrigin.RightTop);
+            using var turned = RedThenBlue(Orientation.RightTop);
+            ImageOptimizerRules.Orient(turned);
 
-            Assert.Equal(1, turned.Width);
-            Assert.Equal(2, turned.Height);
-            Assert.Equal(SKColors.Red, turned.GetPixel(0, 0));
-            Assert.Equal(SKColors.Blue, turned.GetPixel(0, 1));
+            Assert.Equal(1u, turned.Width);
+            Assert.Equal(2u, turned.Height);
+            Assert.Equal("red", Pixel(turned, 0, 0));
+            Assert.Equal("blue", Pixel(turned, 0, 1));
         }
 
         [Fact]
         public void UpsideDownPhotosAreFlipped()
         {
-            using var source = RedThenBlue();
-            using var turned = ImageOptimizerRules.Orient(source, SKEncodedOrigin.BottomRight);
+            using var turned = RedThenBlue(Orientation.BottomRight);
+            ImageOptimizerRules.Orient(turned);
 
-            Assert.Equal(SKColors.Blue, turned.GetPixel(0, 0));
-            Assert.Equal(SKColors.Red, turned.GetPixel(1, 0));
+            Assert.Equal("blue", Pixel(turned, 0, 0));
+            Assert.Equal("red", Pixel(turned, 1, 0));
         }
 
         [Fact]
         public void SidewaysPhotosTurnTheOtherWay()
         {
-            using var source = RedThenBlue();
-            using var turned = ImageOptimizerRules.Orient(source, SKEncodedOrigin.LeftBottom);
+            using var turned = RedThenBlue(Orientation.LeftBottom);
+            ImageOptimizerRules.Orient(turned);
 
-            Assert.Equal(1, turned.Width);
-            Assert.Equal(2, turned.Height);
-            Assert.Equal(SKColors.Blue, turned.GetPixel(0, 0));
-            Assert.Equal(SKColors.Red, turned.GetPixel(0, 1));
+            Assert.Equal(1u, turned.Width);
+            Assert.Equal(2u, turned.Height);
+            Assert.Equal("blue", Pixel(turned, 0, 0));
+            Assert.Equal("red", Pixel(turned, 0, 1));
         }
 
         [Fact]
@@ -125,7 +125,7 @@ namespace ImageOptimizer.Tests
             {
                 var assembly = context.LoadFromAssemblyPath(Path.Combine(directory, "ImageOptimizer.dll"));
                 var rules = assembly.GetType("ImageOptimizer.ImageOptimizerRules")!;
-                var jpeg = Encode(Gradient(640, 480), SKEncodedImageFormat.Jpeg, 95);
+                var jpeg = Encode(Gradient(640, 480), MagickFormat.Jpeg, 95);
 
                 var webp = (byte[]?)rules.GetMethod("ToWebp")!.Invoke(null, new object[] { jpeg, ".jpg", 80, 0 });
 
@@ -160,33 +160,47 @@ namespace ImageOptimizer.Tests
             }
         }
 
-        private static SKBitmap RedThenBlue()
+        private static MagickImage RedThenBlue(Orientation orientation)
         {
-            var bitmap = new SKBitmap(2, 1);
-            bitmap.SetPixel(0, 0, SKColors.Red);
-            bitmap.SetPixel(1, 0, SKColors.Blue);
+            var bitmap = new MagickImage(MagickColors.Red, 2, 1);
+            using (var right = new MagickImage(MagickColors.Blue, 1, 1))
+            {
+                bitmap.Composite(right, 1, 0, CompositeOperator.Over);
+            }
+
+            bitmap.Orientation = orientation;
             return bitmap;
         }
 
-        private static SKBitmap Gradient(int width, int height)
+        private static MagickImage Gradient(int width, int height)
         {
-            var bitmap = new SKBitmap(width, height);
+            var bitmap = new MagickImage(MagickColors.Black, (uint)width, (uint)height);
+            using var pixels = bitmap.GetPixels();
             for (var y = 0; y < height; y++)
             {
                 for (var x = 0; x < width; x++)
                 {
-                    bitmap.SetPixel(x, y, new SKColor((byte)(x * 255 / width), (byte)(y * 255 / height), 128));
+                    pixels.SetPixel(x, y, new[] { (byte)(x * 255 / width), (byte)(y * 255 / height), (byte)128 });
                 }
             }
 
             return bitmap;
         }
 
-        private static byte[] Encode(SKBitmap bitmap, SKEncodedImageFormat format, int quality)
+        private static byte[] Encode(MagickImage bitmap, MagickFormat format, int quality)
         {
-            using var image = SKImage.FromBitmap(bitmap);
-            using var data = image.Encode(format, quality);
-            return data.ToArray();
+            using (bitmap)
+            {
+                bitmap.Quality = (uint)quality;
+                return bitmap.ToByteArray(format);
+            }
+        }
+
+        private static string Pixel(MagickImage image, int x, int y)
+        {
+            using var pixels = image.GetPixels();
+            var color = pixels.GetPixel(x, y).ToColor()!;
+            return color.R > 200 && color.B < 60 ? "red" : color.B > 200 && color.R < 60 ? "blue" : "other";
         }
 
         private static string Text(byte[] bytes, int offset) => Encoding.ASCII.GetString(bytes, offset, 4);

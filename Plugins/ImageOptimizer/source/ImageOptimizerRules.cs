@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using SkiaSharp;
+using ImageMagick;
 
 namespace ImageOptimizer
 {
@@ -18,25 +18,31 @@ namespace ImageOptimizer
                 return null;
             }
 
-            using var codec = SKCodec.Create(new MemoryStream(source));
-            if (codec is null)
+            MagickImage image;
+            try
+            {
+                var info = new MagickImageInfo(source);
+                if (info.Format is not (MagickFormat.Jpeg or MagickFormat.Jpg or MagickFormat.Png or MagickFormat.Png8 or MagickFormat.Png24 or MagickFormat.Png32 or MagickFormat.Png48 or MagickFormat.Png64))
+                {
+                    return null;
+                }
+
+                image = new MagickImage(source, new MagickReadSettings { Format = info.Format });
+            }
+            catch (MagickException)
             {
                 return null;
             }
 
-            using var decoded = SKBitmap.Decode(codec);
-            if (decoded is null)
+            using (image)
             {
-                return null;
+                Orient(image);
+                Shrink(image, maxDimension);
+                image.Quality = (uint)Math.Clamp(quality, 1, 100);
+                var bytes = image.ToByteArray(MagickFormat.WebP);
+
+                return bytes.Length < source.Length ? bytes : null;
             }
-
-            using var oriented = Orient(decoded, codec.EncodedOrigin);
-            using var sized = Shrink(oriented, maxDimension);
-            using var image = SKImage.FromBitmap(sized);
-            using var data = image.Encode(SKEncodedImageFormat.Webp, Math.Clamp(quality, 1, 100));
-            var bytes = data.ToArray();
-
-            return bytes.Length < source.Length ? bytes : null;
         }
 
         public static (int Width, int Height) FitSize(int width, int height, int maxDimension)
@@ -51,37 +57,16 @@ namespace ImageOptimizer
             return (Math.Max(1, (int)Math.Round(width * scale)), Math.Max(1, (int)Math.Round(height * scale)));
         }
 
-        public static SKBitmap Orient(SKBitmap source, SKEncodedOrigin origin)
-        {
-            var w = (float)source.Width;
-            var h = (float)source.Height;
-            var (matrix, swap) = origin switch
-            {
-                SKEncodedOrigin.TopRight => (Map(-1, 0, w, 0, 1, 0), false),
-                SKEncodedOrigin.BottomRight => (Map(-1, 0, w, 0, -1, h), false),
-                SKEncodedOrigin.BottomLeft => (Map(1, 0, 0, 0, -1, h), false),
-                SKEncodedOrigin.LeftTop => (Map(0, 1, 0, 1, 0, 0), true),
-                SKEncodedOrigin.RightTop => (Map(0, -1, h, 1, 0, 0), true),
-                SKEncodedOrigin.RightBottom => (Map(0, -1, h, -1, 0, w), true),
-                SKEncodedOrigin.LeftBottom => (Map(0, 1, 0, -1, 0, w), true),
-                _ => (Map(1, 0, 0, 0, 1, 0), false),
-            };
+        public static void Orient(MagickImage image) => image.AutoOrient();
 
-            return swap
-                ? Transform(source, source.Height, source.Width, matrix)
-                : Transform(source, source.Width, source.Height, matrix);
-        }
-
-        public static SKBitmap Shrink(SKBitmap bitmap, int maxDimension)
+        public static void Shrink(MagickImage image, int maxDimension)
         {
-            var (width, height) = FitSize(bitmap.Width, bitmap.Height, maxDimension);
-            if (width == bitmap.Width && height == bitmap.Height)
+            var (width, height) = FitSize((int)image.Width, (int)image.Height, maxDimension);
+            if (width != image.Width || height != image.Height)
             {
-                return Transform(bitmap, width, height, Map(1, 0, 0, 0, 1, 0));
+                image.FilterType = FilterType.Mitchell;
+                image.Resize(new MagickGeometry((uint)width, (uint)height) { IgnoreAspectRatio = true });
             }
-
-            return bitmap.Resize(new SKImageInfo(width, height), new SKSamplingOptions(SKCubicResampler.Mitchell))
-                ?? throw new InvalidDataException("The image could not be resized.");
         }
 
         public static string AddLazyLoading(string html)
@@ -92,19 +77,6 @@ namespace ImageOptimizer
             }
 
             return ImageTag.Replace(html, match => match.Value + " loading=\"lazy\" decoding=\"async\"");
-        }
-
-        private static SKMatrix Map(float scaleX, float skewX, float transX, float skewY, float scaleY, float transY)
-            => new(scaleX, skewX, transX, skewY, scaleY, transY, 0, 0, 1);
-
-        private static SKBitmap Transform(SKBitmap source, int width, int height, SKMatrix matrix)
-        {
-            var result = new SKBitmap(width, height, source.ColorType, source.AlphaType);
-            using var canvas = new SKCanvas(result);
-            canvas.Clear(SKColors.Transparent);
-            canvas.SetMatrix(matrix);
-            canvas.DrawBitmap(source, 0, 0, new SKSamplingOptions());
-            return result;
         }
     }
 }
