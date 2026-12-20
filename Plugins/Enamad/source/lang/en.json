@@ -1,0 +1,11 @@
+{
+  "enamad": {
+    "description": "Shows your Enamad electronic trust seal in the footer of every page, in every theme.",
+    "settings": {
+      "title": "Enamad",
+      "enabled": "Show the Enamad seal in the footer",
+      "code": "Paste the seal code from your Enamad panel (the part with the trustseal.enamad.ir address)"
+    },
+    "label": "Electronic trust symbol (Enamad)"
+  }
+}

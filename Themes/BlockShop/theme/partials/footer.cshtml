@@ -47,6 +47,10 @@
                 </nav>
             }
         </div>
+        @if (!string.IsNullOrEmpty(Model.FooterBadges))
+        {
+            <div class="footer-badges">@Raw(Model.FooterBadges)</div>
+        }
         <div class="footer-legal">
             <p>@Raw("&copy;") @DateTime.UtcNow.Year @Model.Site.Name</p>
             <p class="bs-disclaimer">@Model.T("theme.blockshop.notAffiliated")</p>

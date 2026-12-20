@@ -129,7 +129,6 @@
     border-block-end: 0;
     box-shadow: 0 4px 0 var(--bs-grass), 0 10px 0 var(--bs-dirt);
     margin-block-end: 10px;
-    backdrop-filter: blur(6px);
 }
 
 :root[data-theme="light"] .bs-header {
@@ -671,6 +670,55 @@
 }
 
 @media (max-width: 860px) {
+    .theme-blockshop .site-menu {
+        gap: 1.25rem;
+        padding-block-start: 1rem;
+        background: var(--bs-night-2);
+        border-block-start: 6px solid var(--bs-grass);
+        box-shadow: inset 0 6px 0 var(--bs-dirt);
+    }
+
+    :root[data-theme="light"] .theme-blockshop .site-menu {
+        background: #eef1f7;
+    }
+
+    .theme-blockshop .site-nav ul {
+        gap: 0.6rem;
+    }
+
+    .theme-blockshop .site-nav a {
+        min-block-size: 56px;
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        color: var(--text-strong);
+        background: var(--surface-2);
+        border: 2px solid var(--bs-edge);
+        font-size: 1.25rem;
+        box-shadow: inset -3px -3px 0 var(--bs-bevel-dark), inset 3px 3px 0 var(--bs-bevel-light);
+    }
+
+    .theme-blockshop .site-nav a:active {
+        transform: translateY(2px);
+    }
+
+    .theme-blockshop .site-nav .sub-menu {
+        margin-block-start: 0.6rem;
+        padding-inline-start: 1rem;
+        border: 0;
+    }
+
+    .theme-blockshop .menu-close {
+        color: var(--text-strong);
+        background: var(--surface-2);
+        border: 2px solid var(--bs-edge);
+        box-shadow: inset -3px -3px 0 var(--bs-bevel-dark), inset 3px 3px 0 var(--bs-bevel-light);
+    }
+
+    .theme-blockshop .language-switch {
+        justify-content: center;
+    }
+
     .site-menu .bs-ip-menu {
         display: inline-flex;
     }

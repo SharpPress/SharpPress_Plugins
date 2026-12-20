@@ -1,11 +1,11 @@
 {
   "id": "blockshop",
   "name": "theme.blockshop.name",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "SharpPress Team",
   "description": "theme.blockshop.description",
   "icon": "assets/icon.svg",
-  "minHostVersion": "3.22.17",
+  "minHostVersion": "3.25.17",
   "parent": "default",
   "requires": { "DigiShop": "2.8.6" },
   "layouts": [ "default", "full-width" ],

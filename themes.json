@@ -16,15 +16,15 @@
     {
       "Id": "redstore",
       "Name": "RedStore",
-      "Version": "1.0.2",
+      "Version": "1.1.2",
       "Author": "SharpPress Team",
       "Description": "A shop-only marketplace theme for DigiShop: red brand color, search-led header, category strip, deals rail with a countdown, dense product cards and a bottom bar on phones.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/screenshot.png",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/RedStore/redstore.zip",
-      "MinVersion": "2.11.3",
+      "MinVersion": "3.25.17",
       "Requires": { "DigiShop": "2.0.0" },
-      "Sha256": "5470189A1BFBDADB6AC1EC1C4ECDF153624E1413156BBF565501807EC3EC5546",
+      "Sha256": "1FF9F2B031FE824EDA1827851491F40F1B31217F88B0C231AE7514B8876679F1",
       "Translations": { "fa": { "Name": "ردستور", "Description": "پوستهٔ فروشگاهی ویژهٔ دیجی‌شاپ: رنگ قرمز، سربرگ با جست‌وجوی بزرگ، نوار دسته‌ها، نوار پیشنهادهای ویژه با شمارش معکوس، کارت‌های فشردهٔ کالا و نوار پایین در گوشی." } }
     },
     {
@@ -56,15 +56,15 @@
     {
       "Id": "blockshop",
       "Name": "BlockShop",
-      "Version": "1.0.0",
+      "Version": "1.1.0",
       "Author": "SharpPress Team",
       "Description": "A blocky game-server store for DigiShop: server IP with a copy button, rank cards side by side, item kits, a how-to-buy strip and a bottom bar on phones.",
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/BlockShop/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/BlockShop/screenshot.png",
       "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/BlockShop/blockshop.zip",
-      "MinVersion": "3.22.17",
+      "MinVersion": "3.25.17",
       "Requires": { "DigiShop": "2.8.6" },
-      "Sha256": "89A96D398E2E9011B530D3DBA9C4882C4102BE2348B7A41446B015DA9C9E86A9",
+      "Sha256": "FBFEBC6A1461B68051FFAC710CF720D2330C53F032DC8DDB9D071A045C66DFC1",
       "Translations": { "fa": { "Name": "بلاک‌شاپ", "Description": "فروشگاهی بلوکی برای سرورهای بازی با دیجی‌شاپ: آدرس سرور با دکمهٔ رونوشت، کارت‌های رنک کنار هم، بسته‌های آیتم، مراحل خرید و نوار پایین در گوشی." } }
     }
   ]

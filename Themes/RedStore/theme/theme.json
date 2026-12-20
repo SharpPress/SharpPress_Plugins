@@ -1,11 +1,11 @@
 {
   "id": "redstore",
   "name": "theme.redstore.name",
-  "version": "1.0.2",
+  "version": "1.1.2",
   "author": "SharpPress Team",
   "description": "theme.redstore.description",
   "icon": "assets/icon.svg",
-  "minHostVersion": "2.11.3",
+  "minHostVersion": "3.25.17",
   "parent": "default",
   "requires": { "DigiShop": "2.0.0" },
   "layouts": [ "default", "full-width" ],

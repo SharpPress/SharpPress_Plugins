@@ -307,6 +307,18 @@
       "Sha256": "D07CE63DD5D0E983E26C3AD9C6DA1A886C8ABD9695C05E8524EFD626F27FC6C9",
       "Requires": [ { "Name": "DigiShop", "MinVersion": "2.8.6" }, { "Name": "Custom Checkout Fields", "MinVersion": "1.2.0" } ],
       "Translations": { "fa": { "Name": "رنک‌ران", "Description": "فروش رنک و آیتم بازی در دیجی‌شاپ. هر محصول پس از پرداخت سفارش، دستورهای کنسول خودش را روی سرور بازی شما در پافرلند اجرا می‌کند؛ همراه با دستورهای بازپرداخت و پایان مدت، و تا روشن شدن سرور دوباره تلاش می‌کند." } }
+    },
+    {
+      "Id": "28",
+      "Name": "Enamad",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "Shows your Enamad electronic trust seal in the footer of every page, in every theme.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Enamad/icon.svg",
+      "DownloadUrl": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Plugins/Enamad/Enamad.zip",
+      "MinVersion": "3.25.17",
+      "Sha256": "E94E945B515657B55BF144A4A6903E3ED82F9923541FA8807632C319C304851A",
+      "Translations": { "fa": { "Name": "اینماد", "Description": "نماد اعتماد الکترونیکی (اینماد) شما را در پاورقی همهٔ صفحه‌ها و در همهٔ پوسته‌ها نمایش می‌دهد." } }
     }
   ]
 }
