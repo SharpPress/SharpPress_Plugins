@@ -73,7 +73,9 @@ namespace DigiShop
                 return problems;
             });
 
-            new Storefront(context, shop).Map();
+            var storefront = new Storefront(context, shop);
+            storefront.Map();
+            context.Plugins.Provide<DigiShop.Extensions.IShopPages>(storefront);
 
             context.RegisterAdminMenuItem("digishop.menu.products", BagIcon, "/admin/shop/products", 10);
             context.RegisterAdminMenuItem("digishop.menu.orders", OrdersIcon, "/admin/shop/orders", 11);

@@ -72,7 +72,21 @@ Other plugins can change what checkout asks and add to the order page. The types
 - **Order page sections:** provide an `IOrderSection`. Its `HtmlAsync(order, items)` HTML is added under the items on the customer's order page. FileStore uses it for download links.
 - **Products:** `IShop.ProductsAsync()` lists products, and `IShop.SetShippingAsync(productId, requiresShipping)` changes whether a product needs shipping.
 
-Themes that replace the checkout page get `extraFields`, `emailMode`, `phoneMode` and `notesMode` in the page data. Extra inputs are named `f-<key>`. The order page data has `fields`.
+Themes that replace the checkout page get `extraFields`, `emailMode`, `phoneMode`, `notesMode` and `sections` (HTML from other plugins, to print inside the form) in the page data. Extra inputs are named `f-<key>`. The order page data has `fields`.
+
+## Extending the shop front
+
+These need DigiShop 2.9.6. The types are in `DigiShop.Extensions`, and each one is registered with `context.Plugins.Provide<…>(…)`. One object can implement several of them and only needs to be registered once. If a piece fails, DigiShop logs it and shows the page without it.
+
+- **Product page:** an `IProductSection` returns HTML for one product. `Place` puts it in the buy box (`BuyBox`) or under the description (`Details`).
+- **Product cards:** an `IProductCardSection` returns HTML for the foot of every card in the shop. Product lists aren't rendered per visitor, so set anything personal from a script.
+- **Checkout:** an `ICheckoutSection` returns HTML for the contact step, inside the checkout form.
+- **My account:** an `IAccountTab` adds a tab with a key, a label and an address on this site.
+- **Scripts and styles:** an `IShopAssets` returns tags for the head of every shop page.
+- **Pages:** `context.Plugins.Get<IShopPages>()` writes a page in the shop's look. Give `accountTab` to show it inside **My account** for signed-in customers. It also makes and checks antiforgery fields.
+- **Reading the shop:** `IShop.ProductInfoAsync(ids)` returns products on sale with their price text, stock, options, specifications and rating. `CartToken`, `FindCartAsync` and `OpenCartAsync` read a cart and open it in another browser.
+
+Wishlist, Product Compare, Back In Stock and Cart Rescue are built on these.
 
 ## Replacing pages in a theme
 
@@ -96,9 +110,9 @@ Every public page is rendered through the active theme first. If the theme (or i
 
 ### A product
 
-Product lists (`products`, `related`, and the home sections) hold items with `id`, `name`, `url`, `image`, `brand`, `brandUrl`, `sku`, `summary`, `category`, `categoryUrl`, `price`, `regularPrice`, `onSale`, `discount` (a number), `discountText`, `saleEnds` (ISO time, empty when the sale has no end), `inStock`, `lowStock`, `stock`, `hasVariants`, `featured`, `sold`, `amount` (the plain price, for sorting in scripts) and `addUrl`.
+Product lists (`products`, `related`, and the home sections) hold items with `id`, `name`, `url`, `image`, `brand`, `brandUrl`, `sku`, `summary`, `category`, `categoryUrl`, `price`, `regularPrice`, `onSale`, `discount` (a number), `discountText`, `saleEnds` (ISO time, empty when the sale has no end), `inStock`, `lowStock`, `stock`, `hasVariants`, `featured`, `sold`, `amount` (the plain price, for sorting in scripts), `addUrl` and `actions` (HTML buttons from other plugins, empty when there are none).
 
-The product page adds `description` (HTML), `gallery` (image addresses, main image first), `images` (list: `url`, `alt`), `specs` (list: `name`, `value`), `variants` (list: `id`, `name`, `price`, `inStock`), `related` and `categoryTrail`.
+The product page adds `buySections` and `detailSections` (HTML from other plugins), `description` (HTML), `gallery` (image addresses, main image first), `images` (list: `url`, `alt`), `specs` (list: `name`, `value`), `variants` (list: `id`, `name`, `price`, `inStock`), `related` and `categoryTrail`.
 
 ### Pages
 

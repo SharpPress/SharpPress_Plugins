@@ -109,6 +109,7 @@ namespace DigiShop
             if (item.Rating.Count > 0)
                 html.Append($"<span class=\"shop-card-rating\">{RatingHtml(item.Rating)} <span class=\"shop-sr\">{E(T.Plural("digishop.reviews.summary", item.Rating.Count, new { average = T.Number(item.Rating.Average, "N1"), count = T.Number(item.Rating.Count) }))}</span></span>");
             html.Append($"<div class=\"shop-card-foot\">{PriceHtml(item)}</div>");
+            html.Append(CardSections(item));
             return html.Append("</article></li>").ToString();
         }
 

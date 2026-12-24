@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using DigiShop.Extensions;
 using Microsoft.AspNetCore.Http;
 using SharpPress.Plugins;
 
@@ -105,6 +106,9 @@ namespace DigiShop
                 body.Append($"<button type=\"submit\" class=\"shop-add\">{E(T["digishop.product.add"])}</button>");
                 body.Append("<p class=\"shop-add-status\" role=\"status\" aria-live=\"polite\" data-shop-status></p></form>");
             }
+            var buySections = await ProductSectionsAsync(http, item, ProductPlace.BuyBox);
+            if (buySections.Length > 0)
+                body.Append($"<div class=\"shop-buy-extras\">{buySections}</div>");
             body.Append("</div>");
             body.Append("</article>");
 
@@ -118,6 +122,9 @@ namespace DigiShop
 
             if (!string.IsNullOrWhiteSpace(product.Description))
                 body.Append($"<section class=\"shop-description\" aria-labelledby=\"shop-description-title\"><h2 id=\"shop-description-title\">{E(T["digishop.product.description"])}</h2><div dir=\"auto\">{product.Description}</div></section>");
+
+            var detailSections = await ProductSectionsAsync(http, item, ProductPlace.Details);
+            body.Append(detailSections);
 
             var reviews = new ReviewStore(_context.Database);
             var approved = await reviews.ApprovedAsync(product.Id);
@@ -133,6 +140,8 @@ namespace DigiShop
                 body.Append($"<div class=\"shop-sticky-buy\" data-sticky-buy hidden><span class=\"shop-sticky-name\" dir=\"auto\">{E(product.Name)}</span>{PriceHtml(item)}<button type=\"submit\" form=\"shop-buy\" class=\"shop-add\">{E(T["digishop.product.add"])}</button></div>");
 
             var data = ProductData(item, true);
+            data["buySections"] = buySections;
+            data["detailSections"] = detailSections;
             data["related"] = ProductRows(related);
             data["categoryTrail"] = Rows(index.Trail(item.Category), category => new Dictionary<string, object?> { ["name"] = category.Name, ["url"] = CategoryUrl(category) });
             var description = string.IsNullOrWhiteSpace(product.Summary) ? null : product.Summary;

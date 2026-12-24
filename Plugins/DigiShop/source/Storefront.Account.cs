@@ -36,7 +36,7 @@ namespace DigiShop
             body.Append(Toolbar(http, string.Empty));
             body.Append(Crumbs(crumbs));
             body.Append(Notice(http));
-            body.Append($"<nav class=\"shop-tabs\" aria-label=\"{E(T["digishop.account.title"])}\"><a href=\"{E(Local(http, "/shop/account"))}\"{(tab == "orders" ? " aria-current=\"page\"" : "")}>{E(T["digishop.account.orders"])}</a><a href=\"{E(Local(http, "/shop/account/addresses"))}\"{(tab == "addresses" ? " aria-current=\"page\"" : "")}>{E(T["digishop.account.addresses"])}</a></nav>");
+            body.Append(AccountTabs(http, tab));
             body.Append(inner);
             data["accountUrl"] = Local(http, "/shop/account");
             data["addressesUrl"] = Local(http, "/shop/account/addresses");

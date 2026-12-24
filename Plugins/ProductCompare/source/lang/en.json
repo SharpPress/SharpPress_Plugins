@@ -1,0 +1,29 @@
+{
+  "productcompare": {
+    "description": "Compare up to 4 DigiShop products side by side: price, stock, rating, options and specifications.",
+    "title": "Compare products",
+    "add": "Compare",
+    "open": "Compare",
+    "full": "You can compare up to {count} products",
+    "empty": "Nothing to compare yet. Press Compare on the products you are choosing between.",
+    "one": "Add another product to see them side by side.",
+    "browse": "Browse products",
+    "differences": "Show only differences",
+    "clear": "Clear all",
+    "none": "Not given",
+    "price": "Price",
+    "stock": "Availability",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "brand": "Brand",
+    "category": "Category",
+    "rating": "Rating",
+    "ratingValue": "{average} of 5 ({count})",
+    "options": "Options",
+    "summary": "Summary",
+    "addToCart": "Add to cart",
+    "view": "View product",
+    "remove": "Remove",
+    "share": "Link to this comparison"
+  }
+}

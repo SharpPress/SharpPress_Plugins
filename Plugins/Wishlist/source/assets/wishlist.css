@@ -1,0 +1,124 @@
+.wishlist-button svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    transition: fill 150ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.wishlist-button[aria-pressed="true"] svg {
+    fill: var(--shop-sale, #c62f2f);
+    stroke: var(--shop-sale, #c62f2f);
+}
+
+.shop-buy-extras .wishlist-button {
+    inline-size: 100%;
+}
+
+.wishlist-status:empty {
+    display: none;
+}
+
+.wishlist-items {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wishlist-item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 12px;
+    background: var(--shop-surface);
+    border: 1px solid var(--shop-border);
+    border-radius: var(--shop-radius);
+}
+
+.wishlist-media {
+    display: block;
+    inline-size: 96px;
+    block-size: 96px;
+    overflow: hidden;
+    border-radius: var(--shop-radius-small);
+}
+
+.wishlist-media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.wishlist-info {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+}
+
+.digishop .wishlist-info a {
+    color: var(--shop-strong);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.digishop .wishlist-info a:hover {
+    color: var(--shop-accent);
+    text-decoration: underline;
+}
+
+.wishlist-actions,
+.wishlist-share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.wishlist-actions form,
+.wishlist-share form {
+    margin: 0;
+}
+
+.wishlist-share {
+    display: grid;
+    gap: 12px;
+    max-inline-size: 40rem;
+}
+
+.wishlist-share h2 {
+    font-size: 1.15rem;
+}
+
+@media (max-width: 640px) {
+    .wishlist-item {
+        grid-template-columns: 72px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .wishlist-media {
+        inline-size: 72px;
+        block-size: 72px;
+    }
+
+    .wishlist-actions {
+        grid-column: 1 / -1;
+    }
+
+    .wishlist-actions > * {
+        flex: 1 1 auto;
+    }
+
+    .wishlist-actions button {
+        inline-size: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wishlist-button svg {
+        transition: none;
+    }
+}

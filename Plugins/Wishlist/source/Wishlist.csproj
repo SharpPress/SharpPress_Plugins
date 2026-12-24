@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+	<PropertyGroup>
+		<AssemblyName>Wishlist</AssemblyName>
+		<RootNamespace>Wishlist</RootNamespace>
+		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+		<Version>1.0.0</Version>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Content Remove="assets\**" />
+		<EmbeddedResource Include="assets\wishlist.css" LogicalName="Wishlist.wishlist.css" />
+		<EmbeddedResource Include="assets\wishlist.js" LogicalName="Wishlist.wishlist.js" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\DigiShop\source\DigiShop.csproj">
+			<Private>false</Private>
+			<ExcludeAssets>runtime</ExcludeAssets>
+		</ProjectReference>
+	</ItemGroup>
+
+</Project>

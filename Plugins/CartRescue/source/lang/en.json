@@ -1,0 +1,56 @@
+{
+  "cartrescue": {
+    "description": "Sends one reminder email to DigiShop shoppers who left at checkout, with a link that brings their cart back and an optional coupon.",
+    "menu": "Cart rescue",
+    "settings": {
+      "title": "Cart rescue",
+      "delay": "Hours before the reminder",
+      "delayHelp": "Counted from the last change to the cart. From 1 to 72.",
+      "ask": "Ask the shopper first",
+      "askHelp": "Shows a box at checkout, and only shoppers who tick it get a reminder. When off, everyone who types an email at checkout gets one and is told so. Check the rules in your country before turning this off.",
+      "coupon": "Coupon code in the reminder",
+      "couponHelp": "Optional. Make the coupon in Shop setup first. It is applied when the shopper opens the link."
+    },
+    "checkout": {
+      "ask": "Email me one reminder if I don't finish this order",
+      "tell": "If you don't finish this order, we may send one reminder to this email."
+    },
+    "mail": {
+      "subject": "Your cart is still here",
+      "body": "You left these items in your cart. They are saved for you, but not reserved.",
+      "total": "Total before shipping",
+      "coupon": "Use the code {code} for a discount. It is applied when you open your cart with the button below.",
+      "button": "Open my cart",
+      "once": "This is the only reminder for this cart.",
+      "stop": "Never send me reminders"
+    },
+    "stop": {
+      "title": "Cart reminders",
+      "ask": "Stop all cart reminders to your email address and delete your saved cart reminders?",
+      "button": "Stop reminders",
+      "done": "Done. You will not get cart reminders again.",
+      "gone": "This link no longer works. No reminder is saved for it."
+    },
+    "admin": {
+      "title": "Cart rescue",
+      "help": "One reminder is sent {hours} hours after the last change to a cart. Change this under Plugins, Cart Rescue, Settings.",
+      "empty": "No unfinished checkouts yet.",
+      "waiting": "Waiting",
+      "sent": "Reminder sent",
+      "opened": "Cart opened again",
+      "openedTotal": "Carts opened again",
+      "recovered": "Paid after reminder",
+      "failed": "Email failed",
+      "revenue": "Revenue recovered",
+      "email": "Email",
+      "value": "Cart value",
+      "saved": "Left on",
+      "status": "Status",
+      "order": "Order",
+      "actions": "Actions",
+      "delete": "Delete",
+      "confirm": "Delete this entry?",
+      "removed": "The entry was deleted."
+    }
+  }
+}

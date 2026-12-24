@@ -1,0 +1,146 @@
+.compare-button svg {
+    flex: none;
+}
+
+.digishop .compare-button[aria-pressed="true"] {
+    color: var(--shop-accent);
+    border-color: var(--shop-accent);
+}
+
+.shop-buy-extras .compare-button {
+    inline-size: 100%;
+}
+
+.compare-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.compare-tools form,
+.compare-actions form {
+    margin: 0;
+}
+
+.compare-scroll {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--shop-border);
+    border-radius: var(--shop-radius);
+}
+
+.compare-table {
+    inline-size: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--shop-surface);
+}
+
+.compare-table th,
+.compare-table td {
+    min-inline-size: 170px;
+    padding: 12px;
+    text-align: start;
+    vertical-align: top;
+    border: 0;
+    border-block-end: 1px solid var(--shop-border);
+}
+
+.compare-table tfoot td {
+    border-block-end: 0;
+}
+
+.compare-table tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    min-inline-size: 120px;
+    max-inline-size: 180px;
+    color: var(--shop-muted);
+    background: var(--shop-surface);
+    border-inline-end: 1px solid var(--shop-border);
+    font-weight: 500;
+}
+
+.digishop .compare-product {
+    display: grid;
+    gap: 8px;
+    max-inline-size: 180px;
+    color: var(--shop-strong);
+    text-decoration: none;
+}
+
+.digishop .compare-product:hover {
+    color: var(--shop-accent);
+}
+
+.compare-media {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--shop-radius-small);
+}
+
+.compare-media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.compare-none {
+    color: var(--shop-muted);
+}
+
+.compare-table.is-differences [data-same] {
+    display: none;
+}
+
+.compare-actions {
+    display: grid;
+    gap: 8px;
+}
+
+.compare-actions button,
+.compare-actions .shop-button {
+    inline-size: 100%;
+}
+
+.digishop .compare-bar {
+    position: fixed;
+    inset-block-end: calc(16px + var(--compare-lift, 0px));
+    inset-inline-end: 16px;
+    z-index: 39;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 8px 18px;
+    color: var(--shop-on-primary);
+    background: var(--shop-primary);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.22);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 720px) {
+    .digishop .compare-bar {
+        --compare-lift: 72px;
+    }
+
+    .compare-table th,
+    .compare-table td {
+        min-inline-size: 140px;
+        padding: 10px;
+    }
+
+    .compare-table tr > :first-child {
+        min-inline-size: 96px;
+        max-inline-size: 110px;
+        font-size: 0.85rem;
+    }
+}

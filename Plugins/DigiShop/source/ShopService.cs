@@ -62,7 +62,57 @@ namespace DigiShop
 
         public ShopSettings Settings => _context.Settings.Get<ShopSettings>();
 
-        public string AssetsHead => Storefront.AssetsHead;
+        public string AssetsHead => Storefront.AssetsHead + string.Concat(_context.Plugins.GetAll<IShopAssets>().Select(assets => assets.Head).Distinct());
+
+        public ProductInfo InfoOf(CatalogProduct item)
+        {
+            var now = DateTime.UtcNow;
+            var product = item.Product;
+            return new ProductInfo(
+                product,
+                Storefront.ProductUrl(product),
+                Storefront.SafeUrl(item.Gallery.FirstOrDefault()),
+                FormatMoney(item.LowestPrice(now)),
+                FormatMoney(product.Price),
+                product.IsOnSale(now),
+                item.InStock(Settings.AllowBackorders),
+                item.Stock,
+                item.Variants,
+                item.Attributes.Select(attribute => new ProductSpec(attribute.Name, attribute.Value)).ToList(),
+                item.Category?.Name ?? string.Empty,
+                item.Rating.Average,
+                item.Rating.Count);
+        }
+
+        public async Task<IReadOnlyList<ProductInfo>> ProductInfoAsync(IReadOnlyCollection<int> productIds)
+        {
+            var index = await Catalog.IndexAsync();
+            return productIds.Distinct().Select(index.ById).Where(item => item != null).Select(item => InfoOf(item!)).ToList();
+        }
+
+        public string CartToken(Microsoft.AspNetCore.Http.HttpContext http) => http.Request.Cookies[Storefront.CartCookie] ?? string.Empty;
+
+        public async Task<CartSnapshot?> FindCartAsync(string token)
+        {
+            if (string.IsNullOrEmpty(token) || await Db.FindAsync<ShopCart>(cart => cart.Token == token) is not { } found)
+                return null;
+            return Snapshot(found, await PriceAsync(found));
+        }
+
+        public static CartSnapshot Snapshot(ShopCart cart, CartView view)
+            => new(cart.Token, cart.UpdatedAt,
+                view.Lines.Select(line => new CartItem(line.Product.Id, line.Variant?.Id ?? 0, line.Name, Storefront.ProductUrl(line.Product), Storefront.SafeUrl(line.Product.ImageUrl), line.Quantity, line.Total)).ToList(),
+                view.Lines.Sum(line => line.Total));
+
+        public async Task<bool> OpenCartAsync(Microsoft.AspNetCore.Http.HttpContext http, string token, string couponCode = "")
+        {
+            if (string.IsNullOrEmpty(token) || await Db.FindAsync<ShopCart>(cart => cart.Token == token) is not { } found || LinesOf(found).Count == 0)
+                return false;
+            if (!string.IsNullOrWhiteSpace(couponCode))
+                await ApplyCouponAsync(found, couponCode);
+            Storefront.SetCartCookie(http, found.Token);
+            return true;
+        }
 
         public string Currency => Money.Normalize(Settings.Currency);
 
@@ -432,7 +482,7 @@ namespace DigiShop
             return true;
         }
 
-        public IReadOnlyList<IOrderSection> OrderSections() => _context.Plugins.GetAll<IOrderSection>();
+        public IReadOnlyList<IOrderSection> OrderSections() => _context.Plugins.GetAll<IOrderSection>().Distinct().ToList();
 
         public IReadOnlyList<IProductEditorSection> EditorSections()
             => _context.Plugins.GetAll<IProductEditorSection>().Where(section => CheckoutLayout.ValidKey(section.Key)).GroupBy(section => section.Key).Select(group => group.First()).ToList();

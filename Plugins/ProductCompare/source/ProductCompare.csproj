@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+	<PropertyGroup>
+		<AssemblyName>ProductCompare</AssemblyName>
+		<RootNamespace>ProductCompare</RootNamespace>
+		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+		<Version>1.0.0</Version>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Content Remove="assets\**" />
+		<EmbeddedResource Include="assets\compare.css" LogicalName="ProductCompare.compare.css" />
+		<EmbeddedResource Include="assets\compare.js" LogicalName="ProductCompare.compare.js" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\DigiShop\source\DigiShop.csproj">
+			<Private>false</Private>
+			<ExcludeAssets>runtime</ExcludeAssets>
+		</ProjectReference>
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,97 @@
+@page "/admin/shop/stock-alerts"
+@model BackInStock.Pages.AdminStockAlertsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["backinstock.admin.title"];
+}
+
+<header class="page-header">
+    <h1>@t["backinstock.admin.title"]</h1>
+    <a href="/admin/shop/products" class="btn">@t["backinstock.admin.products"]</a>
+</header>
+
+<p class="help">@t.Get("backinstock.admin.summary", new { waiting = t.Number(Model.Waiting), sent = t.Number(Model.Sent) })</p>
+
+@if (Model.Alerts.Count == 0)
+{
+    <div class="empty"><p>@t["backinstock.admin.empty"]</p></div>
+}
+else
+{
+    @if (Model.Wanted.Count > 0)
+    {
+        <section class="card">
+            <h2>@t["backinstock.admin.wanted"]</h2>
+            <div class="table-container">
+                <table class="table-stack">
+                    <thead><tr><th scope="col">@t["backinstock.admin.product"]</th><th scope="col">@t["backinstock.admin.people"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var product in Model.Wanted)
+                        {
+                            <tr>
+                                <td class="cell-title" data-label="@t["backinstock.admin.product"]" dir="auto">
+                                    @if (product.Url.Length > 0)
+                                    {
+                                        <a href="@product.Url">@product.Name</a>
+                                    }
+                                    else
+                                    {
+                                        @product.Name
+                                    }
+                                </td>
+                                <td data-label="@t["backinstock.admin.people"]">@t.Number(product.Count)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    <section class="card">
+        <h2>@t["backinstock.admin.requests"]</h2>
+        <div class="table-container">
+            <table class="table-stack">
+                <thead>
+                    <tr>
+                        <th scope="col">@t["backinstock.admin.email"]</th>
+                        <th scope="col">@t["backinstock.admin.product"]</th>
+                        <th scope="col">@t["backinstock.admin.asked"]</th>
+                        <th scope="col">@t["backinstock.admin.status"]</th>
+                        <th scope="col">@t["backinstock.admin.actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var alert in Model.Alerts)
+                    {
+                        <tr>
+                            <td class="cell-title" data-label="@t["backinstock.admin.email"]"><span dir="ltr">@alert.Email</span></td>
+                            <td data-label="@t["backinstock.admin.product"]" dir="auto">@Model.NameOf(alert)</td>
+                            <td data-label="@t["backinstock.admin.asked"]">@t.Date(alert.CreatedAt, "g")</td>
+                            <td data-label="@t["backinstock.admin.status"]">
+                                @if (alert.SentAt != null)
+                                {
+                                    <span class="badge badge-success">@t["backinstock.admin.sent"]</span>
+                                }
+                                else if (alert.Attempts >= BackInStock.StockAlerts.MaxAttempts)
+                                {
+                                    <span class="badge badge-danger">@t["backinstock.admin.failed"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-warning">@t["backinstock.admin.waiting"]</span>
+                                }
+                            </td>
+                            <td data-label="@t["backinstock.admin.actions"]">
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@alert.Id" data-confirm="@t["backinstock.admin.confirm"]" style="display:inline">
+                                    <button type="submit" class="btn btn-sm btn-danger">@t["backinstock.admin.delete"]</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

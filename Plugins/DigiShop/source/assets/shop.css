@@ -131,6 +131,12 @@
     border-color: var(--shop-accent);
 }
 
+.digishop form input[aria-hidden="true"][tabindex="-1"] {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+}
+
 .shop-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -541,6 +547,42 @@
 .shop-card-foot {
     margin-block-start: auto;
     padding-block-start: 8px;
+}
+
+.shop-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-block-start: 8px;
+}
+
+.shop-card-actions:not(:has(> :not([hidden]))) {
+    display: none;
+}
+
+.digishop .shop-card-actions button {
+    flex: 1 1 auto;
+    min-inline-size: 44px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+}
+
+.shop-buy-extras {
+    display: grid;
+    gap: 10px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--shop-border);
+}
+
+.shop-buy-extras form {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+}
+
+.shop-tabs {
+    overflow-x: auto;
+    white-space: nowrap;
 }
 
 .shop-price {

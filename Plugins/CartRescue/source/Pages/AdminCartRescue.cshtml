@@ -1,0 +1,73 @@
+@page "/admin/shop/cart-rescue"
+@model CartRescue.Pages.AdminCartRescueModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["cartrescue.admin.title"];
+    var numbers = Model.Numbers;
+}
+
+<style>
+    .cr-stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-block: var(--space-3); }
+    .cr-stat { padding: var(--space-3); }
+    .cr-stat strong { display: block; font-size: 1.5rem; line-height: 1.2; }
+</style>
+
+<header class="page-header">
+    <h1>@t["cartrescue.admin.title"]</h1>
+</header>
+
+<p class="help">@t.Get("cartrescue.admin.help", new { hours = t.Number(Model.Settings.DelayHours) })</p>
+
+<section class="cr-stats" aria-label="@t["cartrescue.admin.title"]">
+    <div class="card cr-stat"><span class="field-help">@t["cartrescue.admin.waiting"]</span><strong>@t.Number(numbers.Waiting)</strong></div>
+    <div class="card cr-stat"><span class="field-help">@t["cartrescue.admin.sent"]</span><strong>@t.Number(numbers.Sent)</strong></div>
+    <div class="card cr-stat"><span class="field-help">@t["cartrescue.admin.openedTotal"]</span><strong>@t.Number(numbers.Opened)</strong></div>
+    <div class="card cr-stat"><span class="field-help">@t["cartrescue.admin.recovered"]</span><strong>@t.Number(numbers.Recovered)</strong></div>
+    <div class="card cr-stat"><span class="field-help">@t["cartrescue.admin.revenue"]</span><strong>@Model.Money(numbers.Revenue)</strong></div>
+</section>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="empty"><p>@t["cartrescue.admin.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["cartrescue.admin.email"]</th>
+                    <th scope="col">@t["cartrescue.admin.value"]</th>
+                    <th scope="col">@t["cartrescue.admin.saved"]</th>
+                    <th scope="col">@t["cartrescue.admin.status"]</th>
+                    <th scope="col">@t["cartrescue.admin.order"]</th>
+                    <th scope="col">@t["cartrescue.admin.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var (key, style) = CartRescue.Pages.AdminCartRescueModel.StatusOf(row);
+                    <tr>
+                        <td class="cell-title" data-label="@t["cartrescue.admin.email"]"><span dir="ltr">@row.Email</span></td>
+                        <td data-label="@t["cartrescue.admin.value"]">@Model.Money(row.CartValue)</td>
+                        <td data-label="@t["cartrescue.admin.saved"]">@t.Date(row.SavedAt, "g")</td>
+                        <td data-label="@t["cartrescue.admin.status"]"><span class="badge @style">@t[key]</span></td>
+                        <td data-label="@t["cartrescue.admin.order"]">
+                            @if (row.OrderNumber.Length > 0)
+                            {
+                                <a dir="ltr" href="/admin/shop/orders?number=@row.OrderNumber">@row.OrderNumber</a>
+                            }
+                        </td>
+                        <td data-label="@t["cartrescue.admin.actions"]">
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id" data-confirm="@t["cartrescue.admin.confirm"]" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-danger">@t["cartrescue.admin.delete"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

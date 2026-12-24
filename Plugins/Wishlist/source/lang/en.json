@@ -1,0 +1,30 @@
+{
+  "wishlist": {
+    "description": "A heart button on DigiShop products, a saved list for visitors and accounts, and a link to share the list.",
+    "title": "Wishlist",
+    "save": "Save",
+    "added": "Saved to your wishlist.",
+    "removed": "Removed from your wishlist.",
+    "missing": "This product is no longer available.",
+    "full": "Your wishlist is full. Remove something first.",
+    "empty": "Your wishlist is empty. Tap the heart on a product to save it here.",
+    "browse": "Browse products",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "addToCart": "Add to cart",
+    "choose": "Choose options",
+    "view": "View product",
+    "remove": "Remove",
+    "share": "Share your wishlist",
+    "shareHelp": "Make a private link. Anyone with the link can see the list, but not your name.",
+    "makeLink": "Make a link",
+    "link": "Link to your wishlist",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "stop": "Stop sharing",
+    "sharedTitle": "Shared wishlist",
+    "sharedGone": "This list is no longer shared.",
+    "sharedEmpty": "This list is empty.",
+    "dashboard": { "title": "Most wished for", "empty": "Nobody has saved a product yet." }
+  }
+}

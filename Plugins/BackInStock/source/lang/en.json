@@ -1,0 +1,56 @@
+{
+  "backinstock": {
+    "description": "Visitors leave their email on a sold-out DigiShop product and get one message when it is back in stock.",
+    "menu": "Stock alerts",
+    "form": {
+      "title": "Email me when it's back",
+      "option": "Sold-out option",
+      "email": "Email",
+      "help": "One email when it is back. Nothing else.",
+      "button": "Tell me"
+    },
+    "page": { "title": "Stock alert", "back": "Back to the shop" },
+    "result": {
+      "saved": "Done. We will email you when this product is back in stock.",
+      "inStock": "Good news: this product is in stock right now.",
+      "email": "Enter a valid email address.",
+      "product": "This product or option was not found.",
+      "tooMany": "This email is already waiting for too many products.",
+      "slow": "Too many requests. Try again in a few minutes."
+    },
+    "stop": {
+      "ask": "Delete your email address and this stock alert?",
+      "button": "Delete my address",
+      "done": "Your address was deleted.",
+      "gone": "This alert was already deleted."
+    },
+    "mail": {
+      "subject": "{product} is back in stock",
+      "body": "You asked us to tell you when {product} is back in stock. It is available again.",
+      "button": "View product",
+      "once": "This is the only message for this request.",
+      "delete": "Delete my address"
+    },
+    "admin": {
+      "title": "Stock alerts",
+      "products": "Products",
+      "summary": "{waiting} waiting, {sent} sent in the last 30 days. Stock is checked every 5 minutes.",
+      "empty": "Nobody is waiting for a product. The form appears on sold-out products by itself.",
+      "wanted": "Most wanted",
+      "product": "Product",
+      "people": "People waiting",
+      "requests": "Requests",
+      "email": "Email",
+      "asked": "Asked on",
+      "status": "Status",
+      "actions": "Actions",
+      "sent": "Sent",
+      "waiting": "Waiting",
+      "failed": "Email failed",
+      "delete": "Delete",
+      "confirm": "Delete this request?",
+      "removed": "The request was deleted.",
+      "deleted": "Product not on sale"
+    }
+  }
+}

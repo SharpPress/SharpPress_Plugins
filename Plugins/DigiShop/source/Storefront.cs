@@ -59,7 +59,17 @@ namespace DigiShop
             return memory.ToArray();
         }
 
-        public string Head => AssetsHead;
+        public string Head => _shop.AssetsHead;
+
+        public static void SetCartCookie(HttpContext http, string token)
+            => http.Response.Cookies.Append(CartCookie, token, new CookieOptions
+            {
+                HttpOnly = true,
+                SameSite = SameSiteMode.Lax,
+                Secure = http.Request.IsHttps,
+                IsEssential = true,
+                MaxAge = TimeSpan.FromDays(30)
+            });
 
         public void Map()
         {
@@ -142,16 +152,7 @@ namespace DigiShop
         {
             var cart = await _shop.CartAsync(http.Request.Cookies[CartCookie], create);
             if (create && http.Request.Cookies[CartCookie] != cart.Token)
-            {
-                http.Response.Cookies.Append(CartCookie, cart.Token, new CookieOptions
-                {
-                    HttpOnly = true,
-                    SameSite = SameSiteMode.Lax,
-                    Secure = http.Request.IsHttps,
-                    IsEssential = true,
-                    MaxAge = TimeSpan.FromDays(30)
-                });
-            }
+                SetCartCookie(http, cart.Token);
 
             return cart;
         }
@@ -268,7 +269,8 @@ namespace DigiShop
                 ["rating"] = item.Rating.Average,
                 ["ratingCount"] = item.Rating.Count,
                 ["amount"] = lowest,
-                ["addUrl"] = "/shop/cart/add"
+                ["addUrl"] = "/shop/cart/add",
+                ["actions"] = CardSections(item)
             };
 
             if (full)

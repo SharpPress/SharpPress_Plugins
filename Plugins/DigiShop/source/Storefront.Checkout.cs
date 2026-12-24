@@ -22,7 +22,8 @@ namespace DigiShop
 
         private async Task CheckoutPageAsync(HttpContext http, CheckoutForm? values, string? problem)
         {
-            var view = await _shop.PriceAsync(await CartFor(http, false));
+            var cart = await CartFor(http, false);
+            var view = await _shop.PriceAsync(cart);
             if (view.Lines.Count == 0)
             {
                 http.Response.Redirect("/shop/cart");
@@ -101,6 +102,8 @@ namespace DigiShop
                 Input(CheckoutLayout.InputPrefix + extra.Key, extra.Label, values?.Extra?.GetValueOrDefault(extra.Key) ?? string.Empty, type, extra.Required,
                     extra.Type is "email" or "tel" or "number" ? "ltr" : "auto", literal: true, help: extra.Help, options: extra.Type == "select" ? extra.Options ?? Array.Empty<string>() : null, maxLength: extra.MaxLength);
             }
+            var sections = await CheckoutSectionsAsync(http, ShopService.Snapshot(cart, view));
+            body.Append(sections);
             body.Append("</fieldset>");
 
             if (view.NeedsShipping)
@@ -184,6 +187,7 @@ namespace DigiShop
             checkoutData["emailMode"] = layout.Email.ToString().ToLowerInvariant();
             checkoutData["phoneMode"] = layout.Phone.ToString().ToLowerInvariant();
             checkoutData["notesMode"] = layout.Notes.ToString().ToLowerInvariant();
+            checkoutData["sections"] = sections;
             checkoutData["problem"] = problemText;
             checkoutData["errorField"] = errorField;
             checkoutData["needsShipping"] = view.NeedsShipping;
