@@ -1,0 +1,24 @@
+{
+  "instantsearch": {
+    "description": "Shows results while visitors type, from posts, pages and DigiShop products.",
+    "label": "Search this site",
+    "placeholder": "Search…",
+    "close": "Close",
+    "results": "Search results",
+    "posts": "Posts",
+    "pages": "Pages",
+    "empty": "Nothing found.",
+    "all": "See all results",
+    "settings": {
+      "title": "Instant Search",
+      "count": "Results in each group",
+      "countHelp": "From 1 to 12.",
+      "posts": "Search posts",
+      "pages": "Search pages",
+      "others": "Search products and other plugins",
+      "othersHelp": "Products come from DigiShop. The shop's own search box always shows products.",
+      "window": "Open a search window from search links",
+      "windowHelp": "For themes that only have a search icon in the header. When off, the icon opens the search page."
+    }
+  }
+}

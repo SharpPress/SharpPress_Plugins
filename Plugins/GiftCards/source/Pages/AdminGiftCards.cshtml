@@ -25,7 +25,7 @@
 
 <form method="get" class="field-row">
     <div class="field"><label for="gc-q">@t["giftcards.admin.search"]</label><input id="gc-q" name="q" type="search" value="@Model.Search" /></div>
-    <div class="field"><button type="submit" class="btn">@t["giftcards.admin.searchButton"]</button></div>
+    <div class="field" style="align-self: end; justify-self: start"><button type="submit" class="btn">@t["giftcards.admin.searchButton"]</button></div>
 </form>
 
 @if (Model.Rows.Count == 0)

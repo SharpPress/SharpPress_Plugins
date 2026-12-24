@@ -542,6 +542,8 @@ namespace DigiShop
                     await CountSalesAsync(order);
                     await Db.SaveAsync(order);
                     await MailStatusAsync(order, OrderStatus.Paid);
+                    await AlertAsync("payment", _context.Translations.Get("digishop.mail.subject.Paid", new { number = order.Number }), AdminUrl(order),
+                        order.Number, order.CustomerName, Money.Format(order.Total, order.Currency, _context.Translations.Culture));
                     await _context.Events.PublishAsync(new OrderPaidEvent(order.Number, order.Total, order.Currency, gatewayId));
                     await PublishStatusAsync(order);
                     return true;
@@ -617,6 +619,8 @@ namespace DigiShop
             var mail = Mailer();
             await mail.CustomerAsync(order, items, OrderStatus.Pending, await MailSectionsAsync(order, OrderStatus.Pending), StatusText(order));
             await mail.OwnerAsync(order, items);
+            await AlertAsync("order", _context.Translations.Get("digishop.mail.ownerIntro", new { number = order.Number }), AdminUrl(order),
+                new[] { order.Number, order.CustomerName, order.Phone, Money.Format(order.Total, order.Currency, _context.Translations.Culture) }.Concat(items.Select(item => $"{item.Name} × {item.Quantity}")).ToArray());
         }
 
         public async Task<string?> SendTestAsync(string to, string shopName)

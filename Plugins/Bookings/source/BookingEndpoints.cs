@@ -241,6 +241,7 @@ namespace Bookings
             if (settings.NotifyEmail.Trim().Length > 0)
                 await SendAsync(http, settings.NotifyEmail.Trim(), T.Get("bookings.mail.ownerSubject", new { name, when }),
                     T.Get("bookings.mail.ownerBody", new { name, email, phone, service = service.Name, when, note }));
+            await AlertAsync(http, "booking", T.Get("bookings.mail.ownerSubject", new { name, when }), service.Name, when, name, phone, email, note);
 
             var text = T.Get(settings.AutoConfirm ? "bookings.result.confirmed" : "bookings.result.pending", new { service = service.Name, when });
             await MessageAsync(http, T["bookings.result.title"], text, StatusCodes.Status200OK, $"<p><a href=\"{CancelAddress}?token={booking.Token}\">{Encode(T["bookings.result.cancelLink"])}</a></p>");
@@ -301,7 +302,26 @@ namespace Bookings
             var settings = _context.Settings.Get<BookingSettings>();
             if (settings.NotifyEmail.Trim().Length > 0)
                 await SendAsync(http, settings.NotifyEmail.Trim(), T.Get("bookings.mail.cancelledSubject", new { name = booking.Name, when }), T.Get("bookings.mail.cancelledBody", new { name = booking.Name, service = booking.ServiceName, when }));
+            await AlertAsync(http, "bookingCancelled", T.Get("bookings.mail.cancelledSubject", new { name = booking.Name, when }), booking.ServiceName, when, booking.Name);
             await MessageAsync(http, T["bookings.cancel.title"], T["bookings.cancel.done"], StatusCodes.Status200OK);
+        }
+
+        private async Task AlertAsync(HttpContext http, string kind, string title, params string[] lines)
+        {
+            try
+            {
+                await _context.Plugins.BroadcastAsync("site.alert", new
+                {
+                    kind,
+                    title,
+                    lines = lines.Where(line => line.Length > 0).ToArray(),
+                    url = _context.Pages.SiteUrl(http).TrimEnd('/') + "/admin/bookings"
+                });
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _context.Logger.LogWarning($"Bookings: an alert was not passed on: {ex.Message}");
+            }
         }
 
         private async Task SendAsync(HttpContext http, string to, string subject, string body)

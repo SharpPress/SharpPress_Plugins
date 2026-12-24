@@ -36,7 +36,7 @@ namespace DigiShop
             body.Append(Toolbar(http, string.Empty));
             body.Append(Crumbs(crumbs));
             body.Append(Notice(http));
-            body.Append(AccountTabs(http, tab));
+            body.Append(await AccountTabsAsync(http, tab));
             body.Append(inner);
             data["accountUrl"] = Local(http, "/shop/account");
             data["addressesUrl"] = Local(http, "/shop/account/addresses");

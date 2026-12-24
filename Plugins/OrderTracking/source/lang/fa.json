@@ -3,7 +3,7 @@
     "description": "افزودن شرکت حمل و کد رهگیری به سفارش‌های دیجی‌شاپ. مشتری آن را در صفحهٔ سفارش و ایمیل می‌بیند.",
     "carrier": { "post": "پست ایران", "tipax": "تیپاکس", "mahex": "ماهکس", "dhl": "DHL", "ups": "UPS", "fedex": "FedEx", "usps": "USPS" },
     "order": { "title": "رهگیری مرسوله", "track": "رهگیری" },
-    "mail": { "subject": "کد رهگیری سفارش {number}" },
+    "mail": { "subject": "کد رهگیری سفارش ‎{number}" },
     "admin": {
       "carrier": "شرکت حمل",
       "code": "کد رهگیری",

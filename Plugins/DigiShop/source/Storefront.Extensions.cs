@@ -65,7 +65,7 @@ namespace DigiShop
         public static IReadOnlyList<IAccountTab> ExtraTabs(IEnumerable<IAccountTab> tabs)
             => tabs.Where(tab => !OwnTabs.Contains(tab.Key) && tab.Url.StartsWith('/') && !tab.Url.StartsWith("//")).GroupBy(tab => tab.Key).Select(group => group.First()).ToList();
 
-        private string AccountTabs(HttpContext http, string current)
+        private async Task<string> AccountTabsAsync(HttpContext http, string current)
         {
             string Link(string key, string url, string label)
                 => $"<a href=\"{E(Local(http, url))}\"{(current == key ? " aria-current=\"page\"" : "")}>{E(label)}</a>";
@@ -73,7 +73,7 @@ namespace DigiShop
             var html = new StringBuilder($"<nav class=\"shop-tabs\" aria-label=\"{E(T["digishop.account.title"])}\">");
             html.Append(Link("orders", "/shop/account", T["digishop.account.orders"]));
             html.Append(Link("addresses", "/shop/account/addresses", T["digishop.account.addresses"]));
-            foreach (var tab in ExtraTabs(_context.Plugins.GetAll<IAccountTab>()))
+            foreach (var tab in ExtraTabs(_context.Plugins.GetAll<IAccountTab>().Concat(await _shop.MessageTabsAsync())))
                 html.Append(Link(tab.Key, tab.Url, tab.Label));
             return html.Append("</nav>").ToString();
         }

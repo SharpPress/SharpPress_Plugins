@@ -1,0 +1,162 @@
+.is-panel {
+    --is-accent: var(--accent, var(--site-accent, #2f5f98));
+    --is-line: var(--border, color-mix(in srgb, currentColor 18%, transparent));
+    position: absolute;
+    z-index: 1200;
+    box-sizing: border-box;
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--text, var(--site-text, CanvasText));
+    background: var(--surface, var(--site-bg, Canvas));
+    border: 1px solid var(--is-line);
+    border-radius: var(--radius, 10px);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: start;
+}
+
+.is-group + .is-group {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--is-line);
+}
+
+.is-label,
+.is-empty {
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.75;
+}
+
+.is-empty {
+    padding-block: 14px;
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+
+.is-panel a.is-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.is-panel a.is-option:hover,
+.is-panel a.is-option.is-active {
+    background: color-mix(in srgb, var(--is-accent) 16%, transparent);
+}
+
+.is-panel a.is-option.is-active {
+    outline: 2px solid var(--is-accent);
+    outline-offset: -2px;
+}
+
+.is-panel a.is-more {
+    min-height: 36px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.is-image {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.is-text {
+    display: grid;
+    min-width: 0;
+}
+
+.is-title,
+.is-detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: start;
+}
+
+.is-title {
+    font-weight: 600;
+}
+
+.is-detail {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.is-window {
+    width: min(100% - 24px, 640px);
+    height: min(100% - 24px, 620px);
+    max-width: none;
+    max-height: none;
+    margin: 12px auto auto;
+    padding: 0;
+    overflow: visible;
+    color: var(--text, var(--site-text, CanvasText));
+    background: transparent;
+    border: 0;
+}
+
+.is-window::backdrop {
+    background: rgb(0 0 0 / 0.55);
+}
+
+.is-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px;
+    background: var(--surface, var(--site-bg, Canvas));
+    border: 1px solid var(--border, color-mix(in srgb, currentColor 18%, transparent));
+    border-radius: var(--radius, 10px);
+}
+
+.is-form .is-input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 14px;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-size: 1.1rem;
+}
+
+.is-form .is-input:focus-visible {
+    outline: 2px solid var(--accent, var(--site-accent, #2f5f98));
+    outline-offset: 0;
+    border-radius: 6px;
+}
+
+.is-form .is-close {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    box-shadow: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}

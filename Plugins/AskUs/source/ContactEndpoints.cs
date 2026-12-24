@@ -121,7 +121,26 @@ namespace AskUs
             var message = new ContactMessage { Name = name, Email = email, Body = body, CreatedAt = DateTime.UtcNow };
             await _context.Database.SaveAsync(message);
             await NotifyAsync(http, settings, message);
+            await AlertAsync(http, message);
             await Result(http, true, t["askus.result.sent"], StatusCodes.Status200OK);
+        }
+
+        private async Task AlertAsync(HttpContext http, ContactMessage message)
+        {
+            try
+            {
+                await _context.Plugins.BroadcastAsync("site.alert", new
+                {
+                    kind = "message",
+                    title = _context.Translations["askus.menu"],
+                    lines = new[] { Clean(message.Name), Clean(message.Email), message.Body },
+                    url = _context.Pages.SiteUrl(http).TrimEnd('/') + "/admin/askus?status=unread"
+                });
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _context.Logger.LogWarning($"AskUs: an alert was not passed on: {ex.Message}");
+            }
         }
 
         private async Task NotifyAsync(HttpContext http, AskUsSettings settings, ContactMessage message)

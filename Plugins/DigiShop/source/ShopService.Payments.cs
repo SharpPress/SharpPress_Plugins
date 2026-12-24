@@ -59,8 +59,13 @@ namespace DigiShop
                && await Mailer().SendAsync(order.Email.Trim(), subject, Mailer().Wrap(order, html, false), order.Number);
 
         public async Task<bool> MailOwnerAsync(string orderNumber, string subject, string html)
-            => await FindOrderAsync(orderNumber) is { } order && Settings.EmailOwner && Settings.OwnerEmail.Trim().Length > 0
-               && await Mailer().SendAsync(Settings.OwnerEmail.Trim(), subject, Mailer().Wrap(order, html, true), order.Number);
+        {
+            if (await FindOrderAsync(orderNumber) is not { } order)
+                return false;
+            await AlertAsync("shop", subject, AdminUrl(order), subject, order.CustomerName);
+            return Settings.EmailOwner && Settings.OwnerEmail.Trim().Length > 0
+                && await Mailer().SendAsync(Settings.OwnerEmail.Trim(), subject, Mailer().Wrap(order, html, true), order.Number);
+        }
 
         private async Task<string> MailSectionsAsync(ShopOrder order, OrderStatus status)
         {

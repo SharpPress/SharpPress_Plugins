@@ -1,0 +1,82 @@
+{
+  "supporttickets": {
+    "description": "Customers open support tickets, link them to an order, and your team answers them.",
+    "title": "Support",
+    "dashboard": "Tickets waiting for an answer: {count}",
+    "state": { "Open": "Waiting for us", "Answered": "Answered", "Closed": "Closed" },
+    "public": {
+      "signIn": "Sign in to open a ticket or see your earlier ones.",
+      "signInButton": "Sign in",
+      "new": "New ticket",
+      "none": "You have no tickets yet.",
+      "updated": "Last update: {date}",
+      "back": "All tickets",
+      "staff": "Support team",
+      "desk": "Open the support desk"
+    },
+    "form": {
+      "subject": "Subject",
+      "order": "Order",
+      "noOrder": "Not about an order",
+      "body": "How can we help?",
+      "reply": "Your reply",
+      "reopen": "This ticket is closed. Write a reply to open it again.",
+      "send": "Send",
+      "close": "My problem is solved, close the ticket"
+    },
+    "done": { "sent": "Your message was sent. We will email you when we answer.", "closed": "The ticket is closed." },
+    "problem": {
+      "subject": "Enter a subject of up to 160 characters.",
+      "empty": "Write a message.",
+      "long": "The message is longer than 8,000 characters.",
+      "order": "Choose one of your own orders.",
+      "tooMany": "You have sent a lot of messages. Please wait a while and try again.",
+      "missing": "This ticket was not found.",
+      "expired": "The page was open for too long. Go back, reload it and try again."
+    },
+    "mail": {
+      "open": "Open the ticket",
+      "ticket": { "subject": "New ticket #{id}: {subject}", "body": "{author} opened a ticket." },
+      "ticketReply": { "subject": "New reply on ticket #{id}: {subject}", "body": "{author} replied." },
+      "answer": { "subject": "Answer to your ticket #{id}: {subject}", "body": "We answered your ticket." }
+    },
+    "desk": {
+      "site": "View site",
+      "signOut": "Sign out",
+      "list": "All tickets",
+      "show": { "open": "Waiting", "answered": "Answered", "closed": "Closed", "all": "All" },
+      "search": "Subject, user, order or ticket number",
+      "searchButton": "Search",
+      "empty": "No tickets here.",
+      "user": "User",
+      "state": "Status",
+      "created": "Opened",
+      "updated": "Last update",
+      "internal": "Internal note",
+      "answer": "Answer",
+      "send": "Send answer",
+      "sendClose": "Send and close",
+      "note": "Save as internal note",
+      "noteHelp": "An internal note is only seen by your team, and the customer gets no email.",
+      "open": "Open again",
+      "close": "Close ticket",
+      "delete": "Delete ticket",
+      "confirmDelete": "Delete this ticket and all its messages? This cannot be undone.",
+      "answered": "Your answer was sent.",
+      "noted": "The note was saved.",
+      "saved": "The ticket was updated.",
+      "deleted": "The ticket was deleted."
+    },
+    "settings": {
+      "title": "Support Tickets",
+      "email": "Email for new tickets",
+      "emailHelp": "New tickets and replies are sent here. Leave empty for no emails.",
+      "intro": "Text on the support page",
+      "introHelp": "For example your working hours.",
+      "close": "Close answered tickets after (days)",
+      "closeHelp": "When the customer doesn't reply. 0 keeps them open.",
+      "perHour": "New tickets per hour for one user",
+      "perHourHelp": "Stops one account from flooding your team."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+@{
+    Layout = null;
+    var t = SupportTicketsPlugin.Context!.Translations;
+    var flash = TempData["Flash"] as string;
+    var error = TempData["FlashError"] as string;
+}
+<!DOCTYPE html>
+<html lang="@t.Culture.Name" dir="@(t.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/assets/app.css" />
+    <script src="~/assets/app.js" defer></script>
+</head>
+<body>
+    <main class="main-content" style="margin:0">
+        <header class="top-bar">
+            <a class="btn" href="~/">@t["supporttickets.desk.site"]</a>
+            <a class="btn" href="~/logout">@t["supporttickets.desk.signOut"]</a>
+        </header>
+        <div class="content">
+            @if (!string.IsNullOrEmpty(flash))
+            {
+                <p class="alert alert-success" role="status">@flash</p>
+            }
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <p class="alert alert-danger" role="alert">@error</p>
+            }
+            @RenderBody()
+        </div>
+    </main>
+</body>
+</html>

@@ -109,6 +109,27 @@ Themes that replace the checkout page get `credits`, `due` and `coversAll`. Post
 
 Gift Cards, Loyalty Points and Wallet are built on this.
 
+## Working together without a reference
+
+A plugin that should also work without DigiShop can use messages instead of its types. They need DigiShop 2.9.6 and carry plain objects that are read through JSON.
+
+Ask DigiShop with `context.Plugins.CallAsync<T>(name, payload)`:
+
+| Message | Payload | Answer |
+| --- | --- | --- |
+| `digishop.bought` | `{ username, products }` | `true` when the customer has paid for one of the products. `products` are slugs or IDs. |
+| `digishop.products` | `{ products }` | A list of `{ id, name, url, price }`. |
+| `digishop.orders` | `{ username }` | The customer's last 50 orders as `{ number, status, placed, url, adminUrl }`. |
+
+DigiShop sends these to every plugin that handles them with `context.Plugins.Handle(name, …)`:
+
+- **`digishop.accountTabs`:** answer with `{ key, label, url }` to add a tab to **My account**.
+- **`site.alert`:** `{ kind, title, lines, url }`, sent for a new order (`order`), a payment (`payment`) and other shop notices (`shop`). It has no answer. Any plugin can send it too.
+
+DigiShop also answers `site.search`. The payload is `{ query, limit }`, and the answer is `{ label, order, more, items }` with items of `{ title, url, image, detail }`, or `null` when nothing matches.
+
+Telegram Alerts, Instant Search, Members Only and Support Tickets are built on these.
+
 ## Replacing pages in a theme
 
 Every public page is rendered through the active theme first. If the theme (or its parent) has `templates/shop/<page>.cshtml`, that template is used instead of DigiShop's page. Pages try more than one template, most specific first; if none exists or the template fails, DigiShop's own page is shown, styled with the theme's color and font tokens.

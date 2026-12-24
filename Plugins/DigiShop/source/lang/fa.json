@@ -38,7 +38,7 @@
     "product": {
       "add": "افزودن به سبد", "notFound": "محصول پیدا نشد", "option": "گزینه", "outOfStock": "ناموجود",
       "percentOff": "٪{percent}", "from": "از", "was": "قیمت پیشین", "featured": "برگزیده", "photos": "تصاویر",
-      "photo": "تصویر {number}", "sku": "کد کالا", "saleEnds": "پایان تخفیف در",
+      "photo": "تصویر ‎{number}", "sku": "کد کالا", "saleEnds": "پایان تخفیف در",
       "onlyLeft": { "one": "تنها {count} عدد مانده", "other": "تنها {count} عدد مانده" }, "inStock": "موجود",
       "specs": "مشخصات", "description": "معرفی", "related": "شاید این‌ها را هم بپسندید"
     },
@@ -88,16 +88,16 @@
     },
     "mail": {
       "subject": {
-        "Pending": "سفارش {number} شما دریافت شد", "Paid": "پرداخت سفارش {number} دریافت شد",
-        "Processing": "سفارش {number} در حال آماده‌سازی است", "Shipped": "سفارش {number} ارسال شد",
-        "Completed": "سفارش {number} تکمیل شد", "Cancelled": "سفارش {number} لغو شد",
-        "Refunded": "مبلغ سفارش {number} بازگردانده شد", "Failed": "پرداخت سفارش {number} انجام نشد",
-        "owner": "سفارش تازهٔ {number} در {shop}"
+        "Pending": "سفارش ‎{number} شما دریافت شد", "Paid": "پرداخت سفارش ‎{number} دریافت شد",
+        "Processing": "سفارش ‎{number} در حال آماده‌سازی است", "Shipped": "سفارش ‎{number} ارسال شد",
+        "Completed": "سفارش ‎{number} تکمیل شد", "Cancelled": "سفارش ‎{number} لغو شد",
+        "Refunded": "مبلغ سفارش ‎{number} بازگردانده شد", "Failed": "پرداخت سفارش ‎{number} انجام نشد",
+        "owner": "سفارش تازهٔ ‎{number} در {shop}"
       },
-      "hello": "سلام {name}،", "status": "وضعیت سفارش {number}: {status}.",
-      "ownerIntro": "سفارش تازه‌ای ثبت شد: {number}.", "items": "اقلام", "viewOrder": "دیدن سفارش",
+      "hello": "سلام {name}،", "status": "وضعیت سفارش ‎{number}: {status}.",
+      "ownerIntro": "سفارش تازه‌ای ثبت شد: ‎{number}.", "items": "اقلام", "viewOrder": "دیدن سفارش",
       "viewAccount": "حساب شما", "shipTo": "ارسال به",
-      "failed": "ایمیل سفارش {number} ارسال نشد: {reason}",
+      "failed": "ایمیل سفارش ‎{number} ارسال نشد: {reason}",
       "test": {
         "subject": "ایمیل آزمایشی از {shop}", "body": "ارسال ایمیل کار می‌کند.",
         "sent": "ایمیل آزمایشی به {email} فرستاده شد.", "failed": "ایمیل آزمایشی فرستاده نشد: {reason}",
@@ -145,7 +145,7 @@
     "account": {
       "title": "حساب من", "signIn": "ورود", "orders": "سفارش‌ها", "addresses": "نشانی‌ها",
       "noOrders": "هنوز سفارشی ندارید.", "noAddresses": "هنوز نشانی ذخیره‌شده‌ای ندارید.",
-      "order": "سفارش {number}", "date": "تاریخ", "status": "وضعیت", "total": "جمع کل", "view": "دیدن",
+      "order": "سفارش ‎{number}", "date": "تاریخ", "status": "وضعیت", "total": "جمع کل", "view": "دیدن",
       "addAddress": "افزودن نشانی", "editAddress": "ویرایش نشانی",
       "label": "نامی برای این نشانی (مثلاً خانه)", "default": "پیش‌فرض", "makeDefault": "پیش‌فرض کردن",
       "delete": "حذف", "confirmDelete": "این نشانی حذف شود؟", "save": "ذخیرهٔ نشانی",
@@ -156,7 +156,7 @@
       "inAccount": "دیدن این سفارش در حسابتان"
     },
     "order": {
-      "title": "سفارش {number}", "notFound": "سفارش پیدا نشد", "details": "جزئیات سفارش",
+      "title": "سفارش ‎{number}", "notFound": "سفارش پیدا نشد", "details": "جزئیات سفارش",
       "failedHelp": "پرداخت انجام نشد. اگر مبلغی کسر شده، با فروشگاه تماس بگیرید.",
       "placedOn": "ثبت‌شده در {date}", "progress": "روند سفارش", "items": "کالاها"
     },

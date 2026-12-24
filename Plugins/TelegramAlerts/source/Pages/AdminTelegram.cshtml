@@ -1,0 +1,78 @@
+@page "/admin/telegram-alerts"
+@model TelegramAlerts.Pages.AdminTelegramModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    var settings = Model.Settings;
+    ViewData["Title"] = t["telegramalerts.menu"];
+}
+
+<header class="page-header">
+    <h1>@t["telegramalerts.menu"]</h1>
+    <a class="btn" href="/admin/plugin-settings/Telegram%20Alerts">@t["telegramalerts.admin.settings"]</a>
+</header>
+
+<section class="card">
+    <h2>@t["telegramalerts.admin.setup"]</h2>
+    <ol style="padding-inline-start: 1.5rem">
+        <li>@t["telegramalerts.admin.step1"]</li>
+        <li>@t["telegramalerts.admin.step2"]</li>
+        <li>@t["telegramalerts.admin.step3"]</li>
+    </ol>
+    <div class="form-actions">
+        <form method="post" asp-page-handler="Find"><button type="submit" class="btn" disabled="@(settings.BotToken.Trim().Length == 0)">@t["telegramalerts.admin.find"]</button></form>
+        <form method="post" asp-page-handler="Test"><button type="submit" class="btn btn-primary" disabled="@(settings.BotToken.Trim().Length == 0)">@t["telegramalerts.admin.test"]</button></form>
+    </div>
+    @if (Model.Chats is { } chats)
+    {
+        if (chats.Count == 0)
+        {
+            <p class="help" role="status">@t["telegramalerts.admin.noChats"]</p>
+        }
+        else
+        {
+            <dl class="details" role="status">
+                @foreach (var chat in chats)
+                {
+                    <dt><bdi>@chat.Name</bdi></dt><dd><code dir="ltr">@chat.Id</code></dd>
+                }
+            </dl>
+        }
+    }
+</section>
+
+<section class="card">
+    <h2>@t["telegramalerts.admin.recent"]</h2>
+    @if (Model.HasFailed)
+    {
+        <form method="post" asp-page-handler="Retry" class="form-actions"><button type="submit" class="btn">@t["telegramalerts.admin.retry"]</button></form>
+    }
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty"><p>@t["telegramalerts.admin.empty"]</p></div>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><tr><th scope="col">@t["telegramalerts.admin.kind"]</th><th scope="col">@t["telegramalerts.admin.chat"]</th><th scope="col">@t["telegramalerts.admin.state"]</th><th scope="col">@t["telegramalerts.admin.time"]</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td class="cell-title">@(AlertQueue.Kinds.Contains(row.Kind) ? t["telegramalerts.kind." + row.Kind] : row.Kind)</td>
+                            <td data-label="@t["telegramalerts.admin.chat"]"><bdi dir="ltr">@row.ChatId</bdi></td>
+                            <td data-label="@t["telegramalerts.admin.state"]"><span class="badge @(row.State == MessageState.Sent ? "badge-success" : row.State == MessageState.Failed ? "badge-danger" : "badge-warning")">@t["telegramalerts.state." + row.State]</span>
+                                @if (row.Error.Length > 0)
+                                {
+                                    <br /><small dir="auto">@Model.Explain(row.Error)</small>
+                                }
+                            </td>
+                            <td data-label="@t["telegramalerts.admin.time"]" class="cell-muted">@t.Date(row.CreatedAt, "g")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -174,7 +174,26 @@ namespace Replies
 
             var status = CommentRules.InitialStatus(settings.HoldForApproval);
             await _comments.SubmitAsync(postId, parentId, name, email, userName, body, status, DateTime.UtcNow);
+            await AlertAsync(http, post.Title, name, body, status);
             await Page(http, true, t[status == CommentStatus.Pending ? "replies.result.pending" : "replies.result.posted"], StatusCodes.Status200OK);
+        }
+
+        private async Task AlertAsync(HttpContext http, string postTitle, string name, string body, CommentStatus status)
+        {
+            try
+            {
+                await _context.Plugins.BroadcastAsync("site.alert", new
+                {
+                    kind = "comment",
+                    title = _context.Translations["replies.menu"],
+                    lines = new[] { postTitle, name, body },
+                    url = _context.Pages.SiteUrl(http).TrimEnd('/') + (status == CommentStatus.Pending ? "/admin/replies?status=pending" : "/admin/replies")
+                });
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _context.Logger.LogWarning($"Replies: an alert was not passed on: {ex.Message}");
+            }
         }
 
         private async Task Page(HttpContext http, bool ok, string text, int status)

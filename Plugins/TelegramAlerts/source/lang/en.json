@@ -1,0 +1,55 @@
+{
+  "telegramalerts": {
+    "description": "New orders, contact messages, bookings, comments and support tickets are sent to your Telegram chat.",
+    "menu": "Telegram Alerts",
+    "kind": {
+      "order": "New order",
+      "payment": "Payment received",
+      "shop": "Shop notice",
+      "message": "New contact message",
+      "booking": "New booking",
+      "bookingCancelled": "Booking cancelled",
+      "comment": "New comment",
+      "ticket": "New support ticket",
+      "ticketReply": "New reply on a ticket"
+    },
+    "message": { "open": "Open", "test": "Telegram Alerts works." },
+    "state": { "Waiting": "Waiting", "Sent": "Sent", "Failed": "Not sent" },
+    "error": {
+      "token": "Enter a valid bot token in the settings.",
+      "address": "The API address must start with https://.",
+      "chats": "Enter at least one chat ID in the settings."
+    },
+    "admin": {
+      "settings": "Settings",
+      "setup": "Setup",
+      "step1": "In Telegram, open @BotFather, send /newbot, and copy the bot token into the settings.",
+      "step2": "Send any message to your new bot, or add it to your group and write there.",
+      "step3": "Press \"Find chat ID\", copy the number into the settings, then send a test.",
+      "find": "Find chat ID",
+      "test": "Send a test",
+      "tested": "The test was sent. Check Telegram.",
+      "noChats": "No chat found. Send a message to the bot and try again.",
+      "recent": "Recent messages",
+      "retry": "Send failed messages again",
+      "retried": "The failed messages were tried again.",
+      "empty": "Nothing has been sent yet.",
+      "kind": "Alert",
+      "chat": "Chat",
+      "state": "Status",
+      "time": "Time"
+    },
+    "settings": {
+      "title": "Telegram Alerts",
+      "token": "Bot token",
+      "tokenHelp": "From @BotFather in Telegram. Keep it secret.",
+      "chats": "Chat IDs",
+      "chatsHelp": "One or more, separated by commas. The Telegram Alerts page can find them for you.",
+      "shopHelp": "Such as return requests and card transfer receipts.",
+      "language": "Language of the messages",
+      "languageHelp": "A code such as en or fa. Leave empty to use the visitor's language.",
+      "api": "API address",
+      "apiHelp": "Leave empty normally. If your server can't reach Telegram, enter the https address of your own proxy for api.telegram.org. The proxy can see the bot token and the messages, so only use one you trust."
+    }
+  }
+}

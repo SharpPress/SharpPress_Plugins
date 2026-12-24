@@ -1,0 +1,122 @@
+@page "/admin/support"
+@model SupportTickets.Pages.SupportDeskModel
+@{
+    Layout = Model.IsAdmin ? "_AdminLayout" : "/Pages/_SupportDeskLayout.cshtml";
+    var t = Model.T;
+    ViewData["Title"] = t["supporttickets.title"];
+}
+
+<header class="page-header">
+    <h1>@t["supporttickets.title"]</h1>
+</header>
+
+@if (Model.Ticket is { } ticket)
+{
+    <nav class="tabs" aria-label="@t["supporttickets.title"]">
+        <a class="tab" href="/admin/support">@t["supporttickets.desk.list"]</a>
+        <a class="tab" href="/admin/support?id=@ticket.Id" aria-current="page"><bdi>#@ticket.Id</bdi></a>
+    </nav>
+    <section class="card">
+        <h2 dir="auto">@ticket.Subject</h2>
+        <dl class="details">
+            <dt>@t["supporttickets.desk.state"]</dt><dd><span class="badge @SupportTickets.Pages.SupportDeskModel.BadgeOf(ticket.State)">@t["supporttickets.state." + ticket.State]</span></dd>
+            <dt>@t["supporttickets.desk.user"]</dt><dd><bdi>@ticket.Username</bdi> <bdi class="cell-muted">@ticket.Email</bdi></dd>
+            @if (ticket.OrderNumber.Length > 0)
+            {
+                <dt>@t["supporttickets.form.order"]</dt>
+                <dd>
+                    @if (Model.IsAdmin && Model.Order is { } order)
+                    {
+                        <a href="@order.AdminUrl"><bdi>@order.Number</bdi></a>
+                    }
+                    else
+                    {
+                        <bdi>@ticket.OrderNumber</bdi>
+                    }
+                    @Model.Order?.Status
+                </dd>
+            }
+            <dt>@t["supporttickets.desk.created"]</dt><dd>@t.Date(ticket.CreatedAt, "g")</dd>
+        </dl>
+    </section>
+
+    @foreach (var message in Model.Messages)
+    {
+        <section class="card">
+            <p class="cell-muted"><strong><bdi>@message.Author</bdi></strong> · @t.Date(message.CreatedAt, "g")
+                @if (message.Internal)
+                {
+                    <span class="badge badge-warning">@t["supporttickets.desk.internal"]</span>
+                }
+                else if (message.FromStaff)
+                {
+                    <span class="badge badge-primary">@t["supporttickets.public.staff"]</span>
+                }
+            </p>
+            <p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere">@message.Body</p>
+        </section>
+    }
+
+    <section class="card">
+        <form method="post" asp-page-handler="Answer" asp-route-id="@ticket.Id">
+            <div class="form-group"><label for="desk-body">@t["supporttickets.desk.answer"]</label><textarea id="desk-body" name="body" rows="7" required maxlength="@TicketService.MaxBody" dir="auto"></textarea></div>
+            <div class="form-actions">
+                <button type="submit" name="action" value="answer" class="btn btn-primary">@t["supporttickets.desk.send"]</button>
+                <button type="submit" name="action" value="close" class="btn">@t["supporttickets.desk.sendClose"]</button>
+                <button type="submit" name="action" value="note" class="btn">@t["supporttickets.desk.note"]</button>
+            </div>
+            <p class="field-help">@t["supporttickets.desk.noteHelp"]</p>
+        </form>
+    </section>
+
+    <div class="form-actions">
+        <form method="post" asp-page-handler="State" asp-route-id="@ticket.Id">
+            <input type="hidden" name="state" value="@(ticket.State == TicketState.Closed ? TicketState.Open : TicketState.Closed)" />
+            <button type="submit" class="btn">@t[ticket.State == TicketState.Closed ? "supporttickets.desk.open" : "supporttickets.desk.close"]</button>
+        </form>
+        @if (Model.IsAdmin)
+        {
+            <form method="post" asp-page-handler="Delete" asp-route-id="@ticket.Id"><button type="submit" class="btn btn-danger" data-confirm="@t["supporttickets.desk.confirmDelete"]">@t["supporttickets.desk.delete"]</button></form>
+        }
+    </div>
+}
+else
+{
+    <nav class="tabs" aria-label="@t["supporttickets.title"]">
+        @foreach (var show in SupportTickets.Pages.SupportDeskModel.Shows)
+        {
+            <a class="tab" href="/admin/support?show=@show" aria-current="@(Model.Show == show ? "page" : null)">@t["supporttickets.desk.show." + show] (@t.Number(Model.Counts[show]))</a>
+        }
+    </nav>
+
+    <form method="get" class="field-row">
+        <input type="hidden" name="show" value="@Model.Show" />
+        <div class="field"><label for="desk-q">@t["supporttickets.desk.search"]</label><input id="desk-q" name="q" type="search" value="@Model.Search" dir="auto" /></div>
+        <div class="field" style="align-self: end; justify-self: start"><button type="submit" class="btn">@t["supporttickets.desk.searchButton"]</button></div>
+    </form>
+
+    if (Model.Rows.Count == 0)
+    {
+        <div class="empty"><p>@t["supporttickets.desk.empty"]</p></div>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><tr><th scope="col">@t["supporttickets.form.subject"]</th><th scope="col">@t["supporttickets.desk.user"]</th><th scope="col">@t["supporttickets.form.order"]</th><th scope="col">@t["supporttickets.desk.state"]</th><th scope="col">@t["supporttickets.desk.updated"]</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td class="cell-title"><a href="/admin/support?id=@row.Id"><bdi>#@row.Id</bdi> <strong><bdi>@row.Subject</bdi></strong></a></td>
+                            <td data-label="@t["supporttickets.desk.user"]"><bdi>@row.Username</bdi></td>
+                            <td data-label="@t["supporttickets.form.order"]"><bdi>@row.OrderNumber</bdi></td>
+                            <td data-label="@t["supporttickets.desk.state"]"><span class="badge @SupportTickets.Pages.SupportDeskModel.BadgeOf(row.State)">@t["supporttickets.state." + row.State]</span></td>
+                            <td data-label="@t["supporttickets.desk.updated"]" class="cell-muted">@t.Date(row.UpdatedAt, "g")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

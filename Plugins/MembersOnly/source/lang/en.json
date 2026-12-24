@@ -1,0 +1,29 @@
+{
+  "membersonly": {
+    "description": "Lock whole posts or parts of them for signed-in users, chosen roles or buyers of a DigiShop product.",
+    "field": {
+      "signedIn": "Only signed-in users can read this",
+      "signedInHelp": "Visitors see the title and excerpt, and a button to sign in.",
+      "roles": "Only these roles can read this",
+      "rolesHelp": "User, Moderator, Support or Admin, separated by commas. Leave empty for no role limit.",
+      "products": "Only buyers of these products can read this",
+      "productsHelp": "Product addresses or IDs from DigiShop, separated by commas. Buying one of them is enough. When roles are also set, either one opens the post."
+    },
+    "lock": {
+      "title": "This content is locked",
+      "members": "Sign in to read it.",
+      "group": "Your account needs access to read it.",
+      "buyers": "It is for customers who bought one of these:",
+      "signIn": "Sign in",
+      "register": "Create an account",
+      "failed": "This content could not be opened right now. Please try again later."
+    },
+    "settings": {
+      "title": "Members Only",
+      "message": "Message on locked content",
+      "messageHelp": "Leave empty for the built-in message.",
+      "register": "Show a link to create an account",
+      "registerHelp": "Turn this off if visitors can't register on your site."
+    }
+  }
+}
