@@ -8,7 +8,12 @@ namespace DigiShop
         public int Available => Variant?.Stock ?? Product.Stock;
     }
 
-    public sealed record Totals(decimal Subtotal, decimal Discount, decimal Shipping, decimal Tax, decimal Total, string? CouponProblem);
+    public sealed record Totals(decimal Subtotal, decimal Discount, decimal Shipping, decimal Tax, decimal Total, string? CouponProblem)
+    {
+        public decimal Fee { get; init; }
+
+        public Totals WithFee(decimal fee) => this with { Fee = fee, Total = Total + fee };
+    }
 
     public static class Pricing
     {

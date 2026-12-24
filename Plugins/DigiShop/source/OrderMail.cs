@@ -18,14 +18,34 @@ namespace DigiShop
                 .Distinct()
                 .ToList();
 
-        public async Task CustomerAsync(ShopOrder order, IReadOnlyList<ShopOrderItem> items, OrderStatus status)
+        private const string Open = "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#222222;max-width:600px;margin:0 auto;\">";
+
+        private static string E(string? value) => HtmlEncoder.Default.Encode(value ?? string.Empty);
+
+        private string Links(ShopOrder order, bool owner)
+        {
+            var site = siteUrl().TrimEnd('/');
+            if (owner)
+                return $"<p><a href=\"{E(site + "/admin/shop/orders?number=" + Uri.EscapeDataString(order.Number))}\">{E(t["digishop.mail.viewOrder"])}</a></p>";
+            var html = $"<p><a href=\"{E(site + "/shop/order/" + Uri.EscapeDataString(order.Number) + "?key=" + Uri.EscapeDataString(order.AccessKey))}\">{E(t["digishop.mail.viewOrder"])}</a></p>";
+            return order.Username.Length > 0 ? html + $"<p><a href=\"{E(site + "/shop/account")}\">{E(t["digishop.mail.viewAccount"])}</a></p>" : html;
+        }
+
+        private string Close() => $"<p style=\"color:#777777;font-size:12px;\">{E(shopName())}</p></div>";
+
+        public string Wrap(ShopOrder order, string html, bool owner)
+            => (t.IsRightToLeft ? Open.Replace("<div ", "<div dir=\"rtl\" ") : Open)
+               + (owner ? string.Empty : $"<p>{E(t.Get("digishop.mail.hello", new { name = order.CustomerName }))}</p>")
+               + html + Links(order, owner) + Close();
+
+        public async Task CustomerAsync(ShopOrder order, IReadOnlyList<ShopOrderItem> items, OrderStatus status, string extra = "", string statusText = "")
         {
             var to = order.Email.Trim();
             if (!settings.EmailCustomers || to.Length == 0 || !ConfiguredStatuses(settings.EmailOnStatuses).Contains(status))
                 return;
 
             var subject = t.Get("digishop.mail.subject." + status, new { number = order.Number, shop = shopName() });
-            await SendAsync(to, subject, Body(order, items, status, false), order.Number);
+            await SendAsync(to, subject, Body(order, items, status, false, extra, statusText), order.Number);
         }
 
         public async Task OwnerAsync(ShopOrder order, IReadOnlyList<ShopOrderItem> items)
@@ -52,19 +72,16 @@ namespace DigiShop
             }
         }
 
-        public string Body(ShopOrder order, IReadOnlyList<ShopOrderItem> items, OrderStatus status, bool owner)
+        public string Body(ShopOrder order, IReadOnlyList<ShopOrderItem> items, OrderStatus status, bool owner, string extra = "", string statusText = "")
         {
-            static string E(string? value) => HtmlEncoder.Default.Encode(value ?? string.Empty);
-
-            var site = siteUrl().TrimEnd('/');
             var currency = order.Currency;
             string Money(decimal amount) => DigiShop.Money.Format(amount, currency, t.Culture);
-            var html = new StringBuilder("<div style=\"font-family:Arial,Helvetica,sans-serif;color:#222222;max-width:600px;margin:0 auto;\">");
+            var html = new StringBuilder(Open);
 
             if (owner)
                 html.Append($"<p>{E(t.Get("digishop.mail.ownerIntro", new { number = order.Number }))}</p>");
             else
-                html.Append($"<p>{E(t.Get("digishop.mail.hello", new { name = order.CustomerName }))}</p><p>{E(t.Get("digishop.mail.status", new { number = order.Number, status = t["digishop.status." + status] }))}</p>");
+                html.Append($"<p>{E(t.Get("digishop.mail.hello", new { name = order.CustomerName }))}</p><p>{E(t.Get("digishop.mail.status", new { number = order.Number, status = statusText.Length > 0 ? statusText : t["digishop.status." + status] }))}</p>{extra}");
 
             html.Append($"<h2 style=\"font-size:18px;\">{E(t["digishop.mail.items"])}</h2>");
             html.Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"6\" cellspacing=\"0\" style=\"border-collapse:collapse;\">");
@@ -76,6 +93,8 @@ namespace DigiShop
             Row(html, t["digishop.totals.shipping"], Money(order.Shipping), false);
             if (order.Tax > 0)
                 Row(html, t["digishop.totals.tax"], Money(order.Tax), false);
+            if (order.Fee > 0)
+                Row(html, t["digishop.totals.fee"], Money(order.Fee), false);
             Row(html, t["digishop.totals.total"], Money(order.Total), true);
             if (order.Credit > 0)
             {
@@ -87,17 +106,7 @@ namespace DigiShop
             if (order.Address.Length > 0)
                 html.Append($"<h2 style=\"font-size:18px;\">{E(t["digishop.mail.shipTo"])}</h2><p>{E(order.CustomerName)}<br />{E(order.Address)}<br />{E(string.Join(" ", new[] { order.City, order.Region, order.PostalCode }.Where(part => part.Length > 0)))}</p>");
 
-            if (owner)
-                html.Append($"<p><a href=\"{E(site + "/admin/shop/orders?number=" + Uri.EscapeDataString(order.Number))}\">{E(t["digishop.mail.viewOrder"])}</a></p>");
-            else
-            {
-                html.Append($"<p><a href=\"{E(site + "/shop/order/" + Uri.EscapeDataString(order.Number) + "?key=" + Uri.EscapeDataString(order.AccessKey))}\">{E(t["digishop.mail.viewOrder"])}</a></p>");
-                if (order.Username.Length > 0)
-                    html.Append($"<p><a href=\"{E(site + "/shop/account")}\">{E(t["digishop.mail.viewAccount"])}</a></p>");
-            }
-
-            html.Append($"<p style=\"color:#777777;font-size:12px;\">{E(shopName())}</p></div>");
-            return html.ToString();
+            return html.Append(Links(order, owner)).Append(Close()).ToString();
         }
 
         private static void Row(StringBuilder html, string label, string value, bool strong)

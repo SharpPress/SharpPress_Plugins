@@ -1,0 +1,83 @@
+{
+  "cardtocard": {
+    "description": "Customers transfer the money to your card, upload the receipt, and you confirm the payment.",
+    "menu": "Card transfers",
+    "name": "Card to card transfer",
+    "help": "Transfer the amount to our card and upload the receipt on the next page.",
+    "order": {
+      "pay": "Transfer {amount} to this card, then upload the receipt.",
+      "iban": "Or to this account number:",
+      "hours": "Please send the receipt within {hours} hours of ordering. After that the order is closed.",
+      "received": "We have your receipt and are checking it.",
+      "receivedHelp": "Sent {date}. You will get an email when the payment is confirmed.",
+      "rejected": "We could not confirm your last receipt. Please check it and send it again.",
+      "expired": "No receipt was received in time."
+    },
+    "form": {
+      "receipt": "Receipt",
+      "receiptHelp": "A screenshot or photo. JPEG, PNG or WebP, up to 5 MB.",
+      "card": "Last 4 digits of your card",
+      "reference": "Tracking number on the receipt",
+      "optional": "(optional)",
+      "send": "Send receipt"
+    },
+    "problem": {
+      "noFile": "Choose a picture of the receipt.",
+      "tooBig": "The picture is larger than 5 MB.",
+      "badFile": "This file is not a JPEG, PNG or WebP picture.",
+      "waiting": "Your last receipt is still being checked.",
+      "closed": "This order is not waiting for a payment.",
+      "tooMany": "Too many receipts were sent for this order. Please contact the shop."
+    },
+    "state": { "Waiting": "To check", "Approved": "Confirmed", "Rejected": "Rejected" },
+    "mail": {
+      "next": "After the transfer, open your order and upload the receipt.",
+      "owner": {
+        "subject": "Receipt to check for order {number}",
+        "body": "A customer sent a receipt of {amount} for order {number}. Check your bank account before you confirm it."
+      },
+      "rejected": {
+        "subject": "Your receipt for order {number} was not accepted",
+        "body": "We could not confirm the receipt you sent. Open your order to send it again."
+      }
+    },
+    "admin": {
+      "badCard": "The card number in the settings is empty or wrong, so customers can't choose this method.",
+      "waiting": "To check ({count})",
+      "all": "All",
+      "empty": "No receipts here.",
+      "order": "Order",
+      "amount": "Amount",
+      "payer": "Payer",
+      "status": "Status",
+      "actions": "Actions",
+      "open": "Open the receipt",
+      "view": "Card transfer",
+      "noReceipt": "The customer has not sent a receipt yet.",
+      "approve": "Confirm payment",
+      "confirmApprove": "Is the money in your account? The order will be marked as paid.",
+      "reject": "Reject",
+      "reason": "Reason, sent to the customer",
+      "approved": "Payment confirmed. The order is paid.",
+      "rejected": "Receipt rejected. The customer can send another one.",
+      "problem": {
+        "missing": "This receipt was already handled.",
+        "closed": "The order is no longer waiting for a payment.",
+        "notPaid": "The order could not be marked as paid, because a balance used on it is no longer available."
+      }
+    },
+    "settings": {
+      "title": "Card To Card",
+      "card": "Card number",
+      "cardHelp": "The method appears at checkout once this is a valid card number.",
+      "holder": "Name on the card",
+      "bank": "Bank",
+      "iban": "Account number (IBAN)",
+      "ibanHelp": "Optional. Shown under the card number.",
+      "note": "Note for the customer",
+      "noteHelp": "Optional. Shown with the card number.",
+      "hours": "Hours to send the receipt",
+      "hoursHelp": "Orders without a receipt are closed after this time and their stock comes back. 0 keeps them open."
+    }
+  }
+}

@@ -1,0 +1,113 @@
+@page "/admin/shop/returns"
+@model ReturnsDesk.Pages.AdminReturnsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["returnsdesk.menu"];
+}
+
+<header class="page-header">
+    <h1>@t["returnsdesk.menu"]</h1>
+</header>
+
+@if (Model.Selected is { } request)
+{
+    <nav class="tabs" aria-label="@t["returnsdesk.menu"]">
+        <a class="tab" href="/admin/shop/returns">@t["returnsdesk.menu"]</a>
+        <a class="tab" href="/admin/shop/returns?id=@request.Id" aria-current="page">@t.Get("returnsdesk.account.order", new { number = request.OrderNumber })</a>
+    </nav>
+    <section class="card">
+        <dl class="details">
+            <dt>@t["returnsdesk.admin.status"]</dt><dd><span class="badge @ReturnService.BadgeOf(request.State)">@t["returnsdesk.state." + request.State]</span></dd>
+            <dt>@t["returnsdesk.admin.order"]</dt><dd><a href="/admin/shop/orders?number=@Uri.EscapeDataString(request.OrderNumber)"><bdi>@request.OrderNumber</bdi></a></dd>
+            <dt>@t["returnsdesk.admin.customer"]</dt><dd dir="auto">@request.CustomerName</dd>
+            <dt>@t["returnsdesk.admin.asked"]</dt><dd>@t.Date(request.CreatedAt, "g")</dd>
+            <dt>@t["returnsdesk.form.reason"]</dt><dd dir="auto">@request.Reason</dd>
+            @if (request.Comment.Length > 0)
+            {
+                <dt>@t["returnsdesk.form.comment"]</dt><dd dir="auto">@request.Comment</dd>
+            }
+            @if (request.Note.Length > 0)
+            {
+                <dt>@t["returnsdesk.admin.note"]</dt><dd dir="auto">@request.Note</dd>
+            }
+        </dl>
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><tr><th scope="col">@t["returnsdesk.admin.product"]</th><th scope="col">@t["returnsdesk.admin.quantity"]</th><th scope="col">@t["returnsdesk.admin.worth"]</th></tr></thead>
+                <tbody>
+                    @foreach (var line in Model.Lines)
+                    {
+                        <tr>
+                            <td class="cell-title"><bdi>@line.Name</bdi></td>
+                            <td data-label="@t["returnsdesk.admin.quantity"]">@t.Number(line.Quantity)</td>
+                            <td data-label="@t["returnsdesk.admin.worth"]">@Model.Money(line.Worth)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="help">@t.Get("returnsdesk.admin.total", new { amount = Model.Money(Model.Lines.Sum(line => line.Worth)) })</p>
+    </section>
+
+    var next = ReturnService.NextStates(request.State);
+    if (next.Count > 0)
+    {
+        <section class="card">
+            <h2>@t["returnsdesk.admin.move"]</h2>
+            <form method="post" asp-route-id="@request.Id">
+                <div class="form-group"><label for="return-note">@t["returnsdesk.admin.note"]</label><textarea id="return-note" name="note" rows="3" maxlength="1000" dir="auto" aria-describedby="return-note-help"></textarea><p class="field-help" id="return-note-help">@t["returnsdesk.admin.noteHelp"]</p></div>
+                @if (next.Contains(ReturnState.Refunded))
+                {
+                    if (Model.CoversOrder)
+                    {
+                        <label class="check"><input type="checkbox" name="refundOrder" value="true" checked /> @t["returnsdesk.admin.refundOrder"]</label>
+                    }
+                    else
+                    {
+                        <p class="help">@t["returnsdesk.admin.partHelp"]</p>
+                    }
+                }
+                <div class="form-actions">
+                    @foreach (var state in next)
+                    {
+                        <button type="submit" name="next" value="@state" class="btn @(state == ReturnState.Rejected ? "" : "btn-primary")">@t["returnsdesk.do." + state]</button>
+                    }
+                </div>
+            </form>
+        </section>
+    }
+}
+else
+{
+    <nav class="tabs" aria-label="@t["returnsdesk.menu"]">
+        @foreach (var (key, count) in Model.Tabs)
+        {
+            <a class="tab" href="/admin/shop/returns@(key == "all" ? "?show=all" : "")" aria-current="@(Model.Show == key ? "page" : null)">@t["returnsdesk.admin." + key] (@t.Number(count))</a>
+        }
+    </nav>
+    if (Model.Rows.Count == 0)
+    {
+        <div class="empty"><p>@t["returnsdesk.admin.empty"]</p></div>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><tr><th scope="col">@t["returnsdesk.admin.order"]</th><th scope="col">@t["returnsdesk.admin.customer"]</th><th scope="col">@t["returnsdesk.form.reason"]</th><th scope="col">@t["returnsdesk.admin.status"]</th><th scope="col">@t["returnsdesk.admin.asked"]</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td class="cell-title"><a href="/admin/shop/returns?id=@row.Id"><strong><bdi>@row.OrderNumber</bdi></strong></a></td>
+                            <td data-label="@t["returnsdesk.admin.customer"]"><bdi>@row.CustomerName</bdi></td>
+                            <td data-label="@t["returnsdesk.form.reason"]"><bdi>@row.Reason</bdi></td>
+                            <td data-label="@t["returnsdesk.admin.status"]"><span class="badge @ReturnService.BadgeOf(row.State)">@t["returnsdesk.state." + row.State]</span></td>
+                            <td data-label="@t["returnsdesk.admin.asked"]" class="cell-muted">@t.Date(row.CreatedAt, "g")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

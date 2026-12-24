@@ -66,7 +66,7 @@
       "label": "Coupon code", "apply": "Apply", "invalid": "That coupon code is not valid.", "expired": "That coupon has expired.",
       "usedUp": "That coupon has been used up.", "minimum": "Your order is below this coupon's minimum."
     },
-    "totals": { "subtotal": "Subtotal", "discount": "Discount", "shipping": "Shipping", "tax": "Tax", "total": "Total", "estimate": "Estimated total", "credit": "Paid from balance", "due": "Left to pay", "rest": "Other payment" },
+    "totals": { "subtotal": "Subtotal", "discount": "Discount", "shipping": "Shipping", "tax": "Tax", "fee": "Payment fee", "total": "Total", "estimate": "Estimated total", "credit": "Paid from balance", "due": "Left to pay", "rest": "Other payment" },
     "credit": {
       "title": "Balances and gift cards", "apply": "Use on this order", "used": "{amount} will be taken off this order.",
       "coversAll": "Your balance covers this order. No other payment is needed.", "changed": "A balance changed while you were ordering. Check the amounts and try again.",
@@ -160,8 +160,9 @@
       "failedHelp": "The payment didn't go through. Contact the shop if money was taken.",
       "placedOn": "Placed {date}", "progress": "Order progress", "items": "Items"
     },
-    "progress": { "Pending": "Placed", "Paid": "Paid", "Shipped": "Shipped", "Completed": "Delivered" },
+    "progress": { "Pending": "Placed", "Paid": "Paid", "Confirmed": "Confirmed","Shipped": "Shipped", "Completed": "Delivered" },
     "next": {
+      "Placed": "We have your order and will start preparing it soon. You pay when it arrives.",
       "Pending": "We are waiting for your payment. If you closed the payment page, you can place the order again from your cart.",
       "Paid": "Thank you! Your payment was received and we are preparing your order.",
       "Processing": "We are preparing your order.",
@@ -172,7 +173,7 @@
       "Failed": "The payment didn't go through. Contact the shop if money was taken, or try again from your cart."
     },
     "status": {
-      "Pending": "Waiting for payment", "Paid": "Paid", "Processing": "Processing", "Shipped": "Shipped",
+      "Placed": "Placed, pay on delivery", "Pending": "Waiting for payment", "Paid": "Paid", "Processing": "Processing", "Shipped": "Shipped",
       "Completed": "Completed", "Cancelled": "Cancelled", "Refunded": "Refunded", "Failed": "Payment failed"
     },
     "dashboard": {

@@ -40,7 +40,14 @@ namespace DigiShop.Extensions
 
     public interface IOrderSection
     {
+        bool OnTop => false;
         Task<string> HtmlAsync(ShopOrder order, IReadOnlyList<ShopOrderItem> items);
+        Task<string> PageHtmlAsync(Microsoft.AspNetCore.Http.HttpContext http, ShopOrder order, IReadOnlyList<ShopOrderItem> items) => HtmlAsync(order, items);
+    }
+
+    public interface IOrderMailSection
+    {
+        Task<string> MailHtmlAsync(ShopOrder order, OrderStatus status);
     }
 
     public interface IProductEditorSection

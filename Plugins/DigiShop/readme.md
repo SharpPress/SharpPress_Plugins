@@ -58,7 +58,9 @@ public class MyGateway : IPaymentGateway
 
 - `StartAsync` gets the order number, amount, currency, customer, a `ReturnUrl` for the shopper and a `NotifyUrl` for server-to-server calls. Return `PaymentStart.Redirect(url)` to send the shopper to the provider, or `PaymentStart.Done(result)` when no redirect is needed (for example cash on delivery).
 - `CompleteAsync` is called when the shopper comes back to `ReturnUrl` or the provider calls `NotifyUrl`. `callback.Values` holds the query and form values, and `callback.Amount` is the order total from the database. Always verify the provider's answer (signature or a call to its API) before returning `PaymentResult.Paid`.
-- `IsAvailable(request)` can hide the gateway, for example for an unsupported currency.
+- `IsAvailable(request)` can hide the gateway, for example for an unsupported currency. At checkout only `Amount` and `Currency` are filled in.
+- `Offer(terms)` (DigiShop 2.9.6) sets conditions for one order. `terms` has the order total, the amount due, the currency and whether every product is shipped. Return a `PaymentOffer` with a `Fee`, which gets its own line in the total, or `Available: false` with a `Note` that tells the customer why. Without a note, the gateway is hidden.
+- `WaitsForShop` marks a gateway that a person confirms later, such as a bank transfer. `PaidOnDelivery` marks one that is paid at the door, and changes how a new order is described to the customer.
 - Other plugins can use `context.Plugins.Get<IShop>()` to read orders, mark them paid or change their status, and can listen to `OrderPlacedEvent`, `OrderPaidEvent` and `OrderStatusChangedEvent`.
 
 `Plugins/DigiShopTestGateway` is a complete example.
@@ -69,7 +71,8 @@ Other plugins can change what checkout asks and add to the order page. The types
 
 - **Checkout fields:** provide an `ICheckoutFieldSource` with `context.Plugins.Provide<ICheckoutFieldSource>(source)`. `Mode("email" | "phone" | "notes")` returns `Required`, `Optional`, `Hidden`, or `null` to keep the default. `Fields` lists extra fields (`CheckoutField`: key, label, type `text`, `number`, `email`, `tel` or `select`, required, longest answer, pattern, help, choices). DigiShop shows them, checks them, and saves the answers on the order. The Custom Checkout Fields plugin is built on this.
 - **Reading answers:** `IShop.OrderFieldsAsync(orderNumber)` returns the answers by key, for example to give a game rank to the `username` typed at checkout when `OrderPaidEvent` arrives. `OrderStatusChangedEvent` fires whenever an order's status changes.
-- **Order page sections:** provide an `IOrderSection`. Its `HtmlAsync(order, items)` HTML is added under the items on the customer's order page. FileStore uses it for download links.
+- **Order page sections:** provide an `IOrderSection`. Its `HtmlAsync(order, items)` HTML is added under the items on the customer's order page. FileStore uses it for download links. For a form, implement `PageHtmlAsync(http, order, items)` instead, which also gets the request. Set `OnTop` to show the section above the items.
+- **Order emails:** provide an `IOrderMailSection`. Its `MailHtmlAsync(order, status)` HTML is added to the emails customers get when an order is placed or changes status. `IShop.MailCustomerAsync` and `MailOwnerAsync` send a separate email in the same look, and respect the shop's email settings.
 - **Products:** `IShop.ProductsAsync()` lists products, and `IShop.SetShippingAsync(productId, requiresShipping)` changes whether a product needs shipping.
 
 Themes that replace the checkout page get `extraFields`, `emailMode`, `phoneMode`, `notesMode` and `sections` (HTML from other plugins, to print inside the form) in the page data. Extra inputs are named `f-<key>`. The order page data has `fields`.
@@ -140,11 +143,11 @@ The product page adds `buySections` and `detailSections` (HTML from other plugin
 | `shop/category`, `shop/search`, `shop/all`, `shop/list` | `kind`, `title`, `description`, `category`, `categoryUrl`, `search`, `products`, `total`, `page`, `pages`, `pager`, `prevUrl`, `nextUrl`, `categories`, `subcategories`, `facets` (list: `key`, `name`, `param`, `values` with `value`, `count`, `selected`, `url`), `sorts` (list: `name`, `label`, `selected`, `url`), `active`, `filtered`, `clearUrl`, `path`, `min`, `max`, `onSaleOnly`, `inStockOnly`, `priceFloor`, `priceCeiling`, `keep` |
 | `shop/product` | the product above |
 | `shop/cart` | `lines` (list: `key`, `name`, `option`, `fullName`, `url`, `image`, `price`, `quantity`, `quantityField`, `max`, `total`), `coupon`, `count`, totals, `updateUrl`, `checkoutUrl` |
-| `shop/checkout` | `lines`, `shippingMethods` (list: `id`, `name`, `cost`, `selected`), `gateways` (list: `id`, `name`, `description`, `selected`), `name`, `values`, `problem`, `errorField`, `needsShipping`, `blocked`, totals, `placeUrl`, `fields` |
-| `shop/order` | `number`, `status`, `statusText`, `nextText`, `failed`, `paymentMessage`, `customer`, `email`, `address`, `city`, `placed`, `progress`, `items` (list: `name`, `quantity`, `price`, `total`), totals |
+| `shop/checkout` | `lines`, `shippingMethods` (list: `id`, `name`, `cost`, `selected`), `gateways` (list: `id`, `name`, `description`, `fee`, `note`, `selected`), `name`, `values`, `problem`, `errorField`, `needsShipping`, `blocked`, totals, `placeUrl`, `fields` |
+| `shop/order` | `number`, `status`, `statusText`, `nextText`, `failed`, `paymentMessage`, `customer`, `email`, `address`, `city`, `placed`, `progress`, `items` (list: `name`, `quantity`, `price`, `total`), `topSections` and `sections` (HTML from other plugins), totals |
 | `shop/notfound` | `title`, `products` |
 
-Categories (`categories`, `subcategories`) are a tree of `id`, `name`, `slug`, `url`, `image`, `description`, `count`, `current` and `children`. Totals are `subtotal`, `discount`, `hasDiscount`, `shipping`, `tax`, `hasTax`, `total` and `couponProblem`. Prices and totals are already formatted in the shop's currency and the visitor's language.
+Categories (`categories`, `subcategories`) are a tree of `id`, `name`, `slug`, `url`, `image`, `description`, `count`, `current` and `children`. Totals are `subtotal`, `discount`, `hasDiscount`, `shipping`, `tax`, `hasTax`, `fee`, `hasFee`, `total` and `couponProblem`. Prices and totals are already formatted in the shop's currency and the visitor's language.
 
 In a template, read values with `Model.Text("name")`, `Model.Flag("onSale")` and `Model.Items("variants")`, and a list item's values with `ThemeView.Text(item, "name")`. Forms post to the given URLs with the same field names DigiShop's own forms use: `productId`, `variantId`, `quantity`, `qty-…` (the line's `quantityField`), `coupon`, and the checkout `fields`.
 

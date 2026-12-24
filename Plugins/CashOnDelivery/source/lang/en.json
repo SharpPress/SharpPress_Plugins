@@ -1,0 +1,29 @@
+{
+  "cashondelivery": {
+    "description": "Let DigiShop customers pay when the order arrives, with an optional fee and limits on the order amount.",
+    "name": "Pay on delivery",
+    "help": "Pay by cash or card when your order arrives.",
+    "limit": {
+      "shipped": "Only for orders where every product is shipped.",
+      "minimum": "For orders of {amount} or more.",
+      "maximum": "For orders up to {amount}."
+    },
+    "order": { "pay": "Pay {amount} when your order arrives." },
+    "admin": {
+      "collect": "Collect {amount} on delivery.",
+      "steps": "Set the order to Processing once you confirm it, then Shipped, and to Completed when the money is received."
+    },
+    "settings": {
+      "title": "Cash On Delivery",
+      "fee": "Fixed fee",
+      "feeHelp": "Added to the order when the customer picks this method. 0 means no fee.",
+      "percent": "Percent fee",
+      "percentHelp": "A share of the amount due, added on top of the fixed fee.",
+      "minimum": "Smallest order",
+      "maximum": "Largest order",
+      "limitHelp": "Compared with the order total, before the fee. 0 means no limit.",
+      "note": "Note for the customer",
+      "noteHelp": "Shown on the order page and in emails, for example: please have the exact amount ready."
+    }
+  }
+}

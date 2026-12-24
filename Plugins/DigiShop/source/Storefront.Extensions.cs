@@ -92,6 +92,10 @@ namespace DigiShop
 
         public string AntiforgeryField(HttpContext http) => Field(http);
 
-        public Task<bool> ValidateAsync(HttpContext http) => ValidAsync(http);
+        public Task<bool> ValidateAsync(HttpContext http)
+        {
+            _shop.RememberSite(BaseUrl(http));
+            return ValidAsync(http);
+        }
     }
 }

@@ -85,6 +85,7 @@ namespace DigiShop
             {
                 Row("digishop.totals.shipping", totals.Shipping);
                 Row("digishop.totals.tax", totals.Tax, totals.Tax > 0);
+                Row("digishop.totals.fee", totals.Fee, totals.Fee > 0);
             }
             rows.Append($"<tr class=\"shop-total\"><th scope=\"row\">{E(T[estimate ? "digishop.totals.estimate" : "digishop.totals.total"])}</th><td>{E(_shop.FormatMoney(estimate ? totals.Subtotal - totals.Discount : totals.Total))}</td></tr>");
             if (credits is { Count: > 0 })
@@ -104,6 +105,8 @@ namespace DigiShop
             ["shipping"] = _shop.FormatMoney(totals.Shipping),
             ["tax"] = _shop.FormatMoney(totals.Tax),
             ["hasTax"] = totals.Tax > 0,
+            ["fee"] = _shop.FormatMoney(totals.Fee),
+            ["hasFee"] = totals.Fee > 0,
             ["total"] = _shop.FormatMoney(totals.Total),
             ["couponProblem"] = totals.CouponProblem == null ? string.Empty : T[totals.CouponProblem]
         };

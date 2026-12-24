@@ -26,7 +26,36 @@ namespace DigiShop.Tests
         public Task<ShopOrder?> FindOrderAsync(string number) => Task.FromResult(Orders.GetValueOrDefault(number));
         public Task<IReadOnlyList<ShopOrderItem>> OrderItemsAsync(int orderId) => Task.FromResult<IReadOnlyList<ShopOrderItem>>(Items.Where(item => item.OrderId == orderId).ToList());
         public Task<IReadOnlyList<ShopOrderCredit>> OrderCreditsAsync(string orderNumber) => Task.FromResult<IReadOnlyList<ShopOrderCredit>>(Credits.Where(credit => credit.OrderNumber == orderNumber).ToList());
-        public Task<bool> ApplyPaymentAsync(string orderNumber, string gatewayId, PaymentResult result) => Task.FromResult(true);
+        public List<(string Number, string Subject, string Html)> CustomerMails { get; } = new();
+        public List<(string Number, string Subject, string Html)> OwnerMails { get; } = new();
+        public List<(string Number, PaymentResult Result)> Payments { get; } = new();
+        public HashSet<OrderStatus> MailedStatuses { get; } = new();
+        public bool MailsCustomerOn(OrderStatus status) => MailedStatuses.Contains(status);
+
+        public Task<bool> MailCustomerAsync(string orderNumber, string subject, string html)
+        {
+            CustomerMails.Add((orderNumber, subject, html));
+            return Task.FromResult(true);
+        }
+
+        public Task<bool> MailOwnerAsync(string orderNumber, string subject, string html)
+        {
+            OwnerMails.Add((orderNumber, subject, html));
+            return Task.FromResult(true);
+        }
+
+        public Task<bool> ApplyPaymentAsync(string orderNumber, string gatewayId, PaymentResult result)
+        {
+            Payments.Add((orderNumber, result));
+            if (Orders.TryGetValue(orderNumber, out var order) && result.Status != PaymentStatus.Pending)
+            {
+                order.Status = result.Status == PaymentStatus.Paid ? OrderStatus.Paid : OrderStatus.Failed;
+                order.PaidAt = result.Status == PaymentStatus.Paid ? DateTime.UtcNow : null;
+            }
+
+            return Task.FromResult(true);
+        }
+
         public Task<IReadOnlyList<Product>> ProductsAsync() => Task.FromResult<IReadOnlyList<Product>>(Catalog);
 
         public Task<bool> SetStatusAsync(string orderNumber, OrderStatus status)

@@ -26,6 +26,7 @@ namespace DigiShop.Pages
             if (!await IsAdminAsync())
                 return RedirectToPage("/Login");
 
+            Shop.RememberSite(DigiShopPlugin.Context!.Pages.SiteUrl(HttpContext));
             if (!string.IsNullOrEmpty(number))
             {
                 Order = await Shop.FindOrderAsync(number);

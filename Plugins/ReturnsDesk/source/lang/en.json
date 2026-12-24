@@ -1,0 +1,88 @@
+{
+  "returnsdesk": {
+    "description": "Customers ask to return products from their DigiShop order page, and you approve, reject and follow each return.",
+    "menu": "Returns",
+    "title": "Returns",
+    "reason": {
+      "damaged": "Arrived damaged",
+      "wrong": "Wrong product was sent",
+      "different": "Not as described",
+      "size": "Wrong size or fit",
+      "changed": "I changed my mind"
+    },
+    "state": {
+      "Requested": "Return requested",
+      "Approved": "Return approved",
+      "Received": "Products received",
+      "Refunded": "Refunded",
+      "Rejected": "Return rejected",
+      "Cancelled": "Request cancelled"
+    },
+    "next": {
+      "Requested": "We will check your request and let you know.",
+      "Approved": "Your return was approved. Please send the products back to us.",
+      "Received": "We received the products and are preparing your refund.",
+      "Refunded": "Your refund was made.",
+      "Rejected": "We could not accept this return.",
+      "Cancelled": "You cancelled this request."
+    },
+    "form": {
+      "open": "Return a product",
+      "until": "You can ask for a return until {date}.",
+      "keep": "Keep",
+      "count": "Return {count}",
+      "reason": "Reason",
+      "comment": "Details (optional)",
+      "send": "Request return",
+      "cancel": "Cancel request"
+    },
+    "result": {
+      "sent": "Your return request was sent.",
+      "cancelled": "Your return request was cancelled.",
+      "nothing": "Choose at least one product to return.",
+      "noReason": "Choose a reason.",
+      "tooMany": "That is more than can still be returned.",
+      "closed": "This order can no longer be returned.",
+      "missing": "This request can no longer be cancelled."
+    },
+    "account": { "empty": "You have no returns. To return a product, open its order.", "order": "Order {number}" },
+    "mail": {
+      "owner": { "subject": "Return requested for order {number}", "body": "A customer wants to return products from order {number}." },
+      "customer": { "subject": "{state}: order {number}" }
+    },
+    "do": { "Approved": "Approve return", "Received": "Products received", "Refunded": "Mark as refunded", "Rejected": "Reject" },
+    "admin": {
+      "open": "Open",
+      "all": "All",
+      "empty": "No returns here.",
+      "order": "Order",
+      "customer": "Customer",
+      "status": "Status",
+      "asked": "Requested",
+      "product": "Product",
+      "quantity": "Quantity",
+      "worth": "Paid for it",
+      "total": "The customer paid {amount} for these products, after coupons and before shipping and tax.",
+      "move": "Next step",
+      "note": "Note to the customer",
+      "noteHelp": "Optional. Sent by email and shown on the order page.",
+      "refundOrder": "Also mark the whole order as refunded. Stock and used balances come back.",
+      "partHelp": "Only part of the order is returned, so the order keeps its status. Send the money yourself and put the stock back under Products.",
+      "saved": "Return updated.",
+      "problem": {
+        "missing": "This return already moved on. Check its status.",
+        "taken": "These products are already part of another return.",
+        "refund": "The order could not be marked as refunded, so the return was not changed."
+      }
+    },
+    "settings": {
+      "title": "Returns Desk",
+      "days": "Days to ask for a return",
+      "daysHelp": "Counted from the day the order was shipped, and again from the day it was completed. 0 means no limit.",
+      "reasons": "Reasons",
+      "reasonsHelp": "One per line. Leave empty for the built-in reasons.",
+      "instructions": "How to send products back",
+      "instructionsHelp": "For example your return address. Shown and emailed when you approve a return."
+    }
+  }
+}

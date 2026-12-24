@@ -63,7 +63,7 @@ namespace DigiShop
             {
                 body.Append("<ul class=\"shop-account-list\">");
                 foreach (var order in orders)
-                    body.Append($"<li class=\"shop-account-row\"><div><a href=\"{E(OrderLinkUrl(http, order))}\">{E(T.Get("digishop.account.order", new { number = order.Number }))}</a><p class=\"shop-help\">{E(T["digishop.account.date"])}: {E(T.Date(order.CreatedAt, "g"))}</p></div><span class=\"shop-status shop-status-{order.Status.ToString().ToLowerInvariant()}\">{E(T["digishop.status." + order.Status])}</span><strong>{E(_shop.FormatMoney(order.Total))}</strong></li>");
+                    body.Append($"<li class=\"shop-account-row\"><div><a href=\"{E(OrderLinkUrl(http, order))}\">{E(T.Get("digishop.account.order", new { number = order.Number }))}</a><p class=\"shop-help\">{E(T["digishop.account.date"])}: {E(T.Date(order.CreatedAt, "g"))}</p></div><span class=\"shop-status shop-status-{order.Status.ToString().ToLowerInvariant()}\">{E(_shop.StatusText(order))}</span><strong>{E(_shop.FormatMoney(order.Total))}</strong></li>");
                 body.Append("</ul>");
             }
 
@@ -74,7 +74,7 @@ namespace DigiShop
                     ["number"] = order.Number,
                     ["date"] = T.Date(order.CreatedAt, "g"),
                     ["status"] = order.Status.ToString(),
-                    ["statusLabel"] = T["digishop.status." + order.Status],
+                    ["statusLabel"] = _shop.StatusText(order),
                     ["total"] = _shop.FormatMoney(order.Total),
                     ["url"] = OrderLinkUrl(http, order)
                 })
@@ -98,7 +98,7 @@ namespace DigiShop
                 return;
             }
 
-            var (title, body, data) = await OrderViewAsync(order);
+            var (title, body, data) = await OrderViewAsync(http, order);
             await RenderAccountAsync(http, new[] { "account-order", "account", "list" }, "orders", title, body, data, AccountCrumbs(http, new PageLink(title, string.Empty)));
         }
 

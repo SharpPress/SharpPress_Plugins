@@ -6,10 +6,16 @@ namespace DigiShop.Payments
         string Name { get; }
         string Description { get; }
         bool IsAvailable(PaymentRequest request) => true;
+        PaymentOffer Offer(PaymentTerms terms) => new();
         bool WaitsForShop => false;
+        bool PaidOnDelivery => false;
         Task<PaymentStart> StartAsync(PaymentRequest request, CancellationToken cancellationToken);
         Task<PaymentResult> CompleteAsync(PaymentCallback callback, CancellationToken cancellationToken);
     }
+
+    public sealed record PaymentTerms(decimal Total, decimal Due, string Currency, bool AllShipped);
+
+    public sealed record PaymentOffer(bool Available = true, decimal Fee = 0m, string Note = "");
 
     public sealed record PaymentRequest(
         string OrderNumber,
@@ -70,6 +76,9 @@ namespace DigiShop.Payments
         Task<DigiShop.Extensions.CartSnapshot?> FindCartAsync(string token) => Task.FromResult<DigiShop.Extensions.CartSnapshot?>(null);
         Task<IReadOnlyList<DigiShop.Extensions.ShopOrderCredit>> OrderCreditsAsync(string orderNumber)
             => Task.FromResult<IReadOnlyList<DigiShop.Extensions.ShopOrderCredit>>(Array.Empty<DigiShop.Extensions.ShopOrderCredit>());
+        bool MailsCustomerOn(OrderStatus status) => false;
+        Task<bool> MailCustomerAsync(string orderNumber, string subject, string html) => Task.FromResult(false);
+        Task<bool> MailOwnerAsync(string orderNumber, string subject, string html) => Task.FromResult(false);
         Task<bool> OpenCartAsync(Microsoft.AspNetCore.Http.HttpContext http, string token, string couponCode = "") => Task.FromResult(false);
     }
 }

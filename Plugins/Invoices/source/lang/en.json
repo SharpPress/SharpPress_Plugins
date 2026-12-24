@@ -17,6 +17,7 @@
     "discount": "Discount",
     "shipping": "Shipping",
     "tax": "Tax",
+    "fee": "Payment fee",
     "total": "Total",
     "paid": "Paid by other means",
     "print": "Print or save as PDF",

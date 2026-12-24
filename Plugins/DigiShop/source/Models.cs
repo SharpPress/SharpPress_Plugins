@@ -108,6 +108,7 @@ namespace DigiShop
         public decimal Discount { get; set; }
         public decimal Shipping { get; set; }
         public decimal Tax { get; set; }
+        public decimal Fee { get; set; }
         public decimal Total { get; set; }
         public decimal Credit { get; set; }
         [StringLength(50)] public string CouponCode { get; set; } = string.Empty;

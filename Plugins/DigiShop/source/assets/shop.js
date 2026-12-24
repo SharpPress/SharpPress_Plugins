@@ -32,6 +32,27 @@
         });
     });
 
+    let checkoutTurn = 0;
+    document.addEventListener("change", async event => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || !["shippingMethodId", "gatewayId"].includes(input.name) || !input.form?.matches(".shop-checkout")) return;
+        const turn = ++checkoutTurn;
+        const data = new FormData(input.form);
+        data.set("applyCredit", "1");
+        try {
+            const response = await fetch(input.form.getAttribute("action"), { method: "POST", body: data, credentials: "same-origin" });
+            if (!response.ok || turn !== checkoutTurn) return;
+            const fresh = new DOMParser().parseFromString(await response.text(), "text/html");
+            [".shop-summary", ".shop-place", input.name === "shippingMethodId" ? "#shop-gatewayId" : ""].filter(Boolean).forEach(selector => {
+                const current = document.querySelector(selector);
+                const next = fresh.querySelector(selector);
+                if (current && next) current.replaceWith(document.importNode(next, true));
+            });
+        } catch {
+            return;
+        }
+    });
+
     const pad = value => String(value).padStart(2, "0");
 
     const page = () => {

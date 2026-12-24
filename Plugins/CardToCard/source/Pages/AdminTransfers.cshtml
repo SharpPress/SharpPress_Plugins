@@ -1,0 +1,88 @@
+@page "/admin/shop/card-transfers"
+@model CardToCard.Pages.AdminTransfersModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["cardtocard.menu"];
+}
+
+<header class="page-header">
+    <h1>@t["cardtocard.menu"]</h1>
+</header>
+
+@if (Model.CardIsWrong)
+{
+    <p class="alert alert-warning" role="alert">@t["cardtocard.admin.badCard"]</p>
+}
+
+<nav class="tabs" aria-label="@t["cardtocard.menu"]">
+    <a class="tab" href="/admin/shop/card-transfers" aria-current="@(Model.All ? null : "page")">@t.Get("cardtocard.admin.waiting", new { count = t.Number(Model.Waiting) })</a>
+    <a class="tab" href="/admin/shop/card-transfers?show=all" aria-current="@(Model.All && Model.Order.Length == 0 ? "page" : null)">@t["cardtocard.admin.all"]</a>
+    @if (Model.Order.Length > 0)
+    {
+        <a class="tab" href="/admin/shop/card-transfers?order=@Uri.EscapeDataString(Model.Order)" aria-current="page"><bdi>@Model.Order</bdi></a>
+    }
+</nav>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="empty"><p>@t["cardtocard.admin.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["cardtocard.admin.order"]</th>
+                    <th scope="col">@t["cardtocard.form.receipt"]</th>
+                    <th scope="col">@t["cardtocard.admin.amount"]</th>
+                    <th scope="col">@t["cardtocard.admin.payer"]</th>
+                    <th scope="col">@t["cardtocard.admin.status"]</th>
+                    <th scope="col">@t["cardtocard.admin.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td class="cell-title"><a href="/admin/shop/orders?number=@Uri.EscapeDataString(row.OrderNumber)"><bdi>@row.OrderNumber</bdi></a><br /><small class="cell-muted">@t.Date(row.SentAt, "g")</small></td>
+                        <td data-label="@t["cardtocard.form.receipt"]"><a href="/admin/shop/card-receipt/@row.Id" target="_blank" rel="noopener" hx-boost="false"><img src="/admin/shop/card-receipt/@row.Id" alt="@t["cardtocard.admin.open"]" width="72" height="96" loading="lazy" style="object-fit:cover;border-radius:6px" /></a></td>
+                        <td data-label="@t["cardtocard.admin.amount"]"><strong>@Model.Transfers.Money(row.Amount, row.Currency)</strong></td>
+                        <td data-label="@t["cardtocard.admin.payer"]">
+                            @if (row.PayerCard.Length > 0)
+                            {
+                                <span dir="ltr">•••• @row.PayerCard</span><br />
+                            }
+                            <bdi>@row.Reference</bdi>
+                        </td>
+                        <td data-label="@t["cardtocard.admin.status"]"><span class="badge @TransferService.BadgeOf(row.State)">@t["cardtocard.state." + row.State]</span>
+                            @if (row.Note.Length > 0)
+                            {
+                                <br /><small dir="auto">@row.Note</small>
+                            }
+                        </td>
+                        <td data-label="@t["cardtocard.admin.actions"]">
+                            @if (row.State != TransferState.Approved)
+                            {
+                                <form method="post" asp-page-handler="Approve" asp-route-id="@row.Id"><input type="hidden" name="order" value="@Model.Order" /><button type="submit" class="btn btn-primary btn-sm" data-confirm="@t["cardtocard.admin.confirmApprove"]">@t["cardtocard.admin.approve"]</button></form>
+                            }
+                            @if (row.State == TransferState.Waiting)
+                            {
+                                <details>
+                                    <summary>@t["cardtocard.admin.reject"]</summary>
+                                    <form method="post" asp-page-handler="Reject" asp-route-id="@row.Id" class="form-group">
+                                        <input type="hidden" name="order" value="@Model.Order" />
+                                        <label for="note-@row.Id">@t["cardtocard.admin.reason"]</label>
+                                        <input id="note-@row.Id" name="note" maxlength="500" dir="auto" />
+                                        <button type="submit" class="btn btn-sm">@t["cardtocard.admin.reject"]</button>
+                                    </form>
+                                </details>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

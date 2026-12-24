@@ -347,9 +347,6 @@ namespace DigiShop
                 if (plan.Problem is { } creditProblem)
                     return (null, CreditProblemPrefix + creditProblem.Id);
 
-                if (!plan.CoversAll && Gateways().All(gateway => gateway.Id != form.GatewayId))
-                    return (null, "digishop.checkout.gatewayRequired");
-
                 var methods = view.NeedsShipping ? await ShippingMethodsAsync() : Array.Empty<ShippingMethod>();
                 var method = methods.FirstOrDefault(item => item.Id == form.ShippingMethodId);
                 if (view.NeedsShipping && method == null)
@@ -362,6 +359,14 @@ namespace DigiShop
                 }
 
                 var totals = await TotalsAsync(view, method?.Id ?? 0);
+                if (!plan.CoversAll)
+                {
+                    var choice = GatewayChoices(Terms(view, totals.Total, plan.Due, Currency)).FirstOrDefault(choice => choice.Offer.Available && choice.Gateway.Id == form.GatewayId);
+                    if (choice == null)
+                        return (null, "digishop.checkout.gatewayRequired");
+                    totals = totals.WithFee(choice.Offer.Fee);
+                }
+
                 var order = new ShopOrder
                 {
                     Number = DateTime.UtcNow.ToString("yyMMdd", CultureInfo.InvariantCulture) + "-" + NewToken(3).ToUpperInvariant(),
@@ -380,6 +385,7 @@ namespace DigiShop
                     Discount = totals.Discount,
                     Shipping = totals.Shipping,
                     Tax = totals.Tax,
+                    Fee = totals.Fee,
                     Total = totals.Total,
                     Credit = plan.Used,
                     CouponCode = totals.CouponProblem == null ? view.CouponCode : string.Empty,
@@ -570,7 +576,7 @@ namespace DigiShop
                 order.StockReserved = true;
             }
 
-            if (status == OrderStatus.Paid && order.PaidAt == null)
+            if (status is OrderStatus.Paid or OrderStatus.Completed && order.PaidAt == null)
                 order.PaidAt = DateTime.UtcNow;
             var changed = order.Status != status;
             order.Status = status;
@@ -603,13 +609,13 @@ namespace DigiShop
         }
 
         private async Task MailStatusAsync(ShopOrder order, OrderStatus status)
-            => await Mailer().CustomerAsync(order, await OrderItemsAsync(order.Id), status);
+            => await Mailer().CustomerAsync(order, await OrderItemsAsync(order.Id), status, await MailSectionsAsync(order, status), StatusText(order));
 
         public async Task MailPlacedAsync(ShopOrder order)
         {
             var items = await OrderItemsAsync(order.Id);
             var mail = Mailer();
-            await mail.CustomerAsync(order, items, OrderStatus.Pending);
+            await mail.CustomerAsync(order, items, OrderStatus.Pending, await MailSectionsAsync(order, OrderStatus.Pending), StatusText(order));
             await mail.OwnerAsync(order, items);
         }
 

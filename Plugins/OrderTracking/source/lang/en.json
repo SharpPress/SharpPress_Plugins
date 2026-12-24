@@ -1,0 +1,32 @@
+{
+  "ordertracking": {
+    "description": "Add a carrier and tracking code to DigiShop orders. Customers see it on the order page and by email.",
+    "carrier": { "post": "Iran Post", "tipax": "Tipax", "mahex": "Mahex", "dhl": "DHL", "ups": "UPS", "fedex": "FedEx", "usps": "USPS" },
+    "order": { "title": "Shipment tracking", "track": "Track" },
+    "mail": { "subject": "Tracking code for order {number}" },
+    "admin": {
+      "carrier": "Carrier",
+      "code": "Tracking code",
+      "shipped": "Mark the order as shipped",
+      "email": "Email the code to the customer",
+      "add": "Add tracking code",
+      "remove": "Remove",
+      "confirm": "Remove this tracking code?"
+    },
+    "result": {
+      "added": "Tracking code added. No email was sent.",
+      "sent": "Tracking code added and emailed to the customer.",
+      "removed": "Tracking code removed.",
+      "noCode": "Enter a tracking code of up to 80 characters.",
+      "noCarrier": "Enter the carrier's name.",
+      "tooMany": "This order already has the most tracking codes it can hold.",
+      "missing": "The order or tracking code was not found.",
+      "notShipped": "The code was added, but the order could not be marked as shipped."
+    },
+    "settings": {
+      "title": "Order Tracking",
+      "carriers": "Carriers",
+      "carriersHelp": "One per line: Name | https://example.com/track?id={code}. The address is optional, and {code} is replaced with the tracking code. Leave empty for the built-in list: Iran Post, Tipax, Mahex, DHL, UPS, FedEx and USPS."
+    }
+  }
+}

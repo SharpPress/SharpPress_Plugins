@@ -217,6 +217,8 @@ namespace Invoices
                 Row(_t["invoices.shipping"], Money(order.Shipping));
             if (order.Tax > 0)
                 Row(_t["invoices.tax"], Money(order.Tax));
+            if (order.Fee > 0)
+                Row(_t["invoices.fee"], Money(order.Fee));
             Row(_t["invoices.total"], Money(order.Total), true);
             if (order.Credit > 0)
             {

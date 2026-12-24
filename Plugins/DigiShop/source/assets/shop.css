@@ -1637,6 +1637,40 @@
     box-shadow: inset 0 0 0 1px var(--shop-accent);
 }
 
+.shop-choice.is-empty {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.shop-panel {
+    display: grid;
+    gap: 12px;
+    margin-block: 18px;
+    padding: 18px;
+    background: var(--shop-surface);
+    border: 1px solid var(--shop-border);
+    border-radius: var(--shop-radius);
+}
+
+.shop-panel form {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.shop-panel summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.shop-copy {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    user-select: all;
+    overflow-wrap: anywhere;
+}
+
 .shop-choice input {
     accent-color: var(--shop-accent);
 }
