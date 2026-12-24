@@ -1,0 +1,75 @@
+@page "/admin/shop/wallets"
+@model Wallet.Pages.AdminWalletsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["wallet.menu"];
+}
+
+<header class="page-header">
+    <h1>@t["wallet.menu"]</h1>
+    @if (Model.Account.Length > 0)
+    {
+        <a class="btn" href="/admin/shop/wallets">@t["wallet.admin.all"]</a>
+    }
+</header>
+
+<p class="help">@t.Get("wallet.admin.help", new { amount = Model.Service.Money(Model.Total) })</p>
+
+<section class="card">
+    <h2>@t["wallet.admin.change"]</h2>
+    <form method="post" asp-page-handler="Adjust" class="form-grid">
+        <div class="form-group"><label for="wl-user">@t["wallet.admin.user"]</label><input id="wl-user" name="user" value="@Model.Account" required maxlength="50" dir="ltr" /></div>
+        <div class="form-group"><label for="wl-amount">@t["wallet.admin.amount"]</label><input id="wl-amount" name="amount" type="number" step="any" required /><p class="field-help">@t["wallet.admin.amountHelp"]</p></div>
+        <div class="form-group"><label for="wl-note">@t["wallet.admin.note"]</label><input id="wl-note" name="note" maxlength="300" dir="auto" /><p class="field-help">@t["wallet.admin.noteHelp"]</p></div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["wallet.admin.save"]</button></div>
+    </form>
+</section>
+
+@if (Model.Account.Length > 0)
+{
+    <h2><bdi>@Model.Account</bdi>: @Model.Service.Money(Model.Balance)</h2>
+    <div class="table-container">
+        <table class="table-stack">
+            <thead><tr><th scope="col">@t["wallet.admin.what"]</th><th scope="col">@t["wallet.admin.amount"]</th><th scope="col">@t["wallet.admin.order"]</th><th scope="col">@t["wallet.admin.note"]</th><th scope="col">@t["wallet.admin.when"]</th></tr></thead>
+            <tbody>
+                @foreach (var entry in Model.Entries)
+                {
+                    <tr>
+                        <td class="cell-title" data-label="@t["wallet.admin.what"]">@t[Wallet.WalletService.EntryText(entry)]</td>
+                        <td data-label="@t["wallet.admin.amount"]">@(entry.Amount < 0 ? "−" : "+") <bdi>@Model.Service.Money(Math.Abs(entry.Amount))</bdi></td>
+                        <td data-label="@t["wallet.admin.order"]">
+                            @if (entry.OrderNumber.Length > 0)
+                            {
+                                <a dir="ltr" href="/admin/shop/orders?number=@Wallet.WalletService.OrderOf(entry)">@Wallet.WalletService.OrderOf(entry)</a>
+                            }
+                        </td>
+                        <td data-label="@t["wallet.admin.note"]"><bdi>@entry.Note</bdi> <small class="muted">@entry.By</small></td>
+                        <td data-label="@t["wallet.admin.when"]">@t.Date(entry.CreatedAt, "g")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else if (Model.Balances.Count == 0)
+{
+    <div class="empty"><p>@t["wallet.admin.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead><tr><th scope="col">@t["wallet.admin.user"]</th><th scope="col">@t["wallet.admin.balance"]</th></tr></thead>
+            <tbody>
+                @foreach (var (account, balance) in Model.Balances)
+                {
+                    <tr>
+                        <td class="cell-title" data-label="@t["wallet.admin.user"]"><a dir="ltr" href="/admin/shop/wallets?user=@Uri.EscapeDataString(account)">@account</a></td>
+                        <td data-label="@t["wallet.admin.balance"]">@Model.Service.Money(balance)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

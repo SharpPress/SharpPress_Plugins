@@ -47,7 +47,7 @@
                 <dt>@t["digishop.checkout.address"]</dt><dd dir="auto">@order.Address، @order.City @order.Region @order.PostalCode</dd>
                 <dt>@t["digishop.checkout.shipping"]</dt><dd dir="auto">@order.ShippingMethod</dd>
             }
-            <dt>@t["digishop.checkout.payment"]</dt><dd dir="ltr">@order.GatewayId @(string.IsNullOrEmpty(order.TransactionId) ? "" : "· " + order.TransactionId)</dd>
+            <dt>@t["digishop.checkout.payment"]</dt><dd dir="ltr">@(order.GatewayId == ShopService.CreditGateway ? t["digishop.totals.credit"] : order.GatewayId) @(string.IsNullOrEmpty(order.TransactionId) ? "" : "· " + order.TransactionId)</dd>
             @if (!string.IsNullOrEmpty(order.CouponCode))
             {
                 <dt>@t["digishop.coupon.label"]</dt><dd dir="ltr">@order.CouponCode</dd>
@@ -57,6 +57,7 @@
                 <dt>@t["digishop.checkout.notes"]</dt><dd dir="auto">@order.Notes</dd>
             }
         </dl>
+        @Html.Raw(Model.Sections)
         </div>
 
         <div data-tab-panel="items" hidden="@(Model.ActiveTab != "items")">
@@ -88,6 +89,14 @@
             <dt>@t["digishop.totals.shipping"]</dt><dd>@Model.Shop.FormatMoney(order.Shipping)</dd>
             <dt>@t["digishop.totals.tax"]</dt><dd>@Model.Shop.FormatMoney(order.Tax)</dd>
             <dt>@t["digishop.totals.total"]</dt><dd><strong>@Model.Shop.FormatMoney(order.Total)</strong></dd>
+            @foreach (var credit in Model.Credits)
+            {
+                <dt dir="auto">@credit.Label</dt><dd>−@Model.Shop.FormatMoney(credit.Amount) @(credit.Taken ? "" : t["digishop.credit.returned"])</dd>
+            }
+            @if (order.Credit > 0)
+            {
+                <dt>@t["digishop.totals.rest"]</dt><dd><strong>@Model.Shop.FormatMoney(order.Due())</strong></dd>
+            }
         </dl>
         </div>
 

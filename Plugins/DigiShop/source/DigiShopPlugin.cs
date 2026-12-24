@@ -60,6 +60,15 @@ namespace DigiShop
                 await db.CreateIndexAsync<DigiShop.Extensions.ShopOrderField>(nameof(DigiShop.Extensions.ShopOrderField.OrderNumber));
             });
 
+            await db.MigrateAsync(7, async () =>
+            {
+                await db.CreateTableAsync<ShopOrder>();
+                await db.CreateTableAsync<DigiShop.Extensions.ShopOrderCredit>();
+                await db.CreateIndexAsync<DigiShop.Extensions.ShopOrderCredit>(nameof(DigiShop.Extensions.ShopOrderCredit.OrderNumber));
+                foreach (var order in await db.GetAllAsync<ShopOrder>())
+                    await db.SaveAsync(order);
+            });
+
             var shop = new ShopService(context);
             Shop = shop;
 
@@ -75,6 +84,7 @@ namespace DigiShop
 
             var storefront = new Storefront(context, shop);
             storefront.Map();
+            context.Scheduler.Every("digishop-credits", TimeSpan.FromMinutes(30), _ => shop.CheckCreditsAsync());
             context.Plugins.Provide<DigiShop.Extensions.IShopPages>(storefront);
 
             context.RegisterAdminMenuItem("digishop.menu.products", BagIcon, "/admin/shop/products", 10);

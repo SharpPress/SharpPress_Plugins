@@ -1,0 +1,76 @@
+@page "/admin/shop/points"
+@model LoyaltyPoints.Pages.AdminPointsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["loyaltypoints.title"];
+}
+
+<header class="page-header">
+    <h1>@t["loyaltypoints.title"]</h1>
+    @if (Model.Account.Length > 0)
+    {
+        <a class="btn" href="/admin/shop/points">@t["loyaltypoints.admin.all"]</a>
+    }
+</header>
+
+<p class="help">@t["loyaltypoints.admin.help"]</p>
+
+<section class="card">
+    <h2>@t["loyaltypoints.admin.change"]</h2>
+    <form method="post" asp-page-handler="Adjust" class="form-grid">
+        <div class="form-group"><label for="lp-user">@t["loyaltypoints.admin.user"]</label><input id="lp-user" name="user" value="@Model.Account" required maxlength="50" dir="ltr" /></div>
+        <div class="form-group"><label for="lp-points">@t["loyaltypoints.admin.points"]</label><input id="lp-points" name="points" type="number" step="1" required /><p class="field-help">@t["loyaltypoints.admin.pointsHelp"]</p></div>
+        <div class="form-group"><label for="lp-note">@t["loyaltypoints.admin.note"]</label><input id="lp-note" name="note" maxlength="300" dir="auto" /></div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["loyaltypoints.admin.save"]</button></div>
+    </form>
+</section>
+
+@if (Model.Account.Length > 0)
+{
+    <h2><bdi>@Model.Account</bdi>: @Model.Points.Count(Model.Balance)</h2>
+    <div class="table-container">
+        <table class="table-stack">
+            <thead><tr><th scope="col">@t["loyaltypoints.admin.what"]</th><th scope="col">@t["loyaltypoints.admin.points"]</th><th scope="col">@t["loyaltypoints.admin.order"]</th><th scope="col">@t["loyaltypoints.admin.note"]</th><th scope="col">@t["loyaltypoints.admin.when"]</th></tr></thead>
+            <tbody>
+                @foreach (var entry in Model.Entries)
+                {
+                    <tr>
+                        <td class="cell-title" data-label="@t["loyaltypoints.admin.what"]">@t[LoyaltyPoints.PointsService.EntryText(entry)]</td>
+                        <td data-label="@t["loyaltypoints.admin.points"]"><span dir="ltr">@Model.Points.Count(entry.Amount)</span></td>
+                        <td data-label="@t["loyaltypoints.admin.order"]">
+                            @if (entry.OrderNumber.Length > 0)
+                            {
+                                <a dir="ltr" href="/admin/shop/orders?number=@entry.OrderNumber">@entry.OrderNumber</a>
+                            }
+                        </td>
+                        <td data-label="@t["loyaltypoints.admin.note"]"><bdi>@entry.Note</bdi> <small class="muted">@entry.By</small></td>
+                        <td data-label="@t["loyaltypoints.admin.when"]">@t.Date(entry.CreatedAt, "g")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else if (Model.Balances.Count == 0)
+{
+    <div class="empty"><p>@t["loyaltypoints.admin.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead><tr><th scope="col">@t["loyaltypoints.admin.user"]</th><th scope="col">@t["loyaltypoints.admin.points"]</th><th scope="col">@t["loyaltypoints.admin.worth"]</th></tr></thead>
+            <tbody>
+                @foreach (var (account, balance) in Model.Balances)
+                {
+                    <tr>
+                        <td class="cell-title" data-label="@t["loyaltypoints.admin.user"]"><a dir="ltr" href="/admin/shop/points?user=@Uri.EscapeDataString(account)">@account</a></td>
+                        <td data-label="@t["loyaltypoints.admin.points"]"><span dir="ltr">@Model.Points.Count(balance)</span></td>
+                        <td data-label="@t["loyaltypoints.admin.worth"]">@Model.Points.Money(Model.Points.Worth(balance))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

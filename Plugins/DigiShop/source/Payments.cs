@@ -6,6 +6,7 @@ namespace DigiShop.Payments
         string Name { get; }
         string Description { get; }
         bool IsAvailable(PaymentRequest request) => true;
+        bool WaitsForShop => false;
         Task<PaymentStart> StartAsync(PaymentRequest request, CancellationToken cancellationToken);
         Task<PaymentResult> CompleteAsync(PaymentCallback callback, CancellationToken cancellationToken);
     }
@@ -67,6 +68,8 @@ namespace DigiShop.Payments
             => Task.FromResult<IReadOnlyList<DigiShop.Extensions.ProductInfo>>(Array.Empty<DigiShop.Extensions.ProductInfo>());
         string CartToken(Microsoft.AspNetCore.Http.HttpContext http) => string.Empty;
         Task<DigiShop.Extensions.CartSnapshot?> FindCartAsync(string token) => Task.FromResult<DigiShop.Extensions.CartSnapshot?>(null);
+        Task<IReadOnlyList<DigiShop.Extensions.ShopOrderCredit>> OrderCreditsAsync(string orderNumber)
+            => Task.FromResult<IReadOnlyList<DigiShop.Extensions.ShopOrderCredit>>(Array.Empty<DigiShop.Extensions.ShopOrderCredit>());
         Task<bool> OpenCartAsync(Microsoft.AspNetCore.Http.HttpContext http, string token, string couponCode = "") => Task.FromResult(false);
     }
 }

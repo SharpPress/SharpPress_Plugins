@@ -1,0 +1,58 @@
+{
+  "loyaltypoints": {
+    "description": "Customers earn points on paid DigiShop orders and use them as money off later orders.",
+    "title": "Loyalty points",
+    "settings": {
+      "percent": "Reward (percent of what they pay)",
+      "percentHelp": "With 5, a customer who pays 100 earns points worth 5. 0 stops new points.",
+      "value": "Value of one point",
+      "valueHelp": "In your shop's currency. Changing this changes what existing points are worth.",
+      "minimum": "Fewest points that can be used",
+      "minimumHelp": "0 means any amount.",
+      "share": "Largest part of an order paid with points (percent)",
+      "shareHelp": "100 means points can cover the whole order."
+    },
+    "checkout": {
+      "label": "Use my points",
+      "balance": "You have {points} points, worth {amount}.",
+      "minimum": "You have {points} points. You can use them from {minimum} points.",
+      "tooFew": "You don't have enough points to use yet."
+    },
+    "product": { "earn": "Earn {points} points with this product." },
+    "order": {
+      "earned": "You earned {points} points with this order.",
+      "guest": "Sign in and add this order to your account to earn points."
+    },
+    "page": {
+      "balance": "{points} points",
+      "worth": "worth {amount}",
+      "help": "You earn {percent}% of what you pay as points. Use them in the payment step at checkout.",
+      "empty": "No points yet. They appear here after your first paid order."
+    },
+    "entry": {
+      "earned": "Earned with order",
+      "takenBack": "Removed, order cancelled",
+      "spent": "Used on order",
+      "returned": "Given back from order",
+      "adjusted": "Changed by the shop"
+    },
+    "admin": {
+      "help": "Points are added when an order is paid and removed if it is cancelled or refunded. The reward is set in this plugin's settings.",
+      "all": "All customers",
+      "change": "Add or remove points",
+      "user": "Username",
+      "points": "Points",
+      "pointsHelp": "Use a minus sign to remove points.",
+      "note": "Note",
+      "save": "Save",
+      "noUser": "There is no user with that name.",
+      "notChanged": "Nothing changed. The number can't be zero or take the balance below zero.",
+      "changed": "The points were changed.",
+      "what": "What",
+      "order": "Order",
+      "when": "When",
+      "worth": "Worth",
+      "empty": "No customer has points yet."
+    }
+  }
+}

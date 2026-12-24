@@ -86,7 +86,25 @@ These need DigiShop 2.9.6. The types are in `DigiShop.Extensions`, and each one 
 - **Pages:** `context.Plugins.Get<IShopPages>()` writes a page in the shop's look. Give `accountTab` to show it inside **My account** for signed-in customers. It also makes and checks antiforgery fields.
 - **Reading the shop:** `IShop.ProductInfoAsync(ids)` returns products on sale with their price text, stock, options, specifications and rating. `CartToken`, `FindCartAsync` and `OpenCartAsync` read a cart and open it in another browser.
 
+- **Admin order page:** an `IAdminOrderSection` returns HTML for an order's **Details** tab.
+
 Wishlist, Product Compare, Back In Stock and Cart Rescue are built on these.
+
+## Paying from a balance
+
+A plugin can let customers pay part or all of an order from a balance it keeps. Provide an `ICreditSource`:
+
+- `OfferAsync(username, input, due)` says how much can be used, with a help text or a problem. Return `null` to hide the choice. `input` is the typed code when `NeedsCode` is true, or `1` when the box is ticked.
+- `ReserveAsync(orderNumber, username, input, amount)` takes the money and returns the amount taken. Return 0 when it is no longer there, and the order is not placed. It must be safe to call twice for one order.
+- `ReleaseAsync(orderNumber)` gives it back. DigiShop calls it when an order fails, is cancelled or is refunded.
+
+`ShopOrder.Total` stays the full price. `ShopOrder.Credit` is the part paid from balances, and gateways are asked for `ShopOrder.Due()`. When balances cover everything, no gateway is used. `Ledger<T>` keeps balances as a list of changes and does the locking. Products that add money to a balance should be listed by an `ICreditProducts`, so they don't earn rewards.
+
+An order that used a balance but stays unpaid is marked as failed after 48 hours (a shop setting), so the balance isn't locked forever. A gateway that waits for the shop, such as a bank transfer, sets `WaitsForShop` to `true` to be left alone.
+
+Themes that replace the checkout page get `credits`, `due` and `coversAll`. Post the inputs under each credit's `name`, and add `applyCredit=1` to recalculate without ordering.
+
+Gift Cards, Loyalty Points and Wallet are built on this.
 
 ## Replacing pages in a theme
 

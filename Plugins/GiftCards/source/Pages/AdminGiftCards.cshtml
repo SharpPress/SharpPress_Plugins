@@ -1,0 +1,76 @@
+@page "/admin/shop/gift-cards"
+@model GiftCards.Pages.AdminGiftCardsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["giftcards.admin.title"];
+}
+
+<header class="page-header">
+    <h1>@t["giftcards.admin.title"]</h1>
+    <a href="/admin/shop/products" class="btn">@t["giftcards.admin.products"]</a>
+</header>
+
+<p class="help">@t.Get("giftcards.admin.help", new { amount = Model.Money(Model.Open) })</p>
+
+<section class="card">
+    <h2>@t["giftcards.admin.create"]</h2>
+    <form method="post" asp-page-handler="Create" class="form-grid">
+        <div class="form-group"><label for="gc-value">@t["giftcards.admin.value"]</label><input id="gc-value" name="value" type="number" min="0" step="any" required inputmode="decimal" /></div>
+        <div class="form-group"><label for="gc-days">@t["giftcards.editor.days"]</label><input id="gc-days" name="days" type="number" min="0" max="3650" value="0" /></div>
+        <div class="form-group"><label for="gc-note">@t["giftcards.admin.note"]</label><input id="gc-note" name="note" maxlength="200" dir="auto" /></div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">@t["giftcards.admin.create"]</button></div>
+    </form>
+</section>
+
+<form method="get" class="field-row">
+    <div class="field"><label for="gc-q">@t["giftcards.admin.search"]</label><input id="gc-q" name="q" type="search" value="@Model.Search" /></div>
+    <div class="field"><button type="submit" class="btn">@t["giftcards.admin.searchButton"]</button></div>
+</form>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="empty"><p>@t["giftcards.admin.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead>
+                <tr>
+                    <th scope="col">@t["giftcards.admin.code"]</th>
+                    <th scope="col">@t["giftcards.admin.balance"]</th>
+                    <th scope="col">@t["giftcards.admin.from"]</th>
+                    <th scope="col">@t["giftcards.admin.expires"]</th>
+                    <th scope="col">@t["giftcards.admin.status"]</th>
+                    <th scope="col">@t["giftcards.admin.actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var card in Model.Rows)
+                {
+                    var expired = card.ExpiresAt <= DateTime.UtcNow;
+                    <tr>
+                        <td class="cell-title" data-label="@t["giftcards.admin.code"]"><code dir="ltr">@GiftCards.GiftCardService.Show(card.Code)</code></td>
+                        <td data-label="@t["giftcards.admin.balance"]">@Model.Money(Model.BalanceOf(card)) <small class="muted">/ @Model.Money(card.Value)</small></td>
+                        <td data-label="@t["giftcards.admin.from"]">
+                            @if (card.OrderNumber.Length > 0)
+                            {
+                                <a dir="ltr" href="/admin/shop/orders?number=@card.OrderNumber">@card.OrderNumber</a>
+                            }
+                            else
+                            {
+                                <bdi>@card.Note</bdi>
+                            }
+                        </td>
+                        <td data-label="@t["giftcards.admin.expires"]">@(card.ExpiresAt is { } expires ? t.Date(expires, "d") : t["giftcards.order.noExpiry"])</td>
+                        <td data-label="@t["giftcards.admin.status"]"><span class="badge @(card.Disabled || expired ? "badge-danger" : "badge-success")">@t[card.Disabled ? "giftcards.admin.off" : expired ? "giftcards.admin.expired" : "giftcards.admin.on"]</span></td>
+                        <td data-label="@t["giftcards.admin.actions"]">
+                            <form method="post" asp-page-handler="Toggle" asp-route-id="@card.Id" style="display:inline"><button type="submit" class="btn btn-sm">@t[card.Disabled ? "giftcards.admin.turnOn" : "giftcards.admin.turnOff"]</button></form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -14,7 +14,9 @@
       "emailCustomers": "Email customers about their orders",
       "emailOwner": "Email me about new orders",
       "ownerEmail": "Send shop emails to",
-      "emailOnStatuses": "Email the customer when the order becomes"
+      "emailOnStatuses": "Email the customer when the order becomes",
+      "unpaidCreditHours": "Hours before an unpaid order gives its balance back",
+      "unpaidCreditHoursHelp": "Only for orders partly paid with a gift card, points or wallet. The order is marked as failed. 0 turns this off."
     },
     "common": {
       "actions": "Actions", "add": "Add", "close": "Close", "delete": "Delete", "edit": "Edit",
@@ -64,7 +66,12 @@
       "label": "Coupon code", "apply": "Apply", "invalid": "That coupon code is not valid.", "expired": "That coupon has expired.",
       "usedUp": "That coupon has been used up.", "minimum": "Your order is below this coupon's minimum."
     },
-    "totals": { "subtotal": "Subtotal", "discount": "Discount", "shipping": "Shipping", "tax": "Tax", "total": "Total", "estimate": "Estimated total" },
+    "totals": { "subtotal": "Subtotal", "discount": "Discount", "shipping": "Shipping", "tax": "Tax", "total": "Total", "estimate": "Estimated total", "credit": "Paid from balance", "due": "Left to pay", "rest": "Other payment" },
+    "credit": {
+      "title": "Balances and gift cards", "apply": "Use on this order", "used": "{amount} will be taken off this order.",
+      "coversAll": "Your balance covers this order. No other payment is needed.", "changed": "A balance changed while you were ordering. Check the amounts and try again.",
+      "short": "The balance used on this order is no longer available. The order needs a check by the shop.", "unpaid": "The payment was not finished in time.", "returned": "(given back)"
+    },
     "checkout": {
       "title": "Checkout", "go": "Go to checkout", "contact": "Contact", "name": "Full name", "email": "Email",
       "phone": "Phone", "address": "Shipping address", "street": "Street address", "city": "City",

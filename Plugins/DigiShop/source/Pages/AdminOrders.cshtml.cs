@@ -15,6 +15,8 @@ namespace DigiShop.Pages
         public ShopOrder? Order { get; private set; }
         public IReadOnlyList<ShopOrderItem> Items { get; private set; } = Array.Empty<ShopOrderItem>();
         public IReadOnlyList<DigiShop.Extensions.ShopOrderField> Fields { get; private set; } = Array.Empty<DigiShop.Extensions.ShopOrderField>();
+        public IReadOnlyList<DigiShop.Extensions.ShopOrderCredit> Credits { get; private set; } = Array.Empty<DigiShop.Extensions.ShopOrderCredit>();
+        public string Sections { get; private set; } = string.Empty;
         public OrderStatus? Filter { get; private set; }
         public static readonly string[] OrderTabs = { "details", "items", "status" };
         public string ActiveTab { get; private set; } = "details";
@@ -31,6 +33,8 @@ namespace DigiShop.Pages
                 {
                     Items = await Shop.OrderItemsAsync(Order.Id);
                     Fields = await Shop.OrderFieldRowsAsync(Order.Number);
+                    Credits = await Shop.OrderCreditsAsync(Order.Number);
+                    Sections = await Shop.AdminSectionsAsync(HttpContext, Order, Items);
                 }
             }
 
@@ -93,7 +97,7 @@ namespace DigiShop.Pages
                 return RedirectToPage("/Login");
 
             if (!Enum.IsDefined(status) || !await Shop.SetStatusAsync(number, status))
-                FlashError = T["digishop.orders.notFound"];
+                FlashError = T[await Shop.FindOrderAsync(number) == null ? "digishop.orders.notFound" : "digishop.credit.short"];
             else
                 Flash = T["digishop.orders.updated"];
             return RedirectToPage(new { number, tab = "status" });

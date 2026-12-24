@@ -1,0 +1,56 @@
+{
+  "wallet": {
+    "description": "A shop balance for each DigiShop customer. They top it up, pay with it, and can get refunds into it.",
+    "title": "Wallet",
+    "menu": "Wallets",
+    "settings": {
+      "refund": "Put refunds into the wallet",
+      "refundHelp": "When you mark a paid order as refunded, the part paid by card goes into the customer's wallet. Leave this off if you send refunds yourself."
+    },
+    "checkout": { "label": "Pay from my wallet", "balance": "Your wallet has {amount}." },
+    "order": {
+      "guest": "Sign in and add this order to your account. The money can only go into a wallet that belongs to an account.",
+      "added": "{amount} was added to your wallet."
+    },
+    "editor": {
+      "title": "Wallet",
+      "help": "Buying this product adds what was paid for it, after any discount, to the customer's wallet. Use options for different amounts.",
+      "on": "This product tops up the wallet"
+    },
+    "page": {
+      "balance": "Balance:",
+      "help": "Use your wallet in the payment step at checkout.",
+      "topUp": "Top up",
+      "history": "History",
+      "empty": "Nothing here yet."
+    },
+    "entry": {
+      "topUp": "Top-up, order",
+      "topUpTaken": "Top-up cancelled, order",
+      "refund": "Refund of order",
+      "refundTaken": "Refund undone, order",
+      "spent": "Paid for order",
+      "returned": "Given back from order",
+      "adjusted": "Changed by the shop"
+    },
+    "admin": {
+      "help": "All wallets together hold {amount}. To sell top-ups, edit a product and open its Wallet tab.",
+      "all": "All wallets",
+      "change": "Add or remove money",
+      "user": "Username",
+      "amount": "Amount",
+      "amountHelp": "Use a minus sign to remove money.",
+      "note": "Note",
+      "noteHelp": "The customer can see this.",
+      "save": "Save",
+      "noUser": "There is no user with that name.",
+      "notChanged": "Nothing changed. The amount can't be zero or take the balance below zero.",
+      "changed": "The wallet was changed.",
+      "what": "What",
+      "order": "Order",
+      "when": "When",
+      "balance": "Balance",
+      "empty": "No wallet has been used yet."
+    }
+  }
+}

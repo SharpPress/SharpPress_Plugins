@@ -109,6 +109,7 @@ namespace DigiShop
         public decimal Shipping { get; set; }
         public decimal Tax { get; set; }
         public decimal Total { get; set; }
+        public decimal Credit { get; set; }
         [StringLength(50)] public string CouponCode { get; set; } = string.Empty;
         [StringLength(120)] public string ShippingMethod { get; set; } = string.Empty;
         [StringLength(60)] public string GatewayId { get; set; } = string.Empty;
@@ -118,6 +119,8 @@ namespace DigiShop
         public bool SalesCounted { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? PaidAt { get; set; }
+
+        public decimal Due() => Math.Max(0m, Total - Credit);
     }
 
     public class ShopOrderItem : FeatherData

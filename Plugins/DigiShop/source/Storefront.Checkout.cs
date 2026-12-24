@@ -40,6 +40,8 @@ namespace DigiShop
             var gateways = _shop.Gateways();
             var chosenGateway = gateways.FirstOrDefault(gateway => gateway.Id == values?.GatewayId) ?? gateways.FirstOrDefault();
             var totals = await _shop.TotalsAsync(view, chosenMethod?.Id ?? 0);
+            var plan = await _shop.PlanCreditsAsync(account, values?.Credits, totals.Total);
+            var used = plan.Lines.Where(line => line.Amount > 0).Select(line => (line.ReceiptName, line.Amount)).ToList();
             var signedIn = http.User.Identity?.IsAuthenticated == true ? http.User.Identity.Name ?? string.Empty : string.Empty;
             var layout = _shop.Layout().ForCart(view.Lines.Select(line => line.Product.Id));
             var errorField = problem != null && ProblemFields.TryGetValue(problem, out var field) ? field : string.Empty;
@@ -48,6 +50,12 @@ namespace DigiShop
             {
                 errorField = CheckoutLayout.InputPrefix + badField.Key;
                 problemText = T.Get("digishop.checkout.fieldInvalid", new { field = badField.Label });
+            }
+            if (problem != null && problem.StartsWith(ShopService.CreditProblemPrefix, StringComparison.Ordinal))
+            {
+                var line = plan.Lines.FirstOrDefault(line => line.Id == problem[ShopService.CreditProblemPrefix.Length..]);
+                errorField = line == null ? string.Empty : "credit-" + line.Id;
+                problemText = line is { Problem.Length: > 0 } ? line.Problem : T["digishop.credit.changed"];
             }
             var crumbs = new[] { new PageLink(T["digishop.shop.title"], "/shop"), new PageLink(T["digishop.cart.title"], "/shop/cart"), new PageLink(T["digishop.checkout.title"], "/shop/checkout") };
 
@@ -135,10 +143,33 @@ namespace DigiShop
                 body.Append("</fieldset>");
             }
 
+            if (plan.Lines.Count > 0)
+            {
+                body.Append($"<fieldset class=\"shop-step-box\">{Legend("digishop.credit.title")}");
+                foreach (var line in plan.Lines)
+                {
+                    var id = "credit-" + line.Id;
+                    if (line.NeedsCode)
+                        body.Append($"<div class=\"shop-field{(line.Problem.Length > 0 ? " is-invalid" : "")}\"><label for=\"shop-{id}\">{E(line.Label)} <span class=\"shop-optional\">{E(T["digishop.checkout.optional"])}</span></label><input id=\"shop-{id}\" name=\"{id}\" type=\"text\" dir=\"ltr\" maxlength=\"100\" autocomplete=\"off\" value=\"{E(line.Input)}\" />");
+                    else
+                        body.Append($"<div class=\"shop-field\"><label class=\"shop-check\"><input id=\"shop-{id}\" name=\"{id}\" type=\"checkbox\" value=\"1\"{(line.Input.Length > 0 ? " checked" : "")} /> {E(line.Label)}</label>");
+                    if (line.Help.Length > 0)
+                        body.Append($"<p class=\"shop-help\">{E(line.Help)}</p>");
+                    if (line.Problem.Length > 0)
+                        body.Append($"<p class=\"shop-field-error\">{E(line.Problem)}</p>");
+                    if (line.Amount > 0)
+                        body.Append($"<p class=\"shop-help\">{E(T.Get("digishop.credit.used", new { amount = _shop.FormatMoney(line.Amount) }))}</p>");
+                    body.Append("</div>");
+                }
+                body.Append($"<button type=\"submit\" name=\"applyCredit\" value=\"1\" class=\"shop-button shop-button-quiet\">{E(T["digishop.credit.apply"])}</button></fieldset>");
+            }
+
             body.Append($"<fieldset class=\"shop-step-box{(errorField == "gatewayId" ? " is-invalid" : "")}\" id=\"shop-gatewayId\">{Legend("digishop.checkout.payment")}");
-            if (gateways.Count == 0)
+            if (plan.CoversAll)
+                body.Append($"<p class=\"shop-help\">{E(T["digishop.credit.coversAll"])}</p>");
+            else if (gateways.Count == 0)
                 body.Append($"<p class=\"shop-notice shop-notice-error\">{E(T["digishop.checkout.noGateway"])}</p>");
-            foreach (var gateway in gateways)
+            foreach (var gateway in plan.CoversAll ? Array.Empty<IPaymentGateway>() : gateways)
                 body.Append($"<label class=\"shop-choice\"><input type=\"radio\" name=\"gatewayId\" value=\"{E(gateway.Id)}\"{(gateway == chosenGateway ? " checked" : "")} required /> <span class=\"shop-choice-name\">{E(gateway.Name)}</span> <span class=\"shop-help\" dir=\"auto\">{E(gateway.Description)}</span></label>");
             body.Append("</fieldset>");
 
@@ -147,11 +178,11 @@ namespace DigiShop
                 body.Append($"<label class=\"shop-check\"><input type=\"checkbox\" name=\"saveAddress\" value=\"1\"{(saveChecked ? " checked" : "")} /> {E(T["digishop.account.saveThis"])}</label>");
             if (layout.Notes != FieldMode.Hidden)
                 body.Append($"<div class=\"shop-field\"><label for=\"shop-notes\">{E(T["digishop.checkout.notes"])}</label><textarea id=\"shop-notes\" name=\"notes\" rows=\"3\" dir=\"auto\" maxlength=\"1000\">{E(values?.Notes)}</textarea></div>");
-            var blocked = gateways.Count == 0 || (view.NeedsShipping && methods.Count == 0);
-            body.Append($"<button type=\"submit\" class=\"shop-button shop-button-block shop-place\"{(blocked ? " disabled" : "")}>{E(T.Get("digishop.checkout.placeTotal", new { total = _shop.FormatMoney(totals.Total) }))}</button>");
+            var blocked = (gateways.Count == 0 && plan.Lines.Count == 0) || (view.NeedsShipping && methods.Count == 0);
+            body.Append($"<button type=\"submit\" class=\"shop-button shop-button-block shop-place\"{(blocked ? " disabled" : "")}>{E(T.Get("digishop.checkout.placeTotal", new { total = _shop.FormatMoney(plan.Due) }))}</button>");
             body.Append($"<p class=\"shop-help\">{E(T["digishop.checkout.secure"])}</p></form></div>");
 
-            body.Append($"<aside class=\"shop-summary\"><details class=\"shop-summary-details\" open><summary><span>{E(T["digishop.cart.summary"])}</span> <strong>{E(_shop.FormatMoney(totals.Total))}</strong></summary><ul class=\"shop-mini-lines\">");
+            body.Append($"<aside class=\"shop-summary\"><details class=\"shop-summary-details\" open><summary><span>{E(T["digishop.cart.summary"])}</span> <strong>{E(_shop.FormatMoney(plan.Due))}</strong></summary><ul class=\"shop-mini-lines\">");
             foreach (var line in view.Lines)
             {
                 var image = SafeUrl(line.Product.ImageUrl);
@@ -160,7 +191,7 @@ namespace DigiShop
             body.Append("</ul>");
             if (totals.CouponProblem != null)
                 body.Append($"<p class=\"shop-notice shop-notice-error\">{E(T[totals.CouponProblem])}</p>");
-            body.Append(TotalsTable(totals));
+            body.Append(TotalsTable(totals, credits: used));
             body.Append($"<p><a href=\"/shop/cart\">{E(T["digishop.checkout.editCart"])}</a></p></details></aside>");
             body.Append("</div>");
 
@@ -187,6 +218,18 @@ namespace DigiShop
             checkoutData["emailMode"] = layout.Email.ToString().ToLowerInvariant();
             checkoutData["phoneMode"] = layout.Phone.ToString().ToLowerInvariant();
             checkoutData["notesMode"] = layout.Notes.ToString().ToLowerInvariant();
+            checkoutData["credits"] = Rows(plan.Lines, line => new Dictionary<string, object?>
+            {
+                ["name"] = "credit-" + line.Id,
+                ["label"] = line.Label,
+                ["needsCode"] = line.NeedsCode,
+                ["value"] = line.Input,
+                ["help"] = line.Help,
+                ["problem"] = line.Problem,
+                ["used"] = line.Amount > 0 ? _shop.FormatMoney(line.Amount) : string.Empty
+            });
+            checkoutData["due"] = _shop.FormatMoney(plan.Due);
+            checkoutData["coversAll"] = plan.CoversAll;
             checkoutData["sections"] = sections;
             checkoutData["problem"] = problemText;
             checkoutData["errorField"] = errorField;
@@ -230,7 +273,13 @@ namespace DigiShop
                 Value("name", 120), Value("email", 200), Value("phone", 50), Value("address", 300),
                 Value("city", 120), Value("region", 120), Value("postalCode", 20),
                 Value("notes", 1000), FormInt(form, "shippingMethodId"), Value("gatewayId", 60),
-                _shop.Layout().Fields.ToDictionary(extra => extra.Key, extra => Value(CheckoutLayout.InputPrefix + extra.Key, extra.MaxLength + 1)));
+                _shop.Layout().Fields.ToDictionary(extra => extra.Key, extra => Value(CheckoutLayout.InputPrefix + extra.Key, extra.MaxLength + 1)),
+                _shop.CreditSources().ToDictionary(source => source.Id, source => Value("credit-" + source.Id, 100)));
+            if (form["applyCredit"] == "1")
+            {
+                await CheckoutPageAsync(http, checkout, null);
+                return;
+            }
 
             var cart = await CartFor(http, true);
             var username = SignedInName(http);
@@ -265,10 +314,17 @@ namespace DigiShop
                     _context.Logger.LogError($"DigiShop: the checkout address for {username} was not saved: {savedProblem}");
             }
 
+            if (order.GatewayId == ShopService.CreditGateway)
+            {
+                await _shop.ApplyPaymentAsync(order.Number, ShopService.CreditGateway, PaymentResult.Paid(string.Empty));
+                http.Response.Redirect($"/shop/order/{Uri.EscapeDataString(order.Number)}?key={order.AccessKey}");
+                return;
+            }
+
             var gateway = _shop.Gateways().First(item => item.Id == order.GatewayId);
             var site = BaseUrl(http);
             var request = new PaymentRequest(
-                order.Number, order.Total, order.Currency, order.CustomerName, order.Email,
+                order.Number, order.Due(), order.Currency, order.CustomerName, order.Email,
                 $"{site}/shop/pay/{Uri.EscapeDataString(gateway.Id)}/return?order={Uri.EscapeDataString(order.Number)}&key={order.AccessKey}",
                 $"{site}/shop/pay/{Uri.EscapeDataString(gateway.Id)}/notify?order={Uri.EscapeDataString(order.Number)}",
                 site);
@@ -324,7 +380,7 @@ namespace DigiShop
 
             if (order.Status is OrderStatus.Pending or OrderStatus.Failed)
             {
-                var result = await payment.CompleteAsync(new PaymentCallback(order.Number, order.Total, order.Currency, false, values), http.RequestAborted);
+                var result = await payment.CompleteAsync(new PaymentCallback(order.Number, order.Due(), order.Currency, false, values), http.RequestAborted);
                 await _shop.ApplyPaymentAsync(order.Number, payment.Id, result);
             }
 
@@ -341,7 +397,7 @@ namespace DigiShop
                 return;
             }
 
-            var result = await payment.CompleteAsync(new PaymentCallback(order.Number, order.Total, order.Currency, true, values), http.RequestAborted);
+            var result = await payment.CompleteAsync(new PaymentCallback(order.Number, order.Due(), order.Currency, true, values), http.RequestAborted);
             await _shop.ApplyPaymentAsync(order.Number, payment.Id, result);
             http.Response.StatusCode = StatusCodes.Status200OK;
         }
@@ -435,10 +491,13 @@ namespace DigiShop
                 }
             }
             body.Append("</section><aside class=\"shop-summary\">");
-            body.Append(TotalsTable(new Totals(order.Subtotal, order.Discount, order.Shipping, order.Tax, order.Total, null)));
+            var credits = order.Credit > 0 ? (await _shop.OrderCreditsAsync(order.Number)).Select(credit => (credit.Label, credit.Amount)).ToList() : new List<(string Label, decimal Amount)>();
+            body.Append(TotalsTable(new Totals(order.Subtotal, order.Discount, order.Shipping, order.Tax, order.Total, null), credits: credits, restLabel: "digishop.totals.rest"));
             body.Append($"<a class=\"shop-button shop-button-block shop-button-quiet\" href=\"/shop\">{E(T["digishop.shop.back"])}</a></aside></div>");
 
             var orderData = TotalsData(new Totals(order.Subtotal, order.Discount, order.Shipping, order.Tax, order.Total, null));
+            orderData["credits"] = Rows(credits, credit => new Dictionary<string, object?> { ["label"] = credit.Label, ["amount"] = _shop.FormatMoney(credit.Amount) });
+            orderData["due"] = _shop.FormatMoney(order.Due());
             orderData["number"] = order.Number;
             orderData["status"] = order.Status.ToString();
             orderData["statusText"] = T["digishop.status." + order.Status];

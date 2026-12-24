@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+		<EnableDynamicLoading>false</EnableDynamicLoading>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+		<PackageReference Include="xunit" Version="2.9.2" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\..\DigiShop\tests\MemoryDatabase.cs" Link="MemoryDatabase.cs" />
+		<Compile Include="..\..\DigiShop\tests\FakeShop.cs" Link="FakeShop.cs" />
+		<ProjectReference Include="..\source\Invoices.csproj" />
+		<ProjectReference Include="..\..\DigiShop\source\DigiShop.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Update="$(SharpPressRoot)Abstractions\SharpPress.Abstractions.csproj">
+			<Private>true</Private>
+			<ExcludeAssets>none</ExcludeAssets>
+		</ProjectReference>
+	</ItemGroup>
+
+</Project>

@@ -77,6 +77,11 @@ namespace DigiShop
             if (order.Tax > 0)
                 Row(html, t["digishop.totals.tax"], Money(order.Tax), false);
             Row(html, t["digishop.totals.total"], Money(order.Total), true);
+            if (order.Credit > 0)
+            {
+                Row(html, t["digishop.totals.credit"], "−" + Money(order.Credit), false);
+                Row(html, t["digishop.totals.rest"], Money(order.Due()), true);
+            }
             html.Append("</table>");
 
             if (order.Address.Length > 0)

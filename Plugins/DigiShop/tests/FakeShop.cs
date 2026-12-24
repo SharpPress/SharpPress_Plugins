@@ -1,0 +1,50 @@
+using DigiShop.Extensions;
+using DigiShop.Payments;
+using SharpPress.Localization;
+
+namespace DigiShop.Tests
+{
+    public sealed class KeyText : ITranslator
+    {
+        public string this[string key] => key;
+        public string Get(string key, object? args = null) => key + args;
+        public string Plural(string key, long count, object? args = null) => key;
+        public bool Has(string key) => true;
+        public System.Globalization.CultureInfo Culture => System.Globalization.CultureInfo.InvariantCulture;
+        public bool IsRightToLeft => false;
+    }
+
+    public sealed class FakeShop : IShop
+    {
+        public Dictionary<string, ShopOrder> Orders { get; } = new();
+        public List<ShopOrderItem> Items { get; } = new();
+        public List<ShopOrderCredit> Credits { get; } = new();
+        public List<Product> Catalog { get; } = new();
+        public List<(string Number, OrderStatus Status)> Changes { get; } = new();
+        public string Currency { get; set; } = "USD";
+        public string FormatMoney(decimal amount) => amount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " USD";
+        public Task<ShopOrder?> FindOrderAsync(string number) => Task.FromResult(Orders.GetValueOrDefault(number));
+        public Task<IReadOnlyList<ShopOrderItem>> OrderItemsAsync(int orderId) => Task.FromResult<IReadOnlyList<ShopOrderItem>>(Items.Where(item => item.OrderId == orderId).ToList());
+        public Task<IReadOnlyList<ShopOrderCredit>> OrderCreditsAsync(string orderNumber) => Task.FromResult<IReadOnlyList<ShopOrderCredit>>(Credits.Where(credit => credit.OrderNumber == orderNumber).ToList());
+        public Task<bool> ApplyPaymentAsync(string orderNumber, string gatewayId, PaymentResult result) => Task.FromResult(true);
+        public Task<IReadOnlyList<Product>> ProductsAsync() => Task.FromResult<IReadOnlyList<Product>>(Catalog);
+
+        public Task<bool> SetStatusAsync(string orderNumber, OrderStatus status)
+        {
+            Changes.Add((orderNumber, status));
+            Orders[orderNumber].Status = status;
+            return Task.FromResult(true);
+        }
+
+        public ShopOrder Order(string number, string username, OrderStatus status, decimal discount, params (int ProductId, int Quantity, decimal Price)[] lines)
+        {
+            var order = new ShopOrder { Id = Orders.Count + 1, Number = number, AccessKey = "key-" + number, Username = username, CustomerName = "Sara", Email = "sara@example.test", Status = status, Discount = discount, PaidAt = DateTime.UtcNow };
+            foreach (var (productId, quantity, price) in lines)
+                Items.Add(new ShopOrderItem { Id = Items.Count + 1, OrderId = order.Id, ProductId = productId, Name = "Product " + productId, Quantity = quantity, UnitPrice = price, LineTotal = price * quantity });
+            order.Subtotal = Items.Where(item => item.OrderId == order.Id).Sum(item => item.LineTotal);
+            order.Total = order.Subtotal - discount;
+            Orders[number] = order;
+            return order;
+        }
+    }
+}

@@ -1,0 +1,51 @@
+{
+  "invoices": {
+    "description": "Printable invoices with their own numbers for DigiShop customers, and packing slips for the shop.",
+    "title": "Invoice",
+    "number": "Invoice number",
+    "date": "Date",
+    "orderNumber": "Order",
+    "buyer": "Billed to",
+    "taxId": "Tax number",
+    "refunded": "Refunded",
+    "item": "Item",
+    "sku": "Product code",
+    "quantity": "Quantity",
+    "price": "Price",
+    "lineTotal": "Amount",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "shipping": "Shipping",
+    "tax": "Tax",
+    "total": "Total",
+    "paid": "Paid by other means",
+    "print": "Print or save as PDF",
+    "missing": "Invoice not found",
+    "missingHelp": "The link may be wrong, or the order is not paid yet.",
+    "order": { "link": "Invoice" },
+    "slip": {
+      "link": "Packing slip",
+      "title": "Packing slip",
+      "to": "Ship to",
+      "notes": "Customer's note",
+      "nothing": "Nothing in this order needs shipping."
+    },
+    "settings": {
+      "title": "Invoices",
+      "seller": "Seller name",
+      "sellerHelp": "Your shop or company name, as it should be printed.",
+      "address": "Seller address",
+      "phone": "Seller phone",
+      "taxId": "Tax or registration number",
+      "taxIdHelp": "Leave empty to hide it.",
+      "logo": "Logo address",
+      "logoHelp": "An image on this site, such as /media/logo.png, or an https address.",
+      "prefix": "Text before the number",
+      "prefixHelp": "For example INV- gives INV-1. Invoices already made keep their number.",
+      "first": "First invoice number",
+      "firstHelp": "Raise this to continue from another system. Numbers only go up.",
+      "footer": "Text at the bottom",
+      "footerHelp": "For example your return rules or a thank-you."
+    }
+  }
+}

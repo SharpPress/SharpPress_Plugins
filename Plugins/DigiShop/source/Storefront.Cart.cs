@@ -70,7 +70,7 @@ namespace DigiShop
             });
         }
 
-        private string TotalsTable(Totals totals, bool estimate = false)
+        private string TotalsTable(Totals totals, bool estimate = false, IReadOnlyList<(string Label, decimal Amount)>? credits = null, string restLabel = "digishop.totals.due")
         {
             var rows = new StringBuilder();
             void Row(string label, decimal amount, bool show = true, bool negative = false)
@@ -87,6 +87,12 @@ namespace DigiShop
                 Row("digishop.totals.tax", totals.Tax, totals.Tax > 0);
             }
             rows.Append($"<tr class=\"shop-total\"><th scope=\"row\">{E(T[estimate ? "digishop.totals.estimate" : "digishop.totals.total"])}</th><td>{E(_shop.FormatMoney(estimate ? totals.Subtotal - totals.Discount : totals.Total))}</td></tr>");
+            if (credits is { Count: > 0 })
+            {
+                foreach (var (label, amount) in credits)
+                    rows.Append($"<tr><th scope=\"row\"><bdi>{E(label)}</bdi></th><td>−{E(_shop.FormatMoney(amount))}</td></tr>");
+                rows.Append($"<tr class=\"shop-total\"><th scope=\"row\">{E(T[restLabel])}</th><td>{E(_shop.FormatMoney(Math.Max(0m, totals.Total - credits.Sum(credit => credit.Amount))))}</td></tr>");
+            }
             return $"<table class=\"shop-totals\">{rows}</table>";
         }
 

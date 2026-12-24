@@ -37,6 +37,10 @@ namespace DigiShop
 
         [Display(Name = "digishop.settings.emailOnStatuses")]
         public string EmailOnStatuses { get; set; } = "Pending,Paid,Shipped,Completed,Cancelled";
+
+        [Display(Name = "digishop.settings.unpaidCreditHours", Description = "digishop.settings.unpaidCreditHoursHelp")]
+        [Range(0, 720)]
+        public int UnpaidCreditHours { get; set; } = 48;
     }
 
     public static class Money

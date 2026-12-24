@@ -9,7 +9,7 @@ using SharpPress.Services;
 
 namespace DigiShop
 {
-    public sealed record CheckoutForm(string Name, string Email, string Phone, string Address, string City, string Region, string PostalCode, string Notes, int ShippingMethodId, string GatewayId, IReadOnlyDictionary<string, string>? Extra = null);
+    public sealed record CheckoutForm(string Name, string Email, string Phone, string Address, string City, string Region, string PostalCode, string Notes, int ShippingMethodId, string GatewayId, IReadOnlyDictionary<string, string>? Extra = null, IReadOnlyDictionary<string, string>? Credits = null);
 
     public sealed record CartView(IReadOnlyList<PricedLine> Lines, string CouponCode)
     {
@@ -17,7 +17,7 @@ namespace DigiShop
         public bool NeedsShipping => Lines.Any(line => line.Product.RequiresShipping);
     }
 
-    public sealed class ShopService : IShop
+    public sealed partial class ShopService : IShop
     {
         public const int MaxQuantity = 999;
 
@@ -337,11 +337,17 @@ namespace DigiShop
                     return (null, "digishop.cart.empty");
 
                 var layout = Layout().ForCart(view.Lines.Select(line => line.Product.Id));
+                var shippingId = view.NeedsShipping ? form.ShippingMethodId : 0;
+                var plan = await PlanCreditsAsync(username, form.Credits, (await TotalsAsync(view, shippingId)).Total);
+                if (plan.CoversAll)
+                    form = form with { GatewayId = CreditGateway };
                 var problem = Validate(form, view.NeedsShipping, layout);
                 if (problem != null)
                     return (null, problem);
+                if (plan.Problem is { } creditProblem)
+                    return (null, CreditProblemPrefix + creditProblem.Id);
 
-                if (Gateways().All(gateway => gateway.Id != form.GatewayId))
+                if (!plan.CoversAll && Gateways().All(gateway => gateway.Id != form.GatewayId))
                     return (null, "digishop.checkout.gatewayRequired");
 
                 var methods = view.NeedsShipping ? await ShippingMethodsAsync() : Array.Empty<ShippingMethod>();
@@ -375,12 +381,23 @@ namespace DigiShop
                     Shipping = totals.Shipping,
                     Tax = totals.Tax,
                     Total = totals.Total,
+                    Credit = plan.Used,
                     CouponCode = totals.CouponProblem == null ? view.CouponCode : string.Empty,
                     ShippingMethod = method?.Name ?? string.Empty,
                     GatewayId = form.GatewayId,
                     StockReserved = true
                 };
-                await Db.SaveAsync(order);
+                try
+                {
+                    if (!await ReserveCreditsAsync(order.Number, username, plan))
+                        return (null, "digishop.credit.changed");
+                    await Db.SaveAsync(order);
+                }
+                catch
+                {
+                    await DropCreditsAsync(order.Number);
+                    throw;
+                }
 
                 foreach (var field in layout.Fields)
                 {
@@ -499,6 +516,14 @@ namespace DigiShop
             switch (result.Status)
             {
                 case PaymentStatus.Paid when order.Status is OrderStatus.Pending or OrderStatus.Failed:
+                    if (!await TakeCreditsAsync(order))
+                    {
+                        order.Status = OrderStatus.Pending;
+                        order.TransactionId = result.TransactionId;
+                        order.PaymentMessage = _context.Translations["digishop.credit.short"];
+                        await Db.SaveAsync(order);
+                        return true;
+                    }
                     if (!order.StockReserved)
                     {
                         foreach (var item in await OrderItemsAsync(order.Id))
@@ -518,6 +543,7 @@ namespace DigiShop
                     order.Status = OrderStatus.Failed;
                     await ReleaseStockAsync(order);
                     await Db.SaveAsync(order);
+                    await ReleaseCreditsAsync(order.Number);
                     await PublishStatusAsync(order);
                     return true;
                 default:
@@ -532,7 +558,10 @@ namespace DigiShop
             if (order == null)
                 return false;
 
-            if (status is OrderStatus.Cancelled or OrderStatus.Refunded or OrderStatus.Failed)
+            if (!IsClosed(status) && !await TakeCreditsAsync(order))
+                return false;
+
+            if (IsClosed(status))
                 await ReleaseStockAsync(order);
             else if (!order.StockReserved)
             {
@@ -547,6 +576,8 @@ namespace DigiShop
             order.Status = status;
             await CountSalesAsync(order);
             await Db.SaveAsync(order);
+            if (IsClosed(status))
+                await ReleaseCreditsAsync(order.Number);
             if (changed)
             {
                 await MailStatusAsync(order, status);

@@ -1,0 +1,54 @@
+{
+  "giftcards": {
+    "description": "Sell gift cards in DigiShop. Buyers get a code with a balance that can pay for all or part of any order.",
+    "menu": "Gift cards",
+    "checkout": { "label": "Gift card code", "balance": "This card has {amount} left." },
+    "error": {
+      "unknown": "This gift card code was not found.",
+      "disabled": "This gift card is turned off.",
+      "expired": "This gift card has expired.",
+      "empty": "This gift card has no balance left."
+    },
+    "order": {
+      "title": "Your gift cards",
+      "help": "Enter a code at checkout to use its balance. You can give the code to someone else.",
+      "later": "Your gift card codes appear here after payment.",
+      "until": "Valid until {date}",
+      "noExpiry": "No end date"
+    },
+    "mail": { "subject": "Your gift card codes for order {number}", "body": "Thank you. Here are your gift cards." },
+    "editor": {
+      "title": "Gift card",
+      "help": "Each one sold makes a code worth the price that was paid, after any discount. Use options for different amounts.",
+      "on": "This product is a gift card",
+      "days": "Valid for (days)",
+      "daysHelp": "0 means the card never expires. Check the rules on expiry dates in your country."
+    },
+    "admin": {
+      "title": "Gift cards",
+      "products": "Products",
+      "help": "Unused balance on all active cards: {amount}. To sell gift cards, edit a product and open its Gift card tab.",
+      "create": "Make a gift card",
+      "value": "Amount",
+      "note": "Note",
+      "badValue": "Enter an amount above zero.",
+      "created": "Gift card made: {code}",
+      "search": "Code, order or note",
+      "searchButton": "Search",
+      "empty": "No gift cards found.",
+      "code": "Code",
+      "balance": "Balance",
+      "from": "Order or note",
+      "expires": "Valid until",
+      "status": "Status",
+      "actions": "Actions",
+      "on": "Active",
+      "off": "Off",
+      "expired": "Expired",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "turnedOn": "The gift card is active again.",
+      "turnedOff": "The gift card is turned off."
+    }
+  }
+}
