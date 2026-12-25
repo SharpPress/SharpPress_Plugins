@@ -918,7 +918,7 @@
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Boutique/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/screenshot.png",
       "Translations": { "fa": { "Name": "فروشگاه پوشاک", "Description": "فروشگاه لباس: پوستهٔ بوتیک، سیزده کالا با سایز و رنگ، فهرست علاقه‌مندی، بازگرداندن کالا تا ۱۴ روز، راهنمای سایز و سه نوشته. با دیجی‌شاپ، Wishlist و Returns Desk. پیش از شروع فروش، یک روش پرداخت اضافه کنید." } },
-      "MinVersion": "3.25.17",
+      "MinVersion": "3.25.20",
       "Labels": [ "shop" ],
       "Languages": [ "fa" ],
       "Theme": {
@@ -1052,7 +1052,7 @@
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Gadget/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/screenshot.png",
       "Translations": { "fa": { "Name": "فروشگاه لوازم الکترونیکی", "Description": "فروشگاه گوشی، رایانه و صدا: پوستهٔ گجت، سیزده کالا با مشخصات کامل در پنج دسته، مقایسهٔ کنار هم، فاکتور چاپی و دو راهنمای خرید. با دیجی‌شاپ، Product Compare و Invoices. پیش از شروع فروش، یک روش پرداخت اضافه کنید." } },
-      "MinVersion": "3.25.17",
+      "MinVersion": "3.25.20",
       "Labels": [ "shop" ],
       "Languages": [ "fa" ],
       "Theme": {
@@ -1165,7 +1165,7 @@
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/screenshot.png",
       "Translations": { "fa": { "Name": "فروش فایل", "Description": "فروشگاه فایل: قلم، آیکون، پریست عکس، کتاب و کارت هدیه، با دانلود پس از پرداخت و بدون ارسال. هر کالا یک فایل نمونهٔ کوچک دارد که باید عوضش کنید. با پوستهٔ Artisan، دیجی‌شاپ، FileStore و Gift Cards. پیش از شروع فروش، یک روش پرداخت اضافه کنید." } },
-      "MinVersion": "3.25.17",
+      "MinVersion": "3.25.20",
       "Labels": [ "shop" ],
       "Languages": [ "fa" ],
       "Theme": {
@@ -1291,7 +1291,7 @@
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Table/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/restaurant/screenshot.png",
       "Translations": { "fa": { "Name": "رستوران", "Description": "سایت رستوران: پوستهٔ Table با منو و قیمت‌ها، پنج عکس، ساعت کار، رزرو میز، فرم مهمانی خصوصی و دو خبر. با Bookings و Form Builder." } },
-      "MinVersion": "3.25.17",
+      "MinVersion": "3.25.20",
       "Labels": [ "restaurant" ],
       "Languages": [ "fa" ],
       "Theme": {
@@ -1410,7 +1410,7 @@
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Launch/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/software-product/screenshot.png",
       "Translations": { "fa": { "Name": "محصول نرم‌افزاری", "Description": "سایت یک اپ یا سرویس آنلاین: پوستهٔ Launch با امکانات، تور، سه طرح قیمت و پرسش‌ها، فهرست تغییرات، تیکت پشتیبانی و فرم درخواست دمو. با Support Tickets و Form Builder." } },
-      "MinVersion": "3.25.17",
+      "MinVersion": "3.25.20",
       "Labels": [ "business" ],
       "Languages": [ "fa" ],
       "Theme": {
@@ -1513,7 +1513,7 @@
       "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Arcade/icon.svg",
       "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/game-community/screenshot.png",
       "Translations": { "fa": { "Name": "انجمن بازی", "Description": "سایت کلن یا سرور بازی: پوستهٔ تیرهٔ Arcade با نشانی سرورها، خبر، انجمن با شش بخش، هدف حمایت مالی، فروشگاه کوچک رتبه و کیت و فرم پیوستن به تیم. با دیجی‌شاپ، Forum، Donation Goals و Form Builder. پیش از فروش، یک روش پرداخت اضافه کنید." } },
-      "MinVersion": "3.25.17",
+      "MinVersion": "3.25.20",
       "Labels": [ "game" ],
       "Languages": [ "fa" ],
       "Theme": {
