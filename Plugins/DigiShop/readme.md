@@ -87,7 +87,7 @@ These need DigiShop 2.9.6. The types are in `DigiShop.Extensions`, and each one 
 - **My account:** an `IAccountTab` adds a tab with a key, a label and an address on this site.
 - **Scripts and styles:** an `IShopAssets` returns tags for the head of every shop page.
 - **Pages:** `context.Plugins.Get<IShopPages>()` writes a page in the shop's look. Give `accountTab` to show it inside **My account** for signed-in customers. It also makes and checks antiforgery fields.
-- **Reading the shop:** `IShop.ProductInfoAsync(ids)` returns products on sale with their price text, stock, options, specifications and rating. `CartToken`, `FindCartAsync` and `OpenCartAsync` read a cart and open it in another browser.
+- **Reading the shop:** `IShop.ProductInfoAsync(ids)` returns products on sale with their price text, stock, options, specifications and rating. `CartToken`, `FindCartAsync` and `OpenCartAsync` read a cart and open it in another browser. `UnpaidOrdersAsync(gatewayId)` lists the orders of one payment method that are still waiting for payment.
 
 - **Open prices:** an `IOpenPrices` lets the customer choose what to pay for a product. `For(productId)` returns the smallest and largest amount and the address to link to. Add it to the cart with `IShop.AddOpenPriceAsync(http, productId, amount)`. Coupons and taxes don't apply to these lines, and the product can stay switched off so it isn't listed in the shop.
 - **Admin order page:** an `IAdminOrderSection` returns HTML for an order's **Details** tab.

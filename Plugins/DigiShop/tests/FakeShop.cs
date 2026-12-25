@@ -24,6 +24,7 @@ namespace DigiShop.Tests
         public string Currency { get; set; } = "USD";
         public string FormatMoney(decimal amount) => amount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " USD";
         public Task<ShopOrder?> FindOrderAsync(string number) => Task.FromResult(Orders.GetValueOrDefault(number));
+        public Task<IReadOnlyList<ShopOrder>> UnpaidOrdersAsync(string gatewayId) => Task.FromResult<IReadOnlyList<ShopOrder>>(Orders.Values.Where(order => order.GatewayId == gatewayId && order.Status == OrderStatus.Pending).ToList());
         public Task<IReadOnlyList<ShopOrderItem>> OrderItemsAsync(int orderId) => Task.FromResult<IReadOnlyList<ShopOrderItem>>(Items.Where(item => item.OrderId == orderId).ToList());
         public Task<IReadOnlyList<ShopOrderCredit>> OrderCreditsAsync(string orderNumber) => Task.FromResult<IReadOnlyList<ShopOrderCredit>>(Credits.Where(credit => credit.OrderNumber == orderNumber).ToList());
         public List<(string Number, string Subject, string Html)> CustomerMails { get; } = new();

@@ -494,6 +494,9 @@ namespace DigiShop
 
         public Task<ShopOrder?> FindOrderAsync(string number) => Db.FindAsync<ShopOrder>(order => order.Number == number);
 
+        public async Task<IReadOnlyList<ShopOrder>> UnpaidOrdersAsync(string gatewayId)
+            => (await Db.WhereAsync<ShopOrder>(order => order.GatewayId == gatewayId && order.Status == OrderStatus.Pending)).ToList();
+
         public async Task<IReadOnlyList<ShopOrderField>> OrderFieldRowsAsync(string orderNumber)
             => await Db.WhereAsync<ShopOrderField>(field => field.OrderNumber == orderNumber);
 

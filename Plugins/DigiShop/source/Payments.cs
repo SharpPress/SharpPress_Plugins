@@ -61,6 +61,7 @@ namespace DigiShop.Payments
         string AssetsHead => string.Empty;
         string FormatMoney(decimal amount);
         Task<ShopOrder?> FindOrderAsync(string number);
+        Task<IReadOnlyList<ShopOrder>> UnpaidOrdersAsync(string gatewayId) => Task.FromResult<IReadOnlyList<ShopOrder>>(Array.Empty<ShopOrder>());
         Task<IReadOnlyList<ShopOrderItem>> OrderItemsAsync(int orderId);
         Task<bool> ApplyPaymentAsync(string orderNumber, string gatewayId, PaymentResult result);
         Task<bool> SetStatusAsync(string orderNumber, OrderStatus status);

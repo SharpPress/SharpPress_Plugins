@@ -267,7 +267,7 @@ namespace CardToCard
             if (hours <= 0 || _shop() is not { } shop)
                 return;
 
-            foreach (var order in (await _db.WhereAsync<ShopOrder>(order => order.GatewayId == "card-to-card")).Where(order => order.Status == OrderStatus.Pending))
+            foreach (var order in await shop.UnpaidOrdersAsync(Id))
             {
                 var latest = (await ForOrderAsync(order.Number)).FirstOrDefault();
                 if (latest?.State == TransferState.Waiting || _clock() - (latest?.ReviewedAt ?? order.CreatedAt) < TimeSpan.FromHours(hours))

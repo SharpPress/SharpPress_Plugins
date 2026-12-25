@@ -32,7 +32,6 @@ namespace CardToCard.Tests
             order.GatewayId = "card-to-card";
             order.PaidAt = null;
             order.CreatedAt = _now;
-            _db.SaveAsync(order).Wait();
             return order;
         }
 
