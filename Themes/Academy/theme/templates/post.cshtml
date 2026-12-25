@@ -1,0 +1,54 @@
+@{
+    var post = Model.Post;
+    var course = post == null ? null : Model.List("courses").FirstOrDefault(slug => Model.PostsIn(slug, 500).Any(lesson => lesson.Id == post.Id));
+}
+@if (course == null || post == null)
+{
+    await IncludeAsync("partials/ac-post.cshtml", Model);
+}
+else
+{
+    var lessons = Model.PostsIn(course, 500).Reverse().ToList();
+    var index = lessons.FindIndex(lesson => lesson.Id == post.Id);
+    var link = post.Categories.FirstOrDefault(category => Uri.UnescapeDataString(category.Url.TrimEnd('/').Split('/')[^1]) == course);
+    <div class="ac-lesson-page">
+        <article class="entry ac-lesson">
+            <header class="entry-header">
+                @if (link != null)
+                {
+                    <p><a class="entry-category" href="@link.Url"><bdi>@link.Label</bdi></a></p>
+                }
+                <h1 class="entry-title" dir="auto">@post.Title</h1>
+                <p class="meta">
+                    <span>@Model.T("theme.academy.lessonOf", new { number = index + 1, total = lessons.Count })</span>
+                    <span>@Model.Plural("theme.post.minutes", post.ReadingMinutes, new { count = post.ReadingMinutes })</span>
+                </p>
+            </header>
+            @if (!string.IsNullOrEmpty(post.Image))
+            {
+                <figure class="entry-image"><img src="@post.Image" alt="" width="1200" height="675" fetchpriority="high" decoding="async" /></figure>
+            }
+            <div class="entry-content prose" dir="auto">
+                @Raw(post.Content)
+            </div>
+            <footer class="ac-next">
+                <button type="button" class="button button-quiet" data-ac-finish="@post.Id" data-done="@Model.T("theme.academy.finished")" data-todo="@Model.T("theme.academy.finish")" aria-pressed="false" hidden>@Model.T("theme.academy.finish")</button>
+                @if (index > 0)
+                {
+                    <a href="@lessons[index - 1].Url" rel="prev">@Model.T("theme.academy.previous")</a>
+                }
+                @if (index < lessons.Count - 1)
+                {
+                    <a class="button" href="@lessons[index + 1].Url" rel="next">@Model.T("theme.academy.next")</a>
+                }
+            </footer>
+        </article>
+        <aside class="ac-outline" aria-label="@(link?.Label ?? Model.T("theme.academy.course"))" data-ac-course="@string.Join(',', lessons.Select(lesson => lesson.Id))">
+            <h2><bdi>@(link?.Label ?? Model.T("theme.academy.course"))</bdi></h2>
+            @{
+                Model.ItemStyle = course;
+                await IncludeAsync("partials/ac-lessons.cshtml", Model);
+            }
+        </aside>
+    </div>
+}

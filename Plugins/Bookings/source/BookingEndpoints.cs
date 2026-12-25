@@ -52,12 +52,45 @@ namespace Bookings
 
         private ITranslator T => _context.Translations;
 
+        private string LocalDate(DateTime siteTime, string format) => LocalDate(T, siteTime, format);
+
+        public static string LocalDate(ITranslator text, DateTime siteTime, string format) => text.Date(SiteTime.FromSite(siteTime), format);
+
         public void Map()
         {
             _context.MapGet(PageAddress, ShowAsync);
             _context.MapPost(PageAddress, BookAsync);
             _context.MapGet(CancelAddress, ShowCancelAsync);
             _context.MapPost(CancelAddress, CancelAsync);
+            _context.Pages.Share("bookings", async http => await SharedAsync(http));
+        }
+
+        private async Task<IReadOnlyDictionary<string, object?>> SharedAsync(HttpContext http)
+        {
+            var culture = T.Culture;
+            var now = SiteTime.ToSite(_clock());
+            var hours = await _context.Database.GetAllAsync<OpeningHour>();
+            string Time(TimeOnly time) => LocalDate(now.Date + time.ToTimeSpan(), "t");
+            return new Dictionary<string, object?>
+            {
+                ["url"] = http.Request.PathBase.Value + PageAddress,
+                ["openNow"] = BookingRules.IsOpen(hours, now),
+                ["hours"] = BookingRules.Week(hours, culture.DateTimeFormat.FirstDayOfWeek).Select(day => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>
+                {
+                    ["day"] = culture.DateTimeFormat.GetDayName(day.Day),
+                    ["today"] = day.Day == now.DayOfWeek,
+                    ["closed"] = day.Times.Count == 0,
+                    ["times"] = day.Times.Select(time => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?> { ["opens"] = Time(time.Opens), ["closes"] = Time(time.Closes) }).ToList()
+                }).ToList(),
+                ["services"] = (await ServicesAsync()).Select(service => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>
+                {
+                    ["name"] = service.Name,
+                    ["description"] = service.Description,
+                    ["price"] = service.Price,
+                    ["minutes"] = service.DurationMinutes,
+                    ["url"] = http.Request.PathBase.Value + PageAddress + "?service=" + service.Id.ToString(CultureInfo.InvariantCulture)
+                }).ToList()
+            };
         }
 
         public static string Link(ITranslator t)
@@ -115,7 +148,7 @@ namespace Bookings
             var options = new StringBuilder();
             foreach (var service in services)
             {
-                var detail = service.DurationMinutes + " " + T["bookings.public.minutes"] + (service.Price.Length > 0 ? " · " + service.Price : "");
+                var detail = T.Number(service.DurationMinutes) + " " + T["bookings.public.minutes"] + (service.Price.Length > 0 ? " · " + service.Price : "");
                 options.Append($"<option value=\"{service.Id}\"{(chosen?.Id == service.Id ? " selected" : "")}>{Encode(service.Name)} ({Encode(detail)})</option>");
             }
 
@@ -141,7 +174,7 @@ namespace Bookings
             foreach (var time in times)
             {
                 var value = time.ToString("HH:mm", CultureInfo.InvariantCulture);
-                var label = T.Date(day.ToDateTime(time), "t");
+                var label = LocalDate(day.ToDateTime(time), "t");
                 buttons.Append($"<label class=\"bk-time\"><input type=\"radio\" name=\"time\" value=\"{value}\" required{(value == chosenTime ? " checked" : "")} /><span dir=\"ltr\">{Encode(label)}</span></label>");
             }
 
@@ -152,7 +185,7 @@ namespace Bookings
                   <input type="hidden" name="__RequestVerificationToken" value="{Encode(Token(http))}" />
                   <input type="hidden" name="service" value="{service.Id}" />
                   <input type="hidden" name="date" value="{day:yyyy-MM-dd}" />
-                  <fieldset class="bk-times"><legend class="bk-legend">{Encode(T.Get("bookings.public.times", new { date = T.Date(day.ToDateTime(TimeOnly.MinValue), "D") }))}</legend>{buttons}</fieldset>
+                  <fieldset class="bk-times"><legend class="bk-legend">{Encode(T.Get("bookings.public.times", new { date = LocalDate(day.ToDateTime(TimeOnly.MinValue), "D") }))}</legend>{buttons}</fieldset>
                   <label class="bk-field"><span>{Encode(T["bookings.public.name"])}</span><input name="name" maxlength="{BookingRules.MaxNameLength}" required autocomplete="name" value="{Typed("name")}" /></label>
                   <label class="bk-field"><span>{Encode(T["bookings.public.email"])}</span><input name="email" type="email" dir="ltr" maxlength="{BookingRules.MaxEmailLength}" required autocomplete="email" value="{Typed("email")}" /></label>
                   <label class="bk-field"><span>{Encode(T["bookings.public.phone"])}</span><input name="phone" type="tel" dir="ltr" maxlength="{BookingRules.MaxPhoneLength}" autocomplete="tel" value="{Typed("phone")}" /></label>
@@ -234,7 +267,7 @@ namespace Bookings
             };
             await _context.Database.SaveAsync(booking);
 
-            var when = T.Date(startLocal, "f");
+            var when = LocalDate(startLocal, "f");
             var cancel = $"{http.Request.Scheme}://{http.Request.Host}{http.Request.PathBase}{CancelAddress}?token={booking.Token}";
             await SendAsync(http, booking.Email, T.Get("bookings.mail.customerSubject", new { service = service.Name }),
                 T.Get(settings.AutoConfirm ? "bookings.mail.customerConfirmed" : "bookings.mail.customerPending", new { name, service = service.Name, when, cancel }));

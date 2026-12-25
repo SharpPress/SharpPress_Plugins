@@ -49,6 +49,23 @@ namespace Forum.Tests
         }
 
         [Fact]
+        public async Task TheLatestTopicsAreOnlyThoseEveryoneCanRead()
+        {
+            Assert.Empty(await _forum.LatestAsync(5));
+            var open = await Board();
+            var first = await Topic(open);
+            _now = _now.AddDays(-90);
+            var old = await Topic(open, Ali);
+            _now = _now.AddDays(90).AddMinutes(1);
+            await Topic(await Board("Members", BoardAccess.SignedIn));
+            _settings.ApproveFirst = 5;
+            await _forum.StartAsync(open.Id, new User { Username = "new" }, "Waiting", "x");
+
+            Assert.Equal(new[] { first.Id, old.Id }, (await _forum.LatestAsync(5)).Select(item => item.Topic.Id));
+            Assert.Equal("General", Assert.Single(await _forum.LatestAsync(1)).Board.Name);
+        }
+
+        [Fact]
         public async Task BoardsAreOnlyOpenToThoseWhoMayReadThem()
         {
             var members = await Board("Members", BoardAccess.SignedIn);

@@ -1,0 +1,29 @@
+@{
+    var course = Model.Archive?.Kind == "category"
+        ? Model.List("courses").FirstOrDefault(slug => Model.PostsIn(slug, 1).SelectMany(post => post.Categories).Any(category => Model.IsCurrent(category.Url) && Uri.UnescapeDataString(category.Url.TrimEnd('/').Split('/')[^1]) == slug))
+        : null;
+}
+@if (course == null)
+{
+    await IncludeAsync("partials/ac-archive.cshtml", Model);
+}
+else
+{
+    var lessons = Model.PostsIn(course, 500).Reverse().ToList();
+    <div class="ac-course" data-ac-course="@string.Join(',', lessons.Select(post => post.Id))" data-urls="@string.Join('|', lessons.Select(post => post.Url))" data-continue="@Model.T("theme.academy.continueCourse")">
+        <header class="ac-course-head">
+            @{ await IncludeAsync("partials/breadcrumbs.cshtml", Model); }
+            <h1 dir="auto">@Model.Title</h1>
+            @if (!string.IsNullOrEmpty(Model.Archive!.Description))
+            {
+                <p class="ac-lead" dir="auto">@Model.Archive.Description</p>
+            }
+            <p class="ac-muted">@Model.Plural("theme.academy.lessons", lessons.Count, new { count = lessons.Count.ToString("N0") }) · @Model.Plural("theme.academy.minutes", lessons.Sum(post => post.ReadingMinutes), new { count = lessons.Sum(post => post.ReadingMinutes).ToString("N0") })</p>
+            <p><a class="button" href="@lessons[0].Url" data-ac-start>@Model.T("theme.academy.startCourse")</a></p>
+        </header>
+        @{
+            Model.ItemStyle = course;
+            await IncludeAsync("partials/ac-lessons.cshtml", Model);
+        }
+    </div>
+}

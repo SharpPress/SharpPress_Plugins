@@ -1,0 +1,42 @@
+@{
+    var footerMenu = Model.Menu("footer");
+    var footerText = Model.Setting("footerText", Model.Site.Description);
+}
+<footer class="site-footer">
+    <div class="container">
+        @if (Model.HasRegion("footer"))
+        {
+            <div class="footer-widgets">@Raw(Model.Region("footer"))</div>
+        }
+        <div class="footer-bottom">
+            <div class="footer-about">
+                <p class="footer-brand"><bdi>@Model.Site.Name</bdi></p>
+                @if (footerText.Length > 0)
+                {
+                    <p class="footer-text" dir="auto">@footerText</p>
+                }
+            </div>
+            @if (footerMenu.Count > 0)
+            {
+                <nav class="footer-nav" aria-label="@Model.T("theme.nav.footer")">
+                    <ul>
+                        @foreach (var item in footerMenu)
+                        {
+                            <li><a href="@item.Url">@item.Label</a></li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Model.FooterBadges))
+        {
+            <div class="footer-badges">@Raw(Model.FooterBadges)</div>
+        }
+        <div class="footer-legal">
+            <p>@Raw("&copy;") @DateTime.UtcNow.Year <bdi>@Model.Site.Name</bdi></p>
+            <p><a href="/rss.xml">@Model.T("theme.footer.rss")</a></p>
+        </div>
+    </div>
+</footer>
+<script src="@Model.VersionedAsset("assets/academy.js")" defer></script>
+@Raw(Model.Footer)@Raw(Model.AdminBarHtml)

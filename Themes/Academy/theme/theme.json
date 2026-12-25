@@ -1,0 +1,33 @@
+{
+  "id": "academy",
+  "name": "theme.academy.name",
+  "version": "1.0.0",
+  "author": "SharpPress Team",
+  "description": "theme.academy.description",
+  "icon": "assets/icon.svg",
+  "minHostVersion": "3.25.17",
+  "parent": "default",
+  "suggests": { "Members Only": "1.0.0", "DigiShop": "2.9.6", "Replies": "1.0.3" },
+  "layouts": [ "default", "full-width" ],
+  "styles": [ "assets/academy.css" ],
+  "settings": [
+    { "key": "accent", "type": "color", "label": "theme.academy.accent", "group": "theme.settings.colors", "default": "#2b3f9e", "cssVar": "--site-accent" },
+    { "key": "marker", "type": "color", "label": "theme.academy.marker", "group": "theme.settings.colors", "default": "#ffdc4a", "cssVar": "--ac-marker" },
+    { "key": "background", "type": "color", "label": "theme.settings.background", "group": "theme.settings.colors", "default": "#fcfcfa", "cssVar": "--site-bg" },
+    { "key": "text", "type": "color", "label": "theme.settings.text", "group": "theme.settings.colors", "default": "#2a2e40", "cssVar": "--site-text" },
+    { "key": "width", "type": "number", "label": "theme.settings.width", "group": "theme.settings.layout", "default": "1180", "min": 960, "max": 1600, "unit": "px", "cssVar": "--site-width" },
+    { "key": "radius", "type": "number", "label": "theme.settings.radius", "group": "theme.settings.layout", "default": "10", "min": 0, "max": 20, "unit": "px", "cssVar": "--site-radius" },
+    { "key": "courses", "type": "categories", "label": "theme.academy.courses", "group": "theme.academy.courseGroup" },
+    { "key": "heroTitle", "type": "text", "label": "theme.academy.heroTitle", "group": "theme.academy.opening" },
+    { "key": "heroText", "type": "textarea", "label": "theme.academy.heroText", "group": "theme.academy.opening" },
+    { "key": "heroImage", "type": "image", "label": "theme.academy.heroImage", "group": "theme.academy.opening" },
+    { "key": "teachers", "type": "textarea", "label": "theme.academy.teachers", "group": "theme.academy.teacherGroup" },
+    { "key": "teacherPhoto1", "type": "image", "label": "theme.academy.teacherPhoto1", "group": "theme.academy.teacherGroup" },
+    { "key": "teacherPhoto2", "type": "image", "label": "theme.academy.teacherPhoto2", "group": "theme.academy.teacherGroup" },
+    { "key": "teacherPhoto3", "type": "image", "label": "theme.academy.teacherPhoto3", "group": "theme.academy.teacherGroup" },
+    { "key": "teacherPhoto4", "type": "image", "label": "theme.academy.teacherPhoto4", "group": "theme.academy.teacherGroup" },
+    { "key": "showShop", "type": "toggle", "label": "theme.academy.showShop", "group": "theme.academy.homeGroup", "default": "true" },
+    { "key": "showPosts", "type": "toggle", "label": "theme.academy.showPosts", "group": "theme.academy.homeGroup", "default": "true" }
+  ],
+  "setup": [ "courses", "heroTitle", "heroText", "teachers" ]
+}

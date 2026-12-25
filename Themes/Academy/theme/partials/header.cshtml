@@ -1,0 +1,70 @@
+@{
+    var logo = Model.Setting("logo");
+    var isHome = Model.Template == "home" && (Model.Pager == null || Model.Pager.Page == 1);
+    var hasMenu = Model.Menu("primary").Count > 0 || Model.Languages.Count > 1;
+    var hasShop = Model.HasPlugin("DigiShop");
+    var cart = await Model.SharedMapAsync("digishop.cart");
+    var count = ThemeView.Text(cart, "countText");
+    var hasItems = ThemeView.Text(cart, "count") is not ("" or "0");
+}
+<a class="skip-link" href="#content">@Model.T("theme.nav.skip")</a>
+<header class="site-header ac-header">
+    <div class="container site-header-inner">
+        <a class="ac-brand" href="/" rel="home" aria-current="@(isHome ? "page" : null)">
+            @if (!string.IsNullOrEmpty(logo))
+            {
+                <img src="@logo" alt="@Model.Site.Name" class="brand-logo" height="40" />
+            }
+            else
+            {
+                <bdi>@Model.Site.Name</bdi>
+            }
+        </a>
+        @if (hasMenu)
+        {
+            <div class="site-menu" id="site-menu">
+                <a class="icon-button menu-close" href="#" data-menu-close aria-label="@Model.T("theme.nav.close")">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                </a>
+                @{ await IncludeAsync("partials/nav.cshtml", Model); }
+                @if (!Model.User.IsSignedIn)
+                {
+                    <a class="button button-quiet ac-menu-sign" href="/login">@Model.T("theme.academy.signIn")</a>
+                }
+            </div>
+        }
+        <div class="header-actions">
+            <a class="icon-button" href="/search" aria-label="@Model.T("theme.academy.search")" data-instant-search-anchor>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" stroke-width="2" /><path d="M16 16l4.500 4.500" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </a>
+            @if (Model.IsOn("showThemeToggle"))
+            {
+                <button type="button" class="icon-button ac-wide" data-theme-toggle aria-label="@Model.T("theme.toggle")" title="@Model.T("theme.toggle")">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+                </button>
+            }
+            @if (hasShop)
+            {
+                <a class="icon-button ac-cart" href="/shop/cart" aria-label="@Model.T("theme.academy.cart", new { count = count.Length > 0 ? count : "0" })">
+                    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false"><path d="M4 9h16l-1.600 10a2 2 0 0 1-2 1.700H7.600a2 2 0 0 1-2-1.700zM8 9a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    <span class="ac-count" data-shop-cart-count hidden="@(hasItems ? null : "hidden")">@count</span>
+                </a>
+            }
+            @if (!Model.User.IsSignedIn)
+            {
+                <a class="ac-sign ac-wide" href="/login">@Model.T("theme.academy.signIn")</a>
+                <a class="button ac-register" href="/register">@Model.T("theme.academy.register")</a>
+            }
+            @if (hasMenu)
+            {
+                <a class="icon-button menu-button" href="#site-menu" data-menu-button aria-controls="site-menu" aria-expanded="false" aria-label="@Model.T("theme.nav.open")">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                </a>
+            }
+        </div>
+    </div>
+</header>
+@if (Model.HasRegion("header"))
+{
+    <div class="header-widgets"><div class="container">@Raw(Model.Region("header"))</div></div>
+}

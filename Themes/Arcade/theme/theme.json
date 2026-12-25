@@ -1,0 +1,28 @@
+{
+  "id": "arcade",
+  "name": "theme.arcade.name",
+  "version": "1.0.0",
+  "author": "SharpPress Team",
+  "description": "theme.arcade.description",
+  "icon": "assets/icon.svg",
+  "minHostVersion": "3.25.17",
+  "parent": "default",
+  "suggests": { "Forum": "1.0.0", "Donation Goals": "1.0.0", "DigiShop": "2.9.6" },
+  "layouts": [ "default", "full-width" ],
+  "styles": [ "assets/arcade.css" ],
+  "settings": [
+    { "key": "look", "type": "select", "label": "theme.arcade.look", "group": "theme.settings.colors", "default": "dark", "options": [ { "value": "dark", "label": "theme.arcade.lookDark" }, { "value": "light", "label": "theme.arcade.lookLight" }, { "value": "visitor", "label": "theme.arcade.lookVisitor" } ] },
+    { "key": "accent", "type": "color", "label": "theme.arcade.accent", "group": "theme.settings.colors", "default": "#ff6a3d", "cssVar": "--site-accent" },
+    { "key": "width", "type": "number", "label": "theme.settings.width", "group": "theme.settings.layout", "default": "1280", "min": 960, "max": 1600, "unit": "px", "cssVar": "--site-width" },
+    { "key": "heroTitle", "type": "text", "label": "theme.arcade.heroTitle", "group": "theme.arcade.opening" },
+    { "key": "heroText", "type": "textarea", "label": "theme.arcade.heroText", "group": "theme.arcade.opening" },
+    { "key": "heroImage", "type": "image", "label": "theme.arcade.heroImage", "group": "theme.arcade.opening" },
+    { "key": "servers", "type": "textarea", "label": "theme.arcade.servers", "group": "theme.arcade.serverGroup" },
+    { "key": "links", "type": "textarea", "label": "theme.arcade.links", "group": "theme.arcade.serverGroup" },
+    { "key": "newsCategories", "type": "categories", "label": "theme.arcade.newsCategories", "group": "theme.arcade.homeGroup" },
+    { "key": "showForum", "type": "toggle", "label": "theme.arcade.showForum", "group": "theme.arcade.homeGroup", "default": "true" },
+    { "key": "showGoal", "type": "toggle", "label": "theme.arcade.showGoal", "group": "theme.arcade.homeGroup", "default": "true" },
+    { "key": "showShop", "type": "toggle", "label": "theme.arcade.showShop", "group": "theme.arcade.homeGroup", "default": "true" }
+  ],
+  "setup": [ "heroTitle", "heroText", "servers", "links" ]
+}

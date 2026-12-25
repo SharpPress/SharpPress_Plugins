@@ -69,6 +69,18 @@ namespace Forum
             => (await _db.WhereAsync<ForumTopic>(topic => topic.BoardId == board.Id)).Where(topic => Sees(topic, user))
                 .OrderByDescending(topic => topic.Pinned).ThenByDescending(topic => topic.LastPostAt).ThenByDescending(topic => topic.Id).ToList();
 
+        public async Task<IReadOnlyList<(ForumTopic Topic, ForumBoard Board)>> LatestAsync(int limit)
+        {
+            var boards = (await BoardsAsync(null)).ToDictionary(board => board.Id);
+            if (boards.Count == 0)
+                return Array.Empty<(ForumTopic, ForumBoard)>();
+            List<(ForumTopic, ForumBoard)> Pick(IEnumerable<ForumTopic> topics)
+                => topics.Where(topic => !topic.Waiting && boards.ContainsKey(topic.BoardId)).OrderByDescending(topic => topic.LastPostAt).ThenByDescending(topic => topic.Id).Take(limit).Select(topic => (topic, boards[topic.BoardId])).ToList();
+            var since = _clock().AddDays(-30);
+            var found = Pick(await _db.WhereAsync<ForumTopic>(topic => topic.LastPostAt >= since));
+            return found.Count >= limit ? found : Pick(await _db.GetAllAsync<ForumTopic>());
+        }
+
         private static bool Sees(ForumTopic topic, User? user) => !topic.Waiting || IsStaff(user) || (user != null && Same(topic.Author, user.Username));
 
         private static bool Sees(ForumPost post, User? user) => !post.Waiting || IsStaff(user) || (user != null && Same(post.Author, user.Username));

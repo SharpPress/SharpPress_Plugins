@@ -1,0 +1,174 @@
+@{
+    const StringSplitOptions Clean = StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries;
+    var firstPage = Model.Pager == null || Model.Pager.Page == 1;
+    List<string[]> Rows(string key, int limit) => Model.Setting(key).Split('\n', Clean).Select(line => line.Split('|', StringSplitOptions.TrimEntries)).Where(parts => parts[0].Length > 0).Take(limit).ToList();
+    var features = Rows("features", 12);
+    var plans = Rows("plans", 4);
+    var questions = Rows("questions", 20).Where(parts => parts.Length > 1).ToList();
+    var tour = Enumerable.Range(1, 3).Select(number => (Lines: Model.Setting("tour" + number).Split('\n', Clean), Image: Model.Setting("tourImage" + number))).Where(step => step.Lines.Length > 0).ToList();
+    var heroImage = Model.Setting("heroImage");
+    var heroText = Model.Setting("heroText", Model.Site.Description);
+    var startUrl = Model.Setting("startUrl").Trim();
+    var startNote = Model.Setting("startNote");
+    var chosen = Model.List("newsCategories");
+    var news = !Model.IsOn("showNews") ? new List<ThemePost>()
+        : (chosen.Count > 0 ? chosen.SelectMany(slug => Model.PostsIn(slug, 5)).GroupBy(post => post.Id).Select(group => group.First()).OrderByDescending(post => post.PublishedAt) : (IEnumerable<ThemePost>)Model.Posts).Take(5).ToList();
+}
+@if (!firstPage)
+{
+    <h1 class="section-title">@Model.T("theme.launch.newsTitle")</h1>
+    await IncludeAsync("partials/post-list.cshtml", Model);
+    await IncludeAsync("partials/pager.cshtml", Model);
+    return;
+}
+<div class="ln-home">
+    <section class="ln-hero @(heroImage.Length > 0 ? "has-shot" : null)" aria-labelledby="ln-title">
+        <div class="ln-hero-text">
+            <h1 id="ln-title" dir="auto">@Model.Setting("heroTitle", Model.Site.Name)</h1>
+            <div class="ln-hero-side">
+                @if (heroText.Length > 0)
+                {
+                    <p dir="auto">@heroText</p>
+                }
+                <div class="ln-actions">
+                    @if (startUrl.Length > 0)
+                    {
+                        <a class="button" href="@startUrl">@Model.Setting("startText", Model.T("theme.launch.start"))</a>
+                    }
+                    @if (plans.Count > 0)
+                    {
+                        <a class="button button-quiet" href="#prices" hx-boost="false">@Model.T("theme.launch.seePrices")</a>
+                    }
+                    @if (startNote.Length > 0)
+                    {
+                        <span class="ln-note"><bdi>@startNote</bdi></span>
+                    }
+                </div>
+            </div>
+        </div>
+        @if (heroImage.Length > 0)
+        {
+            <div class="ln-window"><img src="@heroImage" alt="" width="1600" height="1000" fetchpriority="high" decoding="async" /></div>
+        }
+    </section>
+
+    @if (features.Count > 0)
+    {
+        <section class="ln-section" aria-labelledby="ln-features">
+            <h2 id="ln-features">@Model.T("theme.launch.featuresTitle")</h2>
+            <ul class="ln-features">
+                @foreach (var feature in features)
+                {
+                    <li>
+                        <h3><bdi>@feature[0]</bdi></h3>
+                        @if (feature.Length > 1 && feature[1].Length > 0)
+                        {
+                            <p dir="auto">@feature[1]</p>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (tour.Count > 0)
+    {
+        <div class="ln-tour">
+            @foreach (var step in tour)
+            {
+                <section class="ln-step @(step.Image.Length > 0 ? null : "no-shot")">
+                    <div class="ln-step-text">
+                        <h2 dir="auto">@step.Lines[0]</h2>
+                        @foreach (var line in step.Lines.Skip(1))
+                        {
+                            <p dir="auto">@line</p>
+                        }
+                    </div>
+                    @if (step.Image.Length > 0)
+                    {
+                        <div class="ln-window"><img src="@step.Image" alt="" width="1200" height="800" loading="lazy" decoding="async" /></div>
+                    }
+                </section>
+            }
+        </div>
+    }
+
+    @if (plans.Count > 0)
+    {
+        <section class="ln-section ln-prices" id="prices" aria-labelledby="ln-prices">
+            <h2 id="ln-prices">@Model.T("theme.launch.plansTitle")</h2>
+            <ul class="ln-plans">
+                @foreach (var plan in plans)
+                {
+                    var best = plan[0].StartsWith('*');
+                    var name = plan[0].TrimStart('*').Trim();
+                    <li class="@(best ? "is-best" : null)">
+                        <h3><bdi>@name</bdi>@if (best) {<span class="ln-best">@Model.T("theme.launch.recommended")</span>}</h3>
+                        <p class="ln-price"><strong><bdi>@plan.ElementAtOrDefault(1)</bdi></strong> <span>@plan.ElementAtOrDefault(2)</span></p>
+                        @if ((plan.ElementAtOrDefault(4) ?? string.Empty).Length > 0)
+                        {
+                            <ul>
+                                @foreach (var item in plan[4].Split(new[] { ';', '؛' }, Clean))
+                                {
+                                    <li><bdi>@item</bdi></li>
+                                }
+                            </ul>
+                        }
+                        @if ((plan.ElementAtOrDefault(3) ?? string.Empty).Length > 0)
+                        {
+                            <a class="button @(best ? null : "button-quiet")" href="@plan[3]">@Model.T("theme.launch.choose", new { plan = name })</a>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (Model.Setting("plansNote").Length > 0)
+            {
+                <p class="ln-note" dir="auto">@Model.Setting("plansNote")</p>
+            }
+        </section>
+    }
+
+    @if (questions.Count > 0)
+    {
+        <section class="ln-section ln-questions" aria-labelledby="ln-questions">
+            <div>
+                <h2 id="ln-questions">@Model.T("theme.launch.questionsTitle")</h2>
+                @if (Model.HasPlugin("Support Tickets"))
+                {
+                    <p>@Model.T("theme.launch.stillStuck")<br /><a href="/support">@Model.T("theme.launch.askSupport")</a></p>
+                }
+            </div>
+            <div class="ln-answers">
+                @foreach (var question in questions)
+                {
+                    <details>
+                        <summary><bdi>@question[0]</bdi></summary>
+                        <p dir="auto">@question[1]</p>
+                    </details>
+                }
+            </div>
+        </section>
+    }
+
+    @if (news.Count > 0)
+    {
+        <section class="ln-section ln-news" aria-labelledby="ln-news">
+            <h2 id="ln-news">@Model.T("theme.launch.newsTitle")</h2>
+            <ol>
+                @foreach (var post in news)
+                {
+                    <li>
+                        <time datetime="@post.PublishedIso">@post.PublishedText</time>
+                        <div>
+                            <h3><a href="@post.Url"><bdi>@post.Title</bdi></a></h3>
+                            @if (!string.IsNullOrEmpty(post.Excerpt))
+                            {
+                                <p dir="auto">@post.Excerpt</p>
+                            }
+                        </div>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+</div>

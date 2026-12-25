@@ -1,0 +1,87 @@
+@{
+    var logo = Model.Setting("logo");
+    var isHome = Model.Template == "home" && (Model.Pager == null || Model.Pager.Page == 1);
+    var primary = Model.Menu("primary").Count > 0;
+    var hasShop = Model.HasPlugin("DigiShop");
+    var hasForum = Model.HasPlugin("Forum");
+    var hasMenu = primary || hasShop || hasForum || Model.Languages.Count > 1;
+    var cart = await Model.SharedMapAsync("digishop.cart");
+    var count = ThemeView.Text(cart, "countText");
+    var hasItems = ThemeView.Text(cart, "count") is not ("" or "0");
+}
+<a class="skip-link" href="#content">@Model.T("theme.nav.skip")</a>
+<header class="site-header ad-header">
+    <div class="container site-header-inner">
+        <a class="ad-brand" href="/" rel="home" aria-current="@(isHome ? "page" : null)">
+            @if (!string.IsNullOrEmpty(logo))
+            {
+                <img src="@logo" alt="@Model.Site.Name" class="brand-logo" height="44" />
+            }
+            else
+            {
+                <bdi>@Model.Site.Name</bdi>
+            }
+        </a>
+        @if (hasMenu)
+        {
+            <div class="site-menu" id="site-menu">
+                <a class="icon-button menu-close" href="#" data-menu-close aria-label="@Model.T("theme.nav.close")">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" /></svg>
+                </a>
+                @if (!primary && (hasForum || hasShop))
+                {
+                    <nav class="site-nav" aria-label="@Model.T("theme.nav.main")">
+                        <ul>
+                            @if (hasForum)
+                            {
+                                <li><a href="/forum" aria-current="@(Model.IsCurrent("/forum") ? "page" : null)">@Model.T("theme.arcade.forum")</a></li>
+                            }
+                            @if (hasShop)
+                            {
+                                <li><a href="/shop" aria-current="@(Model.IsCurrent("/shop") ? "page" : null)">@Model.T("theme.arcade.shop")</a></li>
+                            }
+                        </ul>
+                    </nav>
+                }
+                @{ await IncludeAsync("partials/nav.cshtml", Model); }
+                @if (!Model.User.IsSignedIn)
+                {
+                    <a class="button button-quiet ad-menu-sign" href="/login">@Model.T("theme.arcade.signIn")</a>
+                }
+            </div>
+        }
+        <div class="header-actions">
+            <a class="icon-button" href="/search" aria-label="@Model.T("theme.arcade.search")" data-instant-search-anchor>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" stroke-width="2" /><path d="M16 16l4.500 4.500" stroke="currentColor" stroke-width="2" /></svg>
+            </a>
+            @if (Model.IsOn("showThemeToggle"))
+            {
+                <button type="button" class="icon-button ad-wide" data-theme-toggle aria-label="@Model.T("theme.toggle")" title="@Model.T("theme.toggle")">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+                </button>
+            }
+            @if (hasShop)
+            {
+                <a class="icon-button ad-cart" href="/shop/cart" aria-label="@Model.T("theme.arcade.cart", new { count = count.Length > 0 ? count : "0" })">
+                    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false"><path d="M3 4h3l2 11h10l3-8H7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M8 18h3v3H8zM15 18h3v3h-3z" fill="currentColor" /></svg>
+                    <span class="ad-count" data-shop-cart-count hidden="@(hasItems ? null : "hidden")">@count</span>
+                </a>
+            }
+            @if (!Model.User.IsSignedIn)
+            {
+                <a class="ad-sign ad-wide" href="/login">@Model.T("theme.arcade.signIn")</a>
+                <a class="button ad-join" href="/register">@Model.T("theme.arcade.register")</a>
+            }
+            @if (hasMenu)
+            {
+                <a class="icon-button menu-button" href="#site-menu" data-menu-button aria-controls="site-menu" aria-expanded="false" aria-label="@Model.T("theme.nav.open")">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" /></svg>
+                </a>
+            }
+        </div>
+    </div>
+</header>
+@if (Model.HasRegion("header"))
+{
+    <div class="header-widgets"><div class="container">@Raw(Model.Region("header"))</div></div>
+}

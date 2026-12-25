@@ -1,0 +1,30 @@
+@{
+    var showSidebar = Model.Template != "home" && !Model.Body.Contains("data-ac-course=") && !Model.BodyClass.Contains("digishop-page") && (Model.IsOn("showSidebar") || Model.HasRegion("sidebar"));
+    var shopHead = Model.Head.Contains("digishop-assets") ? null : await Model.SharedAsync("digishop.head") as string;
+}
+<!DOCTYPE html>
+<html lang="@Model.Lang" dir="@Model.Dir">
+<head>
+    @{ await IncludeAsync("partials/head.cshtml", Model); }
+    @Raw(shopHead ?? string.Empty)
+</head>
+<body hx-boost="true" class="theme-default theme-@Model.ThemeId layout-default @Model.BodyClass@(Model.AdminBarActive ? " sp-has-admin-bar" : "")">
+    @{ await IncludeAsync("partials/announcement.cshtml", Model); }
+    @{ await IncludeAsync("partials/header.cshtml", Model); }
+
+    <div class="container site-body @(showSidebar ? "has-sidebar" : null)">
+        <main class="site-main" id="content" tabindex="-1">
+            @Raw(Model.Body)
+        </main>
+
+        @if (showSidebar)
+        {
+            <aside class="site-sidebar" aria-label="@Model.T("theme.sidebar.label")">
+                @{ await IncludeAsync("partials/sidebar.cshtml", Model); }
+            </aside>
+        }
+    </div>
+
+    @{ await IncludeAsync("partials/footer.cshtml", Model); }
+</body>
+</html>

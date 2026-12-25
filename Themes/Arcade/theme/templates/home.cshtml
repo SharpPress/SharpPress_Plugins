@@ -1,0 +1,176 @@
+@{
+    const StringSplitOptions Clean = StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries;
+    var firstPage = Model.Pager == null || Model.Pager.Page == 1;
+    List<string[]> Rows(string key, int limit) => Model.Setting(key).Split('\n', Clean).Select(line => line.Split('|', StringSplitOptions.TrimEntries)).Where(parts => parts.Length > 1 && parts[0].Length > 0 && parts[1].Length > 0).Take(limit).ToList();
+    var servers = Rows("servers", 8);
+    var links = Rows("links", 8);
+    var chosen = Model.List("newsCategories");
+    var news = (chosen.Count > 0 ? chosen.SelectMany(slug => Model.PostsIn(slug, 5)).GroupBy(post => post.Id).Select(group => group.First()).OrderByDescending(post => post.PublishedAt) : (IEnumerable<ThemePost>)Model.Posts).Take(5).ToList();
+    var hasForum = Model.IsOn("showForum") && Model.HasPlugin("Forum");
+    var forum = hasForum ? await Model.SharedMapAsync("forum") : new Dictionary<string, object?>();
+    var topics = ThemeView.ItemsOf(forum, "topics").Take(6).ToList();
+    var giving = Model.IsOn("showGoal") && Model.HasPlugin("Donation Goals") ? await Model.SharedMapAsync("donationgoals") : new Dictionary<string, object?>();
+    var goals = ThemeView.ItemsOf(giving, "goals").Take(1).ToList();
+    var supporters = ThemeView.ItemsOf(giving, "supporters");
+    var sections = Model.IsOn("showShop") && Model.HasPlugin("DigiShop") ? await Model.SharedMapAsync("digishop.sections") : new Dictionary<string, object?>();
+    var products = ThemeView.ItemsOf(sections, "featured").Concat(ThemeView.ItemsOf(sections, "newest")).GroupBy(product => ThemeView.Text(product, "url")).Select(group => group.First()).Take(8).ToList();
+    var heroImage = Model.Setting("heroImage");
+    var heroText = Model.Setting("heroText", Model.Site.Description);
+}
+@if (!firstPage)
+{
+    <h1 class="section-title">@Model.T("theme.arcade.newsTitle")</h1>
+    await IncludeAsync("partials/post-list.cshtml", Model);
+    await IncludeAsync("partials/pager.cshtml", Model);
+    return;
+}
+<div class="ad-home">
+    <section class="ad-hero @(heroImage.Length > 0 ? "has-photo" : null)" aria-labelledby="ad-title">
+        @if (heroImage.Length > 0)
+        {
+            <img src="@heroImage" alt="" width="1600" height="700" fetchpriority="high" decoding="async" />
+        }
+        <div class="ad-hero-text">
+            <h1 id="ad-title" dir="auto">@Model.Setting("heroTitle", Model.Site.Name)</h1>
+            @if (heroText.Length > 0)
+            {
+                <p dir="auto">@heroText</p>
+            }
+            @if (links.Count > 0)
+            {
+                <ul class="ad-links">
+                    @foreach (var link in links)
+                    {
+                        <li><a class="button button-quiet" href="@link[1]" rel="noopener" target="_blank"><bdi>@link[0]</bdi></a></li>
+                    }
+                </ul>
+            }
+        </div>
+        @if (servers.Count > 0)
+        {
+            <section class="ad-panel ad-servers" aria-labelledby="ad-servers-title">
+                <h2 id="ad-servers-title">@Model.T("theme.arcade.serversTitle")</h2>
+                <ul>
+                    @foreach (var server in servers)
+                    {
+                        <li>
+                            <h3><bdi>@server[0]</bdi></h3>
+                            @if (server.Length > 2)
+                            {
+                                <p class="ad-muted"><bdi>@server[2]</bdi></p>
+                            }
+                            <div class="ad-address">
+                                <code dir="ltr">@server[1]</code>
+                                <button type="button" class="link-button" data-ad-copy="@server[1]" data-copied="@Model.T("theme.arcade.copied")" hidden><span>@Model.T("theme.arcade.copy")</span><span class="visually-hidden"> @server[0]</span></button>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </section>
+
+    <div class="ad-columns">
+        <div class="ad-main">
+            @if (news.Count > 0)
+            {
+                <section aria-labelledby="ad-news-title">
+                    <h2 id="ad-news-title">@Model.T("theme.arcade.newsTitle")</h2>
+                    <article class="ad-lead @(string.IsNullOrEmpty(news[0].Image) ? "no-photo" : null)">
+                        @if (!string.IsNullOrEmpty(news[0].Image))
+                        {
+                            <a href="@news[0].Url" tabindex="-1" aria-hidden="true"><img src="@news[0].Image" alt="" width="1200" height="600" loading="lazy" decoding="async" /></a>
+                        }
+                        <time datetime="@news[0].PublishedIso">@news[0].PublishedText</time>
+                        <h3><a href="@news[0].Url"><bdi>@news[0].Title</bdi></a></h3>
+                        @if (!string.IsNullOrEmpty(news[0].Excerpt))
+                        {
+                            <p dir="auto">@news[0].Excerpt</p>
+                        }
+                    </article>
+                    @if (news.Count > 1)
+                    {
+                        <ul class="ad-news">
+                            @foreach (var post in news.Skip(1))
+                            {
+                                <li>
+                                    <a href="@post.Url"><bdi>@post.Title</bdi></a>
+                                    <time datetime="@post.PublishedIso">@post.PublishedText</time>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (chosen.Count == 0 && Model.Pager != null && Model.Pager.TotalPages > 1)
+                    {
+                        <p><a href="@Model.Pager.NextUrl">@Model.T("theme.arcade.allNews")</a></p>
+                    }
+                </section>
+            }
+        </div>
+        <div class="ad-side">
+            @if (hasForum)
+            {
+                <section class="ad-panel" aria-labelledby="ad-forum-title">
+                    <h2 id="ad-forum-title">@Model.T("theme.arcade.forumTitle")</h2>
+                    @if (topics.Count == 0)
+                    {
+                        <p class="ad-muted">@Model.T("theme.arcade.emptyForum")</p>
+                    }
+                    else
+                    {
+                        <ul class="ad-topics">
+                            @foreach (var topic in topics)
+                            {
+                                <li>
+                                    <a href="@ThemeView.Text(topic, "url")"><bdi>@ThemeView.Text(topic, "title")</bdi></a>
+                                    <p class="ad-muted">@Model.T("theme.arcade.by", new { name = "⁨" + ThemeView.Text(topic, "lastAuthor") + "⁩" }) · @ThemeView.Text(topic, "repliesText") · <bdi>@ThemeView.Text(topic, "board")</bdi></p>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <p><a href="/forum">@Model.T("theme.arcade.openForum")</a></p>
+                </section>
+            }
+            @foreach (var goal in goals)
+            {
+                var hasTarget = ThemeView.Text(goal, "target").Length > 0;
+                <section class="ad-panel ad-goal" aria-labelledby="ad-goal-title">
+                    <h2 id="ad-goal-title">@Model.T("theme.arcade.goalTitle")</h2>
+                    <h3><a href="@ThemeView.Text(goal, "url")"><bdi>@ThemeView.Text(goal, "title")</bdi></a></h3>
+                    @if (hasTarget)
+                    {
+                        <div class="ad-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@ThemeView.Text(goal, "percent")" aria-valuetext="@ThemeView.Text(goal, "percentText")" aria-labelledby="ad-goal-title"><div style="inline-size:@(ThemeView.Text(goal, "percent"))%"></div></div>
+                        <p>@Model.T("theme.arcade.raisedOf", new { raised = ThemeView.Text(goal, "raised"), target = ThemeView.Text(goal, "target") })</p>
+                    }
+                    <a class="button" href="@ThemeView.Text(goal, "url")">@ThemeView.Text(goal, "giveText")</a>
+                    @if (supporters.Count > 0)
+                    {
+                        <h3>@Model.T("theme.arcade.supporters")</h3>
+                        <ol class="ad-supporters">
+                            @foreach (var supporter in supporters)
+                            {
+                                <li><bdi>@ThemeView.Text(supporter, "name")</bdi> <span>@ThemeView.Text(supporter, "amount")</span></li>
+                            }
+                        </ol>
+                    }
+                </section>
+            }
+        </div>
+    </div>
+
+    @if (products.Count > 0)
+    {
+        <section class="digishop ad-shop" aria-labelledby="ad-shop-title">
+            <header>
+                <h2 id="ad-shop-title">@Model.T("theme.arcade.shopTitle")</h2>
+                <a href="/shop">@Model.T("theme.arcade.seeAll")</a>
+            </header>
+            <ul class="shop-rail">
+                @foreach (var product in products)
+                {
+                    @Raw(ThemeView.Text(product, "card"))
+                }
+            </ul>
+        </section>
+    }
+</div>

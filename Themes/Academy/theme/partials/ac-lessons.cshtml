@@ -1,0 +1,25 @@
+@{ var lessons = Model.PostsIn(Model.ItemStyle, 500).Reverse().ToList(); }
+<div class="ac-progress" data-ac-progress data-text="@Model.T("theme.academy.progress", new { done = "{0}", total = "{1}" })" hidden>
+    <div class="ac-track"><div></div></div>
+    <p><span data-ac-count></span> <small>@Model.T("theme.academy.progressNote")</small></p>
+</div>
+<ol class="ac-lessons">
+    @foreach (var lesson in lessons)
+    {
+        var current = Model.Post != null && Model.Post.Id == lesson.Id;
+        <li data-ac-lesson="@lesson.Id">
+            <a href="@lesson.Url" aria-current="@(current ? "page" : null)">
+                <strong><bdi>@lesson.Title</bdi></strong>
+                @if (Model.Post == null && !string.IsNullOrEmpty(lesson.Excerpt))
+                {
+                    <span class="ac-muted" dir="auto">@lesson.Excerpt</span>
+                }
+                @if (Model.Post == null)
+                {
+                    <small>@Model.Plural("theme.post.minutes", lesson.ReadingMinutes, new { count = lesson.ReadingMinutes.ToString("N0") })</small>
+                }
+            </a>
+            <span class="visually-hidden" data-ac-done hidden>@Model.T("theme.academy.finished")</span>
+        </li>
+    }
+</ol>

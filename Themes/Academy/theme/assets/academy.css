@@ -1,0 +1,600 @@
+:root {
+    --width: var(--site-width, 1180px);
+    --radius: var(--site-radius, 10px);
+    --bg: var(--site-bg, #fcfcfa);
+    --surface-2: #eff0f5;
+    --text: var(--site-text, #2a2e40);
+    --text-strong: #12162a;
+    --muted: #5c6176;
+    --border: #dfe1ea;
+    --border-strong: #b7bbce;
+    --accent: var(--site-accent, #2b3f9e);
+    --ac-mark: var(--ac-marker, #ffdc4a);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #131624;
+        --surface: #1b1f31;
+        --surface-2: #262b41;
+        --text: #d6d9e6;
+        --text-strong: #f6f7fc;
+        --muted: #9ba1b9;
+        --border: #2e344e;
+        --border-strong: #4c5475;
+        --accent: color-mix(in srgb, var(--site-accent, #2b3f9e) 40%, #dbe2ff);
+        --on-accent: #10142a;
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg: #131624;
+    --surface: #1b1f31;
+    --surface-2: #262b41;
+    --text: #d6d9e6;
+    --text-strong: #f6f7fc;
+    --muted: #9ba1b9;
+    --border: #2e344e;
+    --border-strong: #4c5475;
+    --accent: color-mix(in srgb, var(--site-accent, #2b3f9e) 40%, #dbe2ff);
+    --on-accent: #10142a;
+}
+
+.ac-header {
+    background: var(--bg);
+}
+
+.ac-brand {
+    overflow: hidden;
+    color: var(--text-strong);
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ac-header .site-menu {
+    flex: 1;
+    justify-content: space-between;
+    margin-inline-start: var(--space-4);
+}
+
+.ac-header .header-actions {
+    margin-inline-start: auto;
+}
+
+.ac-sign {
+    padding: var(--space-2) var(--space-3);
+    color: var(--text-strong);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ac-sign:hover {
+    color: var(--accent);
+}
+
+.ac-register {
+    padding-inline: var(--space-4);
+    white-space: nowrap;
+}
+
+.ac-cart {
+    position: relative;
+}
+
+.ac-count {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    min-inline-size: 19px;
+    block-size: 19px;
+    padding-inline: 5px;
+    color: #12162a;
+    background: var(--ac-mark);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.ac-count[hidden] {
+    display: none;
+}
+
+.ac-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(56px, 7vw, 96px);
+}
+
+.ac-hero {
+    display: grid;
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+}
+
+.ac-hero.has-photo {
+    grid-template-columns: minmax(0, 1.150fr) minmax(0, 1fr);
+}
+
+.ac-hero > img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 5 / 4;
+    border-radius: calc(var(--radius) * 1.6);
+    object-fit: cover;
+}
+
+.ac-hero-text {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: 800px;
+}
+
+.ac-hero h1 {
+    font-size: clamp(2.200rem, 1.400rem + 3.200vw, 3.900rem);
+    font-weight: 850;
+    line-height: 1.15;
+}
+
+[dir="rtl"] .ac-hero h1 {
+    line-height: 1.5;
+}
+
+.ac-hero mark {
+    padding-inline: 0.12em;
+    margin-inline: -0.12em;
+    color: inherit;
+    background: linear-gradient(transparent 52%, var(--ac-mark) 52%, var(--ac-mark) 88%, transparent 88%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+:root[data-theme="dark"] .ac-hero mark {
+    color: #12162a;
+    background: var(--ac-mark);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .ac-hero mark {
+        color: #12162a;
+        background: var(--ac-mark);
+    }
+}
+
+.ac-hero p {
+    max-inline-size: 56ch;
+    font-size: 1.15rem;
+}
+
+.ac-hero form {
+    display: flex;
+    gap: var(--space-2);
+    max-inline-size: 520px;
+}
+
+.ac-hero input {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.ac-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    min-inline-size: 0;
+}
+
+.ac-section h2 {
+    font-size: clamp(1.600rem, 1.300rem + 1.200vw, 2.200rem);
+    font-weight: 800;
+}
+
+.ac-head {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.ac-courses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ac-courses > li {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: calc(var(--radius) * 1.2);
+    overflow: hidden;
+}
+
+.ac-courses > li > img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.ac-courses > li > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+}
+
+.ac-courses h3 {
+    font-size: 1.300rem;
+    font-weight: 780;
+}
+
+.ac-courses h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ac-courses h3 a:hover {
+    color: var(--accent);
+}
+
+.ac-muted {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.ac-courses ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: lesson;
+}
+
+.ac-courses ol li {
+    display: flex;
+    gap: var(--space-3);
+    padding-block: 7px;
+    border-block-start: 1px solid var(--border);
+    counter-increment: lesson;
+}
+
+.ac-courses ol li::before {
+    color: var(--muted);
+    content: counter(lesson);
+    font-variant-numeric: tabular-nums;
+}
+
+[lang="fa"] .ac-courses ol li::before {
+    content: counter(lesson, persian);
+}
+
+.ac-courses ol a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.ac-courses ol a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.ac-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    align-items: center;
+    margin-block-start: auto;
+    padding-block-start: var(--space-3);
+}
+
+.ac-teachers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ac-teachers li {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.ac-teachers img,
+.ac-initial {
+    display: grid;
+    place-items: center;
+    inline-size: 108px;
+    block-size: 108px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: calc(var(--radius) * 1.2);
+    font-size: 2.400rem;
+    font-weight: 800;
+    object-fit: cover;
+}
+
+.ac-teachers h3 {
+    font-size: 1.200rem;
+}
+
+.ac-subject {
+    margin-block-end: var(--space-2);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.ac-course {
+    display: grid;
+    gap: var(--space-6);
+    max-inline-size: 860px;
+    margin-inline: auto;
+}
+
+.ac-course-head {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.ac-course-head h1 {
+    font-size: clamp(2rem, 1.500rem + 2vw, 3rem);
+    font-weight: 850;
+}
+
+.ac-lead {
+    font-size: 1.150rem;
+}
+
+.ac-lessons {
+    margin: 0;
+    padding: 0;
+    border-block-end: 1px solid var(--border);
+    list-style: none;
+    counter-reset: lesson;
+}
+
+.ac-lessons li {
+    position: relative;
+    counter-increment: lesson;
+}
+
+.ac-lessons a {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--space-4);
+    padding: var(--space-4) var(--space-3);
+    padding-inline-start: 60px;
+    color: var(--text);
+    border-block-start: 1px solid var(--border);
+    text-decoration: none;
+}
+
+.ac-lessons a::before {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-start: 10px;
+    display: grid;
+    place-items: center;
+    inline-size: 34px;
+    block-size: 34px;
+    color: var(--accent);
+    border: 2px solid var(--border-strong);
+    border-radius: 50%;
+    content: counter(lesson);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+[lang="fa"] .ac-lessons a::before {
+    content: counter(lesson, persian);
+}
+
+.ac-lessons strong {
+    grid-column: 1;
+    color: var(--text-strong);
+    font-size: 1.08rem;
+    font-weight: 650;
+}
+
+.ac-lessons .ac-muted {
+    grid-column: 1;
+}
+
+.ac-lessons small {
+    grid-area: 1 / 2;
+    align-self: center;
+    color: var(--muted);
+}
+
+.ac-lessons a:hover {
+    background: var(--surface-2);
+}
+
+.ac-lessons a[aria-current="page"] {
+    background: color-mix(in srgb, var(--ac-mark) 32%, transparent);
+}
+
+.ac-lessons .is-done a::before {
+    color: #fff;
+    background: #1d8a55;
+    border-color: #1d8a55;
+    content: "✓";
+}
+
+.ac-progress {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.ac-progress[hidden] {
+    display: none;
+}
+
+.ac-progress p {
+    color: var(--text-strong);
+    font-weight: 600;
+}
+
+.ac-progress small {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.ac-track {
+    block-size: 8px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.ac-track div {
+    block-size: 100%;
+    inline-size: 0;
+    background: #1d8a55;
+    border-radius: inherit;
+    transition: inline-size var(--dur-slow) var(--ease-standard);
+}
+
+.ac-lesson-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+}
+
+.ac-lesson {
+    max-inline-size: none;
+    min-inline-size: 0;
+    margin: 0;
+}
+
+.ac-outline {
+    position: sticky;
+    inset-block-start: calc(var(--space-5) + var(--sp-admin-bar-height, 0px));
+    display: grid;
+    gap: var(--space-4);
+    max-block-size: calc(100vh - 2 * var(--space-5) - var(--sp-admin-bar-height, 0px));
+    padding: var(--space-4) 0 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.2);
+    overflow-y: auto;
+}
+
+.ac-outline h2,
+.ac-outline .ac-progress {
+    padding-inline: var(--space-4);
+}
+
+.ac-outline h2 {
+    font-size: 1.150rem;
+}
+
+.ac-outline .ac-lessons {
+    border-block-end: 0;
+}
+
+.ac-outline .ac-lessons strong {
+    font-size: 0.98rem;
+}
+
+.ac-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    align-items: center;
+    margin-block-start: var(--space-7);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--border);
+}
+
+.ac-next [rel="next"] {
+    margin-inline-start: auto;
+}
+
+.ac-next [aria-pressed="true"] {
+    color: #fff;
+    background: #1d8a55;
+    border-color: #1d8a55;
+}
+
+.theme-academy .digishop .shop-toolbar {
+    display: none;
+}
+
+@media (max-width: 960px) {
+    .ac-lesson-page {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ac-outline {
+        position: static;
+        max-block-size: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .ac-header .site-menu {
+        justify-content: flex-start;
+        margin: 0;
+    }
+
+    .ac-hero.has-photo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 561px) {
+    .ac-menu-sign {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .ac-brand {
+        font-size: 1.150rem;
+    }
+
+    .ac-header .header-actions {
+        gap: 0;
+    }
+
+    .ac-register {
+        padding-inline: var(--space-3);
+    }
+
+    .ac-wide {
+        display: none;
+    }
+
+    .ac-teachers li {
+        grid-template-columns: 76px minmax(0, 1fr);
+    }
+
+    .ac-teachers img,
+    .ac-initial {
+        inline-size: 76px;
+        block-size: 76px;
+        font-size: 1.700rem;
+    }
+
+    .ac-lessons small {
+        grid-area: auto;
+    }
+}

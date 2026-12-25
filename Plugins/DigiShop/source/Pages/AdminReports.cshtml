@@ -91,7 +91,7 @@
 <section class="card sr-chart-card">
     @if (best != null)
     {
-        <p class="sr-peak">@t.Plural("digishop.reports.bestDay", best.Orders, new { day = t.Date(best.Day.ToDateTime(TimeOnly.MinValue), "d"), orders = t.Number(best.Orders), revenue = Model.Shop.FormatMoney(best.Revenue) })</p>
+        <p class="sr-peak">@t.Plural("digishop.reports.bestDay", best.Orders, new { day = t.Date(SharpPress.Localization.SiteTime.FromSite(best.Day.ToDateTime(TimeOnly.MinValue)), "d"), orders = t.Number(best.Orders), revenue = Model.Shop.FormatMoney(best.Revenue) })</p>
     }
     <div class="sr-scroll">
         @Html.Raw(DigiShop.SalesChart.Svg(report.Days, money, t["digishop.reports.salesPerDay"], t["digishop.reports.revenue"], t["digishop.reports.orders"]))

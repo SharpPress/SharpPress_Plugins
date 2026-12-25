@@ -1,9 +1,21 @@
+using System.Globalization;
+using SharpPress.Localization;
 using Xunit;
 
 namespace Bookings.Tests
 {
     public class BookingRulesTests
     {
+        private sealed class KeyText : ITranslator
+        {
+            public string this[string key] => key;
+            public string Get(string key, object? args = null) => key;
+            public string Plural(string key, long count, object? args = null) => key;
+            public bool Has(string key) => true;
+            public CultureInfo Culture => CultureInfo.InvariantCulture;
+            public bool IsRightToLeft => false;
+        }
+
         private static readonly DateOnly Monday = new(2026, 12, 21);
         private static readonly OpeningHour[] Hours = { new() { Day = 1, Opens = "09:00", Closes = "12:00" }, new() { Day = 1, Opens = "13:00", Closes = "14:00" } };
         private static readonly DateTime EarlierNow = new(2026, 12, 20, 8, 0, 0);
@@ -14,6 +26,35 @@ namespace Bookings.Tests
         public void SlotsFollowTheOpeningHoursAndLength()
             => Assert.Equal(new[] { "09:00", "09:30", "10:00", "10:30", "11:00", "13:00" },
                 Times(BookingRules.Slots(Monday, Hours, 60, 30, Array.Empty<Period>(), EarlierNow, 2, 1)));
+
+        [Fact]
+        public void TheWeekStartsOnTheChosenDayAndKnowsWhenItIsOpen()
+        {
+            var week = BookingRules.Week(Hours, DayOfWeek.Saturday);
+            Assert.Equal(new[] { DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday }, week.Take(3).Select(day => day.Day));
+            Assert.Equal(7, week.Count);
+            Assert.Equal(2, week[2].Times.Count);
+            Assert.Empty(week[0].Times);
+
+            Assert.True(BookingRules.IsOpen(Hours, Monday.ToDateTime(new TimeOnly(9, 0))));
+            Assert.False(BookingRules.IsOpen(Hours, Monday.ToDateTime(new TimeOnly(12, 0))));
+            Assert.False(BookingRules.IsOpen(Hours, Monday.AddDays(1).ToDateTime(new TimeOnly(9, 30))));
+        }
+
+        [Fact]
+        public void ShownTimesAreNotShiftedTwice()
+        {
+            var zone = SiteTime.Zone;
+            try
+            {
+                SiteTime.Zone = TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromMinutes(210), "test", "test");
+                Assert.Equal("09:00", BookingEndpoints.LocalDate(new KeyText(), Monday.ToDateTime(new TimeOnly(9, 0)), "HH:mm"));
+            }
+            finally
+            {
+                SiteTime.Zone = zone;
+            }
+        }
 
         [Fact]
         public void ClosedDaysAndBadHoursGiveNoSlots()

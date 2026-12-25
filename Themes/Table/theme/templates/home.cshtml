@@ -1,0 +1,249 @@
+@{
+    const StringSplitOptions Clean = StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries;
+    var firstPage = Model.Pager == null || Model.Pager.Page == 1;
+    var bookings = await Model.SharedMapAsync("bookings");
+    var days = ThemeView.ItemsOf(bookings, "hours");
+    var openNow = bookings.TryGetValue("openNow", out var open) && open is true;
+    var typedHours = Model.Setting("hours").Split('\n', Clean).Select(line => line.Split('|', StringSplitOptions.TrimEntries)).ToList();
+    var bookUrl = Model.Setting("bookUrl", Model.HasPlugin("Bookings") ? "/book" : string.Empty).Trim();
+    var heroImage = Model.Setting("heroImage");
+    var heroText = Model.Setting("heroText", Model.Site.Description);
+    var photos = Enumerable.Range(1, 5).Select(number => Model.Setting("photo" + number)).Where(url => url.Length > 0).ToList();
+    var address = Model.Setting("address").Trim();
+    var phone = Model.Setting("phone").Trim();
+    var mapUrl = Model.Setting("mapUrl").Trim();
+    var news = Model.IsOn("showNews") ? Model.Posts.Take(3).ToList() : new List<ThemePost>();
+
+    var menu = new List<(string Name, List<(string Name, string Price, string Text, string Url, bool Sold)> Dishes)>();
+    foreach (var line in Model.Setting("menu").Split('\n', Clean))
+    {
+        if (line.StartsWith('#'))
+        {
+            menu.Add((line.TrimStart('#').Trim(), new()));
+            continue;
+        }
+
+        if (menu.Count == 0)
+        {
+            menu.Add((string.Empty, new()));
+        }
+        var parts = line.Split('|', StringSplitOptions.TrimEntries);
+        menu[^1].Dishes.Add((parts[0], parts.ElementAtOrDefault(1) ?? string.Empty, parts.ElementAtOrDefault(2) ?? string.Empty, string.Empty, false));
+    }
+
+    if (menu.Count == 0 && Model.HasPlugin("DigiShop") && await Model.SharedAsync("digishop.categories") is IEnumerable<IReadOnlyDictionary<string, object?>> categories)
+    {
+        var byCategory = await Model.SharedMapAsync("digishop.byCategory");
+        foreach (var category in categories)
+        {
+            var dishes = ThemeView.ItemsOf(byCategory, ThemeView.Text(category, "slug"))
+                .Select(product => (ThemeView.Text(product, "name"), ThemeView.Text(product, "price"), ThemeView.Text(product, "summary"), ThemeView.Text(product, "url"), !(product.TryGetValue("inStock", out var stock) && stock is true))).ToList();
+            menu.Add((ThemeView.Text(category, "name"), dishes));
+        }
+    }
+    menu = menu.Where(section => section.Dishes.Count > 0).ToList();
+}
+@if (!firstPage)
+{
+    <h1 class="section-title">@Model.T("theme.table.newsTitle")</h1>
+    await IncludeAsync("partials/post-list.cshtml", Model);
+    await IncludeAsync("partials/pager.cshtml", Model);
+    return;
+}
+<div class="tb-home">
+    <section class="tb-hero @(heroImage.Length > 0 ? "has-photo" : null)" aria-labelledby="tb-title">
+        @if (heroImage.Length > 0)
+        {
+            <img src="@heroImage" alt="" width="1600" height="900" fetchpriority="high" decoding="async" />
+        }
+        <div class="tb-hero-card">
+            @if (days.Count > 0 && typedHours.Count == 0)
+            {
+                <p class="tb-status @(openNow ? "is-open" : null)">@Model.T(openNow ? "theme.table.openNow" : "theme.table.closedNow")</p>
+            }
+            <h1 id="tb-title" dir="auto">@Model.Setting("heroTitle", Model.Site.Name)</h1>
+            @if (heroText.Length > 0)
+            {
+                <p dir="auto">@heroText</p>
+            }
+            <div class="tb-actions">
+                @if (bookUrl.Length > 0)
+                {
+                    <a class="button" href="@bookUrl">@Model.Setting("bookText", Model.T("theme.table.book"))</a>
+                }
+                @if (menu.Count > 0)
+                {
+                    <a class="button button-quiet" href="#menu" hx-boost="false">@Model.T("theme.table.seeMenu")</a>
+                }
+            </div>
+        </div>
+    </section>
+
+    @if (menu.Count > 0)
+    {
+        <section class="tb-menu" id="menu" aria-labelledby="tb-menu-title">
+            <header>
+                <h2 id="tb-menu-title">@Model.T("theme.table.menuTitle")</h2>
+                @if (menu.Count(section => section.Name.Length > 0) > 2)
+                {
+                    <nav aria-label="@Model.T("theme.table.sections")">
+                        <ul>
+                            @for (var index = 0; index < menu.Count; index++)
+                            {
+                                if (menu[index].Name.Length > 0)
+                                {
+                                    <li><a href="#menu-@index" hx-boost="false">@menu[index].Name</a></li>
+                                }
+                            }
+                        </ul>
+                    </nav>
+                }
+            </header>
+            <div class="tb-sections">
+                @for (var index = 0; index < menu.Count; index++)
+                {
+                    <section id="menu-@index">
+                        @if (menu[index].Name.Length > 0)
+                        {
+                            <h3><bdi>@menu[index].Name</bdi></h3>
+                        }
+                        <ul>
+                            @foreach (var dish in menu[index].Dishes)
+                            {
+                                <li class="@(dish.Sold ? "is-sold" : null)">
+                                    <p class="tb-dish">
+                                        <strong>@if (dish.Url.Length > 0) {<a href="@dish.Url"><bdi>@dish.Name</bdi></a>} else {<bdi>@dish.Name</bdi>}</strong>
+                                        <span class="tb-dots" aria-hidden="true"></span>
+                                        <span class="tb-price"><bdi>@(dish.Sold ? Model.T("theme.table.soldOut") : dish.Price)</bdi></span>
+                                    </p>
+                                    @if (dish.Text.Length > 0)
+                                    {
+                                        <p class="tb-about" dir="auto">@dish.Text</p>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+            @if (Model.Setting("menuNote").Length > 0)
+            {
+                <p class="tb-about" dir="auto">@Model.Setting("menuNote")</p>
+            }
+        </section>
+    }
+
+    @if (photos.Count > 0)
+    {
+        <section class="tb-photos count-@photos.Count" aria-label="@Model.T("theme.table.photosTitle")">
+            @foreach (var photo in photos)
+            {
+                <img src="@photo" alt="" width="900" height="900" loading="lazy" decoding="async" />
+            }
+        </section>
+    }
+
+    @if (Model.Setting("storyText").Length > 0)
+    {
+        <section class="tb-story">
+            @if (Model.Setting("storyTitle").Length > 0)
+            {
+                <h2 dir="auto">@Model.Setting("storyTitle")</h2>
+            }
+            <div>
+                @foreach (var line in Model.Setting("storyText").Split('\n', Clean))
+                {
+                    <p dir="auto">@line</p>
+                }
+            </div>
+        </section>
+    }
+
+    @if (typedHours.Count > 0 || days.Count > 0 || address.Length > 0 || phone.Length > 0)
+    {
+        <section class="tb-visit" aria-labelledby="tb-visit-title">
+            <div class="tb-tiles" aria-hidden="true"></div>
+            <h2 id="tb-visit-title">@Model.T("theme.table.visitTitle")</h2>
+            <div class="tb-visit-grid">
+                @if (typedHours.Count > 0 || days.Count > 0)
+                {
+                    <div>
+                        <h3>@Model.T("theme.table.hoursTitle")</h3>
+                        <dl class="tb-hours">
+                            @if (typedHours.Count > 0)
+                            {
+                                foreach (var line in typedHours)
+                                {
+                                    <div><dt><bdi>@line[0]</bdi></dt><dd><bdi>@line.ElementAtOrDefault(1)</bdi></dd></div>
+                                }
+                            }
+                            else
+                            {
+                                foreach (var day in days)
+                                {
+                                    var times = ThemeView.ItemsOf(day, "times");
+                                    <div class="@(day["today"] is true ? "is-today" : null)">
+                                        <dt>@ThemeView.Text(day, "day")</dt>
+                                        <dd>
+                                            @if (times.Count == 0)
+                                            {
+                                                @Model.T("theme.table.closed")
+                                            }
+                                            @foreach (var time in times)
+                                            {
+                                                <span><bdi>@ThemeView.Text(time, "opens")</bdi> – <bdi>@ThemeView.Text(time, "closes")</bdi></span>
+                                            }
+                                        </dd>
+                                    </div>
+                                }
+                            }
+                        </dl>
+                    </div>
+                }
+                @if (address.Length > 0 || phone.Length > 0)
+                {
+                    <div class="tb-place">
+                        @if (address.Length > 0)
+                        {
+                            <h3>@Model.T("theme.table.addressTitle")</h3>
+                            <address dir="auto">@address</address>
+                        }
+                        @if (Model.Setting("visitNote").Length > 0)
+                        {
+                            <p class="tb-about" dir="auto">@Model.Setting("visitNote")</p>
+                        }
+                        @if (phone.Length > 0)
+                        {
+                            <p class="tb-number"><bdi>@phone</bdi></p>
+                        }
+                        <div class="tb-actions">
+                            @if (mapUrl.Length > 0)
+                            {
+                                <a class="button button-quiet" href="@mapUrl" rel="noopener" target="_blank">@Model.T("theme.table.map")</a>
+                            }
+                            @if (bookUrl.Length > 0)
+                            {
+                                <a class="button" href="@bookUrl">@Model.Setting("bookText", Model.T("theme.table.book"))</a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (news.Count > 0)
+    {
+        <section class="tb-news" aria-labelledby="tb-news-title">
+            <h2 id="tb-news-title">@Model.T("theme.table.newsTitle")</h2>
+            <div class="card-grid">
+                @foreach (var post in news)
+                {
+                    Model.Item = post;
+                    Model.ItemStyle = "compact";
+                    await IncludeAsync("partials/card.cshtml", Model);
+                }
+            </div>
+        </section>
+    }
+</div>

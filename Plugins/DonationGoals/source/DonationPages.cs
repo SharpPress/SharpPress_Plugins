@@ -70,6 +70,7 @@ namespace DonationGoals
             _context.MapGet(DonationService.Url, ListAsync);
             _context.MapGet(DonationService.Url + "/{slug}", (HttpContext http, string slug) => GoalAsync(http, slug, null));
             _context.MapPost(DonationService.Url + "/{slug}", GiveAsync);
+            _context.Pages.Share("donationgoals", http => Task.FromResult<object?>(Shared(http.Request.PathBase.Value ?? string.Empty)));
             var accessor = _context.ServiceProvider.GetRequiredService<IHttpContextAccessor>();
             _context.Filters.AddShortcode("donation-goal", shortcode =>
                 _donations.Find(shortcode.Attributes.GetValueOrDefault("goal") ?? string.Empty) is { } goal ? Style + Card(goal, accessor.HttpContext?.Request.PathBase.Value ?? string.Empty) : string.Empty);
@@ -83,6 +84,28 @@ namespace DonationGoals
                 return Style + $"<section class=\"dg-box\"><h3>{E(T["donationgoals.public.top"])}</h3>{Supporters(goal?.Id ?? 0, limit)}</section>";
             });
         }
+
+        private IReadOnlyDictionary<string, object?> Shared(string root) => new Dictionary<string, object?>
+        {
+            ["url"] = root + DonationService.Url,
+            ["goals"] = _donations.Goals.Where(_donations.Accepts).Select(goal =>
+            {
+                var progress = _donations.Progress(goal);
+                return (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>
+                {
+                    ["title"] = goal.Title,
+                    ["summary"] = goal.Summary,
+                    ["url"] = root + DonationService.UrlOf(goal),
+                    ["image"] = SafeImage(goal.ImageUrl) ? goal.ImageUrl : string.Empty,
+                    ["raised"] = Money(progress.Raised),
+                    ["target"] = goal.Target > 0 ? Money(goal.Target) : string.Empty,
+                    ["percent"] = goal.Target > 0 ? Math.Clamp(progress.Percent, 0, 100) : 0,
+                    ["percentText"] = T.Get("donationgoals.public.percent", new { percent = T.Number(progress.Percent) }),
+                    ["giveText"] = T["donationgoals.public.give"]
+                };
+            }).ToList(),
+            ["supporters"] = _donations.Top(0, 5).Select(supporter => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?> { ["name"] = supporter.Name, ["amount"] = Money(supporter.Amount) }).ToList()
+        };
 
         private string Bar(DonationGoal goal)
         {

@@ -113,7 +113,26 @@ namespace Forum
             _context.MapGet(Url + "/{board}", BoardAsync);
             _context.MapGet(Url + "/{board}/new", (HttpContext http, string board) => NewAsync(http, board, string.Empty, string.Empty, null));
             _context.MapPost(Url + "/{board}/new", StartAsync);
+            _context.Pages.Share("forum", async http => await SharedAsync(http.Request.PathBase.Value ?? string.Empty));
         }
+
+        private async Task<IReadOnlyDictionary<string, object?>> SharedAsync(string root) => new Dictionary<string, object?>
+        {
+            ["title"] = Title,
+            ["url"] = root + Url,
+            ["topics"] = (await _forum.LatestAsync(10)).Select(item => (IReadOnlyDictionary<string, object?>)new Dictionary<string, object?>
+            {
+                ["title"] = item.Topic.Title,
+                ["url"] = root + TopicUrl(item.Topic),
+                ["author"] = Name(item.Topic.Author),
+                ["lastAuthor"] = Name(item.Topic.LastAuthor),
+                ["replies"] = item.Topic.Replies,
+                ["repliesText"] = T.Plural("forum.replies", item.Topic.Replies, new { count = T.Number(item.Topic.Replies) }),
+                ["board"] = item.Board.Name,
+                ["boardUrl"] = root + BoardUrl(item.Board),
+                ["date"] = T.Date(item.Topic.LastPostAt, "g")
+            }).ToList()
+        };
 
         private static async Task<User?> UserAsync(HttpContext http)
             => http.User.Identity?.IsAuthenticated == true ? await http.RequestServices.GetRequiredService<IUserService>().GetUserAsync(http.User) is { } user && user.Roles != UserRole.Banned ? user : null : null;

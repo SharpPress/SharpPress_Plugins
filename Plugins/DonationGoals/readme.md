@@ -22,6 +22,8 @@ Put these in any post or page:
 - `[donation-goal goal="new-server"]` shows one goal with its bar and a button.
 - `[top-supporters goal="new-server" limit="10"]` lists the people who gave the most. Leave `goal` out to count every goal.
 
+Themes can read the open goals and the top 5 supporters as `donationgoals` (`url`, `goals`, `supporters`).
+
 ## Managing donations
 
 Open a goal to see its donations, hide a name and message, or add a donation that reached you another way, such as cash.

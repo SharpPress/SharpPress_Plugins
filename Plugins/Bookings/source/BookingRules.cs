@@ -6,6 +6,10 @@ namespace Bookings
 {
     public sealed record Period(DateTime Start, DateTime End);
 
+    public sealed record OpenTime(TimeOnly Opens, TimeOnly Closes);
+
+    public sealed record DayHours(DayOfWeek Day, IReadOnlyList<OpenTime> Times);
+
     public static class BookingRules
     {
         public const int MaxNameLength = 100;
@@ -18,6 +22,23 @@ namespace Bookings
 
         public static DateOnly? Day(string? value)
             => DateOnly.TryParseExact((value ?? "").Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;
+
+        public static IReadOnlyList<DayHours> Week(IEnumerable<OpeningHour> hours, DayOfWeek first)
+        {
+            var all = hours.ToList();
+            return Enumerable.Range(0, 7).Select(offset => (DayOfWeek)(((int)first + offset) % 7)).Select(day => new DayHours(day, all
+                .Where(hour => hour.Day == (int)day)
+                .Select(hour => (Opens: Clock(hour.Opens), Closes: Clock(hour.Closes)))
+                .Where(hour => hour.Opens != null && hour.Closes != null && hour.Closes > hour.Opens)
+                .Select(hour => new OpenTime(hour.Opens!.Value, hour.Closes!.Value))
+                .OrderBy(hour => hour.Opens).ToList())).ToList();
+        }
+
+        public static bool IsOpen(IEnumerable<OpeningHour> hours, DateTime nowLocal)
+        {
+            var time = TimeOnly.FromDateTime(nowLocal);
+            return Week(hours, nowLocal.DayOfWeek)[0].Times.Any(hour => time >= hour.Opens && time < hour.Closes);
+        }
 
         public static bool InRange(DateOnly day, DateTime nowLocal, int maxDaysAhead)
         {

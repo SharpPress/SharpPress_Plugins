@@ -1,0 +1,150 @@
+@{
+    const StringSplitOptions Clean = StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries;
+    var firstPage = Model.Pager == null || Model.Pager.Page == 1;
+    var courses = new List<(string Slug, ThemeLink Link, List<ThemePost> Lessons)>();
+    foreach (var slug in Model.List("courses"))
+    {
+        var lessons = Model.PostsIn(slug, 500).Reverse().ToList();
+        var link = lessons.SelectMany(post => post.Categories).FirstOrDefault(category => Uri.UnescapeDataString(category.Url.TrimEnd('/').Split('/')[^1]) == slug);
+        if (link != null)
+        {
+            courses.Add((slug, link, lessons));
+        }
+    }
+    var lessonIds = courses.SelectMany(course => course.Lessons).Select(post => post.Id).ToHashSet();
+    var teachers = Model.Setting("teachers").Split('\n', Clean).Select(line => line.Split('|', StringSplitOptions.TrimEntries)).Where(parts => parts[0].Length > 0).ToList();
+    var posts = Model.IsOn("showPosts") ? Model.Posts.Where(post => !lessonIds.Contains(post.Id)).Take(3).ToList() : new List<ThemePost>();
+    var products = Model.IsOn("showShop") && Model.HasPlugin("DigiShop") ? ThemeView.ItemsOf(await Model.SharedMapAsync("digishop.sections"), "newest").Take(6).ToList() : new();
+    var heroImage = Model.Setting("heroImage");
+    var heroText = Model.Setting("heroText", Model.Site.Description);
+    var pieces = Model.Setting("heroTitle", Model.Site.Name).Split('*');
+}
+@if (!firstPage)
+{
+    <h1 class="section-title">@Model.T("theme.academy.postsTitle")</h1>
+    await IncludeAsync("partials/post-list.cshtml", Model);
+    await IncludeAsync("partials/pager.cshtml", Model);
+    return;
+}
+<div class="ac-home">
+    <section class="ac-hero @(heroImage.Length > 0 ? "has-photo" : null)" aria-labelledby="ac-title">
+        <div class="ac-hero-text">
+            <h1 id="ac-title" dir="auto">@for (var index = 0; index < pieces.Length; index++) {if (index % 2 == 1 && index < pieces.Length - 1) {<mark>@pieces[index]</mark>} else {<text>@pieces[index]</text>}}</h1>
+            @if (heroText.Length > 0)
+            {
+                <p dir="auto">@heroText</p>
+            }
+            <form action="/search" method="get" role="search">
+                <label class="visually-hidden" for="ac-q">@Model.T("theme.academy.search")</label>
+                <input id="ac-q" type="search" name="q" placeholder="@Model.T("theme.academy.search")" maxlength="100" />
+                <button type="submit">@Model.T("theme.search.submit")</button>
+            </form>
+        </div>
+        @if (heroImage.Length > 0)
+        {
+            <img src="@heroImage" alt="" width="1000" height="800" fetchpriority="high" decoding="async" />
+        }
+    </section>
+
+    @if (courses.Count > 0)
+    {
+        <section class="ac-section" aria-labelledby="ac-courses-title">
+            <h2 id="ac-courses-title">@Model.T("theme.academy.coursesTitle")</h2>
+            <ul class="ac-courses">
+                @foreach (var course in courses)
+                {
+                    var cover = course.Lessons.Select(post => post.Image).FirstOrDefault(url => !string.IsNullOrEmpty(url));
+                    <li data-ac-course="@string.Join(',', course.Lessons.Select(post => post.Id))" data-urls="@string.Join('|', course.Lessons.Select(post => post.Url))" data-continue="@Model.T("theme.academy.continueCourse")">
+                        @if (cover != null)
+                        {
+                            <img src="@cover" alt="" width="640" height="400" loading="lazy" decoding="async" />
+                        }
+                        <div>
+                            <h3><a href="@course.Link.Url"><bdi>@course.Link.Label</bdi></a></h3>
+                            <p class="ac-muted">@Model.Plural("theme.academy.lessons", course.Lessons.Count, new { count = course.Lessons.Count.ToString("N0") }) · @Model.Plural("theme.academy.minutes", course.Lessons.Sum(post => post.ReadingMinutes), new { count = course.Lessons.Sum(post => post.ReadingMinutes).ToString("N0") })</p>
+                            <ol>
+                                @foreach (var lesson in course.Lessons.Take(3))
+                                {
+                                    <li><a href="@lesson.Url"><bdi>@lesson.Title</bdi></a></li>
+                                }
+                            </ol>
+                            <p class="ac-links">
+                                <a class="button" href="@course.Lessons[0].Url" data-ac-start>@Model.T("theme.academy.startCourse")</a>
+                                <a href="@course.Link.Url">@Model.T("theme.academy.seeCourse")</a>
+                            </p>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    else if (Model.User.IsAdmin)
+    {
+        <p class="empty-state">@Model.T("theme.academy.chooseCourses")</p>
+    }
+
+    @if (teachers.Count > 0)
+    {
+        <section class="ac-section" aria-labelledby="ac-teachers-title">
+            <h2 id="ac-teachers-title">@Model.T("theme.academy.teachersTitle")</h2>
+            <ul class="ac-teachers">
+                @for (var index = 0; index < teachers.Count; index++)
+                {
+                    var photo = Model.Setting("teacherPhoto" + (index + 1));
+                    <li>
+                        @if (photo.Length > 0)
+                        {
+                            <img src="@photo" alt="" width="200" height="200" loading="lazy" decoding="async" />
+                        }
+                        else
+                        {
+                            <span class="ac-initial" aria-hidden="true">@teachers[index][0].Substring(0, 1)</span>
+                        }
+                        <div>
+                            <h3><bdi>@teachers[index][0]</bdi></h3>
+                            @if (teachers[index].Length > 1)
+                            {
+                                <p class="ac-subject"><bdi>@teachers[index][1]</bdi></p>
+                            }
+                            @if (teachers[index].Length > 2)
+                            {
+                                <p dir="auto">@teachers[index][2]</p>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (products.Count > 0)
+    {
+        <section class="ac-section digishop" aria-labelledby="ac-shop-title">
+            <header class="ac-head">
+                <h2 id="ac-shop-title">@Model.T("theme.academy.shopTitle")</h2>
+                <a href="/shop">@Model.T("theme.academy.seeAll")</a>
+            </header>
+            <ul class="shop-rail">
+                @foreach (var product in products)
+                {
+                    @Raw(ThemeView.Text(product, "card"))
+                }
+            </ul>
+        </section>
+    }
+
+    @if (posts.Count > 0)
+    {
+        <section class="ac-section" aria-labelledby="ac-posts-title">
+            <h2 id="ac-posts-title">@Model.T("theme.academy.postsTitle")</h2>
+            <div class="card-grid">
+                @foreach (var post in posts)
+                {
+                    Model.Item = post;
+                    Model.ItemStyle = "compact";
+                    await IncludeAsync("partials/card.cshtml", Model);
+                }
+            </div>
+        </section>
+    }
+</div>

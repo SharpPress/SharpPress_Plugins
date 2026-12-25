@@ -30,4 +30,6 @@ Users with the **Moderator**, **Support** or **Admin** role see **Moderation** i
 - **Telegram Alerts:** new topics, reports, and posts that need approval.
 - **Instant Search:** topics from boards that everyone can read.
 
+- **Themes:** the 10 latest topics that everyone can read are shared as `forum` (`title`, `url`, `topics`), for example for a home page.
+
 Topics that everyone can read are in the sitemap. Deleting a user keeps their posts under "Deleted user".
