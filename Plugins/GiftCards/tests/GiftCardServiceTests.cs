@@ -24,6 +24,20 @@ namespace GiftCards.Tests
         }
 
         [Fact]
+        public async Task ATemplateMakesProductsSellGiftCardsOnce()
+        {
+            _shop.Catalog.Add(new Product { Id = 3, Slug = "gift", RequiresShipping = true });
+            using var content = System.Text.Json.JsonDocument.Parse("""{"products":[{"product":"gift","days":365},{"product":"other"}]}""");
+            Assert.Single(await _cards.ImportAsync(content.RootElement));
+            Assert.Single(await _cards.ImportAsync(content.RootElement));
+
+            var row = Assert.Single(await _db.GetAllAsync<GiftCardProduct>());
+            Assert.Equal((3, 365), (row.ProductId, row.ValidDays));
+            using var other = System.Text.Json.JsonDocument.Parse("[]");
+            Assert.Single(await _cards.ImportAsync(other.RootElement));
+        }
+
+        [Fact]
         public async Task PayingMakesOneCardEachAndOnlyOnce()
         {
             var cards = await Buy();

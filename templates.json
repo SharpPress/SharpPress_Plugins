@@ -908,6 +908,741 @@
         { "Title": "بازپرداخت", "Slug": "refunds", "Content": "<p>اگر خرید شما به دلیل مشکل از سمت ما تحویل داده نشود، مبلغ را بازمی‌گردانیم. با بازپرداخت، رنک یا آیتم از حساب بازی برداشته می‌شود.</p><p>این متن نمونه است؛ آن را با قوانین فروشگاه خودتان عوض کنید.</p>" },
         { "Title": "تماس با ما", "Slug": "contact", "Content": "<p>نشانی دیسکورد، ایمیل و ساعت پاسخ‌گویی را اینجا بنویسید.</p>" }
       ]
+    },
+    {
+      "Id": "fashion-store",
+      "Name": "Fashion store",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A clothing shop in Persian: the Boutique theme, thirteen products with sizes and colours, a wishlist, returns within 14 days, a size guide and three journal posts. Uses DigiShop, Wishlist and Returns Desk. Add a payment method before you open.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Boutique/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/screenshot.png",
+      "Translations": { "fa": { "Name": "فروشگاه پوشاک", "Description": "فروشگاه لباس: پوستهٔ بوتیک، سیزده کالا با سایز و رنگ، فهرست علاقه‌مندی، بازگرداندن کالا تا ۱۴ روز، راهنمای سایز و سه نوشته. با دیجی‌شاپ، Wishlist و Returns Desk. پیش از شروع فروش، یک روش پرداخت اضافه کنید." } },
+      "MinVersion": "3.25.17",
+      "Labels": [ "shop" ],
+      "Languages": [ "fa" ],
+      "Theme": {
+        "Id": "boutique",
+        "SkipSetup": true,
+        "Settings": {
+          "heroTitle": "پالتوهای تازه رسیدند",
+          "heroText": "پشم سنگین، برش صاف و رنگ‌هایی که با همه چیز جور می‌شوند.",
+          "heroImage": "media:fn-coat-camel",
+          "heroImage2": "media:fn-dress-olive",
+          "heroButton": "دیدن پالتوها",
+          "heroUrl": "/shop/search?q=پالتو",
+          "bandTitle": "بافت‌هایی برای روزهای سرد",
+          "bandText": "پلیورهای پشمی، یقه‌گرد و سبک؛ زیر پالتو هم جا می‌شوند.",
+          "bandImage": "media:fn-knit-green",
+          "bandButton": "دیدن بافت‌ها",
+          "bandUrl": "/shop/category/knitwear",
+          "note1": "ارسال رایگان بالای ۳ میلیون تومان",
+          "note2": "تعویض یا بازگرداندن تا ۱۴ روز",
+          "note3": "راهنمای سایز برای هر لباس"
+        }
+      },
+      "Plugins": [
+        {
+          "Name": "DigiShop",
+          "MinVersion": "2.9.6",
+          "Settings": { "Currency": "IRT" },
+          "SkipSetup": true,
+          "Content": {
+            "categories": [
+              { "name": "زنانه", "slug": "women", "description": "پالتو، پیراهن و شلوار زنانه.", "image": "media:fn-dress-wine", "sortOrder": 1 },
+              { "name": "مردانه", "slug": "men", "description": "پالتو، پیراهن و شلوار مردانه.", "image": "media:fn-coat-ink", "sortOrder": 2 },
+              { "name": "بافت", "slug": "knitwear", "description": "پلیور پشمی و بافت.", "image": "media:fn-knit", "sortOrder": 3 },
+              { "name": "کیف و کفش", "slug": "accessories", "description": "کیف، کفش و شال.", "image": "media:fn-bag", "sortOrder": 4 }
+            ],
+            "shippingMethods": [
+              { "name": "پست پیشتاز", "kind": "flat", "cost": 85000, "freeOver": 3000000, "sortOrder": 1 },
+              { "name": "پیک تهران", "kind": "flat", "cost": 120000, "sortOrder": 2 }
+            ],
+            "coupons": [
+              { "code": "SALAM10", "kind": "percent", "amount": 10, "minimumSubtotal": 1000000, "isActive": true }
+            ],
+            "products": [
+              { "name": "شال پشمی", "slug": "wool-scarf", "category": "accessories", "summary": "نرم، گرم و ۱۸۰ سانتی‌متر.", "description": "شال پشمی با لبهٔ ریشه‌دار. با دست و آب سرد بشویید.", "image": "media:fn-scarf", "price": 890000, "salePrice": 690000, "stock": 24, "trackStock": true, "specifications": { "جنس": "پشم", "اندازه": "۱۸۰ در ۶۰ سانتی‌متر" } },
+              { "name": "کتانی چرم قهوه‌ای", "slug": "leather-sneakers", "category": "accessories", "summary": "رویهٔ چرم و زیرهٔ لاستیکی.", "description": "کتانی ساده برای هر روز. اگر بین دو سایز هستید، سایز بزرگ‌تر را بردارید.", "image": "media:fn-shoes", "price": 2890000, "stock": 12, "trackStock": true, "specifications": { "رویه": "چرم گاوی", "زیره": "لاستیک" }, "variants": [ { "name": "۴۰", "stock": 4 }, { "name": "۴۱", "stock": 4 }, { "name": "۴۲", "stock": 4 }, { "name": "۴۳", "stock": 0 } ] },
+              { "name": "کیف دستی چرم", "slug": "leather-bag", "category": "accessories", "summary": "جادار، با یک جیب زیپ‌دار.", "description": "کیف دستی چرم با بند بلند جداشدنی. لپ‌تاپ ۱۳ اینچی در آن جا می‌شود.", "image": "media:fn-bag", "price": 3900000, "stock": 9, "trackStock": true, "specifications": { "جنس": "چرم گاوی", "اندازه": "۳۴ در ۲۶ سانتی‌متر" } },
+              { "name": "پلیور پشمی سبز", "slug": "green-sweater", "category": "knitwear", "summary": "بافت درشت و یقه‌گرد.", "description": "پلیور پشمی با بافت درشت. روی سطح صاف خشک کنید تا فرمش بماند.", "image": "media:fn-knit-green", "price": 2050000, "stock": 20, "trackStock": true, "specifications": { "جنس": "۷۰٪ پشم، ۳۰٪ آکریلیک" }, "variants": [ { "name": "S", "stock": 5 }, { "name": "M", "stock": 5 }, { "name": "L", "stock": 5 }, { "name": "XL", "stock": 5 } ] },
+              { "name": "پلیور بافت یقه‌گرد", "slug": "crew-sweater", "category": "knitwear", "summary": "در دو رنگ کرم و طوسی.", "description": "پلیور سبک که زیر کت و پالتو هم راحت است.", "image": "media:fn-knit", "price": 1980000, "stock": 5, "trackStock": true, "specifications": { "جنس": "۵۰٪ پشم، ۵۰٪ پنبه" }, "variants": [ { "name": "کرم", "stock": 5 }, { "name": "طوسی", "stock": 0 } ] },
+              { "name": "شلوار کتان کرم", "slug": "sand-trousers", "category": "women", "summary": "فاق بلند و دمپای صاف.", "description": "شلوار کتان با کمر بلند و دو جیب کنار.", "image": "media:fn-trousers-sand", "price": 1680000, "stock": 20, "trackStock": true, "specifications": { "جنس": "کتان" }, "variants": [ { "name": "S", "stock": 5 }, { "name": "M", "stock": 5 }, { "name": "L", "stock": 5 }, { "name": "XL", "stock": 5 } ] },
+              { "name": "شلوار پارچه‌ای راسته", "slug": "straight-trousers", "category": "men", "summary": "برش راسته، مناسب محل کار.", "description": "شلوار پارچه‌ای با خط اتو. قد شلوار را می‌توانید کوتاه کنید.", "image": "media:fn-trousers", "price": 1750000, "stock": 10, "trackStock": true, "specifications": { "جنس": "پشم و پلی‌استر" }, "variants": [ { "name": "مشکی", "stock": 5 }, { "name": "خاکستری", "stock": 5 } ] },
+              { "name": "پیراهن راه‌راه آبی", "slug": "striped-shirt", "category": "men", "summary": "پنبهٔ نازک با راه‌های باریک.", "description": "پیراهن پنبه‌ای با یقهٔ ساده و یک جیب.", "image": "media:fn-shirt-stripe", "price": 1390000, "salePrice": 990000, "stock": 10, "trackStock": true, "specifications": { "جنس": "پنبه" }, "variants": [ { "name": "S", "stock": 0 }, { "name": "M", "stock": 5 }, { "name": "L", "stock": 5 } ] },
+              { "name": "پیراهن کتان سفید", "slug": "white-shirt", "category": "men", "summary": "خنک و سبک، برای همهٔ سال.", "description": "پیراهن کتان سفید با دکمه‌های صدفی. با هر شست‌وشو نرم‌تر می‌شود.", "image": "media:fn-shirt-white", "price": 1290000, "stock": 20, "trackStock": true, "specifications": { "جنس": "کتان" }, "variants": [ { "name": "S", "stock": 5 }, { "name": "M", "stock": 5 }, { "name": "L", "stock": 5 }, { "name": "XL", "stock": 5 } ] },
+              { "name": "پیراهن مجلسی زرشکی", "slug": "wine-dress", "category": "women", "summary": "بلند، با کمر چین‌دار.", "description": "پیراهن بلند زرشکی با آستر. برای شست‌وشو به خشک‌شویی بدهید.", "image": "media:fn-dress-wine", "price": 3100000, "salePrice": 2480000, "stock": 12, "trackStock": true, "specifications": { "جنس": "کرپ", "قد": "۱۳۰ سانتی‌متر" }, "variants": [ { "name": "۳۶", "stock": 2 }, { "name": "۳۸", "stock": 5 }, { "name": "۴۰", "stock": 5 } ] },
+              { "name": "پیراهن بلند زیتونی", "slug": "olive-dress", "category": "women", "summary": "پارچهٔ روان و دامن کلوش.", "description": "پیراهن بلند زیتونی با کمربند هم‌رنگ. برای تنخور راحت‌تر، یک سایز بزرگ‌تر بردارید.", "image": "media:fn-dress-olive", "price": 2650000, "stock": 15, "trackStock": true, "featured": true, "specifications": { "جنس": "ویسکوز", "قد": "۱۲۵ سانتی‌متر" }, "variants": [ { "name": "۳۶", "stock": 2 }, { "name": "۳۸", "stock": 5 }, { "name": "۴۰", "stock": 5 }, { "name": "۴۲", "stock": 0 }, { "name": "۴۴", "stock": 3 } ] },
+              { "name": "پالتوی دو ردیف دکمه", "slug": "double-breasted-coat", "category": "men", "summary": "پشم سنگین، تا روی زانو.", "description": "پالتوی مردانه با دو ردیف دکمه و دو جیب بزرگ.", "image": "media:fn-coat-ink", "price": 5200000, "stock": 7, "trackStock": true, "featured": true, "specifications": { "جنس": "۸۰٪ پشم", "آستر": "دارد" }, "variants": [ { "name": "M", "stock": 4 }, { "name": "L", "stock": 3 }, { "name": "XL", "stock": 0 } ] },
+              { "name": "پالتوی پشمی بلند", "slug": "long-wool-coat", "category": "women", "summary": "شتری، با برش صاف.", "description": "پالتوی بلند پشمی با آستر کامل. جا برای یک پلیور ضخیم زیر آن هست.", "image": "media:fn-coat-camel", "gallery": [ "media:fn-knit" ], "price": 4850000, "stock": 32, "trackStock": true, "featured": true, "specifications": { "جنس": "۸۰٪ پشم", "آستر": "دارد", "قد": "۱۱۰ سانتی‌متر" }, "variants": [ { "name": "S", "stock": 8 }, { "name": "M", "stock": 8 }, { "name": "L", "stock": 8 }, { "name": "XL", "stock": 8 } ] }
+            ]
+          }
+        },
+        { "Name": "Wishlist", "MinVersion": "1.0.0", "SkipSetup": true },
+        {
+          "Name": "Returns Desk",
+          "MinVersion": "1.0.0",
+          "Settings": {
+            "DaysToReturn": 14,
+            "Reasons": "اندازه نبود\nرنگ با عکس فرق داشت\nکالا ایراد داشت\nنظرم عوض شد",
+            "Instructions": "کالا را با برچسب و در بستهٔ اصلی بفرستید. نشانی انبار را اینجا بنویسید."
+          },
+          "SkipSetup": true
+        }
+      ],
+      "Site": {
+        "Name": "ترمه",
+        "Tagline": "لباس‌هایی برای چند فصل",
+        "DefaultLanguage": "fa",
+        "EnabledLanguages": [ "fa" ],
+        "PostsPerPage": 12,
+        "HomePage": "posts"
+      },
+      "Media": [
+        { "Name": "fn-coat-camel", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-coat-camel.png", "Sha256": "A5197C1E055E4B2D07C115B9055DE995B5C29A18E22FB2D5CFF438773D9DAFD1", "Alt": "پالتوی بلند شتری" },
+        { "Name": "fn-coat-ink", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-coat-ink.png", "Sha256": "DBAE51F53168BB5AAD543D74B7CE9ADACF71C1BE301503CEE3138331CFE5E70E", "Alt": "پالتوی سرمه‌ای با دو ردیف دکمه" },
+        { "Name": "fn-dress-olive", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-dress-olive.png", "Sha256": "228ACBBFA5D977AF45D4F4B3ED3198C4D53AB69ABDA6EB396E5E8E4CE895A951", "Alt": "پیراهن بلند زیتونی" },
+        { "Name": "fn-dress-wine", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-dress-wine.png", "Sha256": "30141711948811A47D5A41BA03ACCC05740D228443AC2447C0B03C20C492FB5C", "Alt": "پیراهن بلند زرشکی" },
+        { "Name": "fn-shirt-white", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-shirt-white.png", "Sha256": "23DCA4992DDE1FF4F8AF3520AFF8EEA332B1C6FC280DB43E1414FDE89AC608FE", "Alt": "پیراهن سفید" },
+        { "Name": "fn-shirt-stripe", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-shirt-stripe.png", "Sha256": "F76D9CBFC5C0E6186F82DFA2AAFCE731F450E4D154FE52E1DB137330F913A51F", "Alt": "پیراهن راه‌راه آبی" },
+        { "Name": "fn-trousers", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-trousers.png", "Sha256": "C78E61B8973A873361660168D4947F7E821D72EBE56A799CDAEE1689A21FD100", "Alt": "شلوار پارچه‌ای تیره" },
+        { "Name": "fn-trousers-sand", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-trousers-sand.png", "Sha256": "B01E22A4EDF2198AE69F6EA6590F7E03BE3F7D4F6E7E8C60125F8F194B4E948B", "Alt": "شلوار کتان کرم" },
+        { "Name": "fn-knit", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-knit.png", "Sha256": "1DD8C800A831CED8C4D0B3D636252EA1962BA2995C05344BE0CA728F27F0EBAD", "Alt": "پلیور کرم" },
+        { "Name": "fn-knit-green", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-knit-green.png", "Sha256": "8C6FD5A7936522E67CB93CABC26BB02B00344703F9A24972B711BB7003DED60A", "Alt": "پلیور سبز" },
+        { "Name": "fn-bag", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-bag.png", "Sha256": "E1CE5A457FA53C1B3A839E3B2A7A806FD19E26C881B8FAEA307D39724B253110", "Alt": "کیف دستی چرم" },
+        { "Name": "fn-shoes", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-shoes.png", "Sha256": "50EA1607D254C345638EA7FBBE7122ED71022C258DDBD7AADF48BCF15DC9EBCB", "Alt": "کتانی چرم قهوه‌ای" },
+        { "Name": "fn-scarf", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/fashion-store/media/fn-scarf.png", "Sha256": "C45E7E45C70930E9D9BBC771336059DDBFC96F0D53581660C044A7B7BBD2574C", "Alt": "شال پشمی" }
+      ],
+      "Categories": [
+        { "Name": "مجله", "Slug": "journal", "Description": "دربارهٔ پارچه، برش و نگه‌داری لباس." }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "زنانه", "Url": "/shop/category/women" },
+          { "Label": "مردانه", "Url": "/shop/category/men" },
+          { "Label": "بافت", "Url": "/shop/category/knitwear" },
+          { "Label": "کیف و کفش", "Url": "/shop/category/accessories" },
+          { "Label": "حراج", "Url": "/shop/all?sale=1" }
+        ],
+        "footer": [
+          { "Label": "راهنمای سایز", "Url": "/page/size-guide" },
+          { "Label": "بازگرداندن کالا", "Url": "/page/returns" },
+          { "Label": "دربارهٔ ما", "Url": "/page/about" },
+          { "Label": "تماس با ما", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "راهنمای سایز", "Slug": "size-guide", "Content": "<p>دور سینه، کمر و باسن را با متر پارچه‌ای و روی لباس نازک اندازه بگیرید. اگر بین دو سایز هستید، سایز بزرگ‌تر را بردارید.</p><table><thead><tr><th>سایز</th><th>دور سینه</th><th>دور کمر</th><th>دور باسن</th></tr></thead><tbody><tr><td>S (۳۶)</td><td>۸۴ تا ۸۸</td><td>۶۶ تا ۷۰</td><td>۹۰ تا ۹۴</td></tr><tr><td>M (۳۸)</td><td>۸۸ تا ۹۲</td><td>۷۰ تا ۷۴</td><td>۹۴ تا ۹۸</td></tr><tr><td>L (۴۰)</td><td>۹۲ تا ۹۶</td><td>۷۴ تا ۷۸</td><td>۹۸ تا ۱۰۲</td></tr><tr><td>XL (۴۲)</td><td>۹۶ تا ۱۰۲</td><td>۷۸ تا ۸۴</td><td>۱۰۲ تا ۱۰۸</td></tr></tbody></table><p>اندازه‌ها به سانتی‌متر و نمونه است؛ آن‌ها را با جدول تولیدکنندهٔ خودتان عوض کنید.</p>" },
+        { "Title": "بازگرداندن کالا", "Slug": "returns", "Content": "<ol><li>تا ۱۴ روز پس از تحویل، سفارش را در حساب خود باز کنید و کالاهایی را که می‌خواهید برگردانید انتخاب کنید.</li><li>منتظر تأیید ما بمانید. وضعیت درخواست در همان صفحه دیده می‌شود.</li><li>کالا را نپوشیده، با برچسب و در بستهٔ اصلی بفرستید.</li><li>پس از رسیدن و بررسی کالا، مبلغ را برمی‌گردانیم.</li></ol><p>این متن نمونه است؛ آن را با قوانین فروشگاه خودتان عوض کنید.</p>" },
+        { "Title": "دربارهٔ ما", "Slug": "about", "Content": "<p>ترمه لباس‌هایی می‌فروشد که بیشتر از یک فصل دوام دارند: پارچهٔ خوب، برش ساده و رنگ‌هایی که کنار هم می‌نشینند.</p><p>این متن نمونه است؛ آن را با معرفی فروشگاه خودتان عوض کنید.</p>" },
+        { "Title": "تماس با ما", "Slug": "contact", "Content": "<p>نشانی فروشگاه، شمارهٔ تماس، نشانی اینستاگرام و ساعت پاسخ‌گویی را اینجا بنویسید.</p>" }
+      ],
+      "Posts": [
+        { "Title": "پالتو را چطور نگه داریم", "Slug": "coat-care", "Excerpt": "برس، چوب‌لباسی پهن و یک شب هواخوری.", "Image": "media:fn-coat-camel", "Categories": [ "journal" ], "Content": "<p>پالتوی پشمی را لازم نیست زیاد بشویید. بعد از هر بار پوشیدن، یک شب بیرون از کمد آویزانش کنید تا هوا بخورد.</p><h2>هر هفته</h2><p>با برس نرم و از بالا به پایین گرد و خاک را بگیرید. پرزها را با تیغ مخصوص بردارید، نه با دست.</p><h2>آخر فصل</h2><p>یک بار به خشک‌شویی بدهید و روی چوب‌لباسی پهن، در کاور پارچه‌ای نگه دارید. کاور پلاستیکی نم را نگه می‌دارد.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" },
+        { "Title": "یک پلیور، سه جور پوشیدن", "Slug": "one-sweater-three-ways", "Excerpt": "روی پیراهن، زیر پالتو یا تنها با شلوار کتان.", "Image": "media:fn-knit-green", "Categories": [ "journal" ], "Content": "<p>یک پلیور خوب را می‌شود در هفته چند بار پوشید، بی‌آنکه تکراری شود.</p><ul><li><strong>روی پیراهن سفید:</strong> یقه و سرآستین را بیرون بگذارید.</li><li><strong>زیر پالتوی بلند:</strong> رنگ پلیور را یک درجه روشن‌تر از پالتو بگیرید.</li><li><strong>با شلوار کتان:</strong> جلوی پلیور را کمی داخل شلوار بگذارید.</li></ul><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" },
+        { "Title": "کتان را بشناسیم", "Slug": "about-linen", "Excerpt": "چرا چروک می‌شود و چرا اشکالی ندارد.", "Image": "media:fn-shirt-white", "Categories": [ "journal" ], "Content": "<p>کتان از ساقهٔ گیاه به دست می‌آید. الیافش بلند و محکم است، نم را زود می‌گیرد و زود خشک می‌شود؛ برای همین در تابستان خنک است.</p><p>چروک‌شدن بخشی از کتان است. اگر دوست ندارید، وقتی هنوز کمی نم دارد اتو کنید.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" }
+      ]
+    },
+    {
+      "Id": "electronics-store",
+      "Name": "Electronics store",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "An electronics shop in Persian: the Gadget theme, thirteen products with full specifications in five categories, side-by-side comparison, printable invoices and two buying guides. Uses DigiShop, Product Compare and Invoices. Add a payment method before you open.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Gadget/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/screenshot.png",
+      "Translations": { "fa": { "Name": "فروشگاه لوازم الکترونیکی", "Description": "فروشگاه گوشی، رایانه و صدا: پوستهٔ گجت، سیزده کالا با مشخصات کامل در پنج دسته، مقایسهٔ کنار هم، فاکتور چاپی و دو راهنمای خرید. با دیجی‌شاپ، Product Compare و Invoices. پیش از شروع فروش، یک روش پرداخت اضافه کنید." } },
+      "MinVersion": "3.25.17",
+      "Labels": [ "shop" ],
+      "Languages": [ "fa" ],
+      "Theme": {
+        "Id": "gadget",
+        "SkipSetup": true,
+        "Settings": {
+          "spotlight": "nova-14",
+          "compareCategory": "phones",
+          "service1": "گارانتی ۱۸ ماهه",
+          "service2": "ارسال یک‌روزه در تهران",
+          "service3": "هفت روز بازگرداندن",
+          "service4": "فاکتور برای هر سفارش"
+        }
+      },
+      "Plugins": [
+        {
+          "Name": "DigiShop",
+          "MinVersion": "2.9.6",
+          "Settings": { "Currency": "IRT" },
+          "SkipSetup": true,
+          "Content": {
+            "categories": [
+              { "name": "گوشی و تبلت", "slug": "phones", "description": "گوشی هوشمند و تبلت.", "image": "media:el-phone-blue", "sortOrder": 1 },
+              { "name": "رایانه", "slug": "computers", "description": "لپ‌تاپ، صفحه‌کلید و ماوس.", "image": "media:el-laptop", "sortOrder": 2 },
+              { "name": "صدا", "slug": "audio", "description": "هدفون، ایربادز و بلندگو.", "image": "media:el-headphones", "sortOrder": 3 },
+              { "name": "دوربین", "slug": "cameras", "description": "دوربین عکاسی و فیلم‌برداری.", "image": "media:el-camera", "sortOrder": 4 },
+              { "name": "لوازم جانبی", "slug": "extras", "description": "ساعت، پاوربانک و شارژر.", "image": "media:el-smartwatch", "sortOrder": 5 }
+            ],
+            "shippingMethods": [
+              { "name": "پست پیشتاز", "kind": "flat", "cost": 95000, "freeOver": 5000000, "sortOrder": 1 },
+              { "name": "پیک همان‌روز تهران", "kind": "flat", "cost": 180000, "sortOrder": 2 }
+            ],
+            "products": [
+              { "name": "شارژر ۳۰ وات", "slug": "charger-30w", "category": "extras", "summary": "کوچک، با یک درگاه USB-C.", "description": "شارژر دیواری ۳۰ وات برای گوشی و تبلت. کابل جدا فروخته می‌شود.", "image": "media:el-charger", "price": 790000, "brand": "Volt", "stock": 0, "trackStock": true, "specifications": { "توان": "۳۰ وات", "درگاه": "USB-C" } },
+              { "name": "پاوربانک ۲۰ هزار", "slug": "powerbank-20k", "category": "extras", "summary": "گوشی را حدود چهار بار شارژ می‌کند.", "description": "پاوربانک با دو خروجی و نمایشگر درصد شارژ.", "image": "media:el-powerbank", "price": 1890000, "brand": "Volt", "stock": 30, "trackStock": true, "specifications": { "ظرفیت": "۲۰۰۰۰ میلی‌آمپرساعت", "توان": "۲۲ وات", "وزن": "۳۹۰ گرم" } },
+              { "name": "ماوس بی‌سیم", "slug": "wireless-mouse", "category": "computers", "summary": "سبک و بی‌صدا.", "description": "ماوس بی‌سیم با باتری شارژی و دو دکمهٔ کنار.", "image": "media:el-mouse", "price": 1450000, "brand": "Nova", "stock": 25, "trackStock": true, "specifications": { "اتصال": "بلوتوث و گیرندهٔ USB", "باتری": "۷۰ ساعت", "وزن": "۶۳ گرم" } },
+              { "name": "صفحه‌کلید مکانیکی", "slug": "mechanical-keyboard", "category": "computers", "summary": "کلیدهای فارسی و نور سفید.", "description": "صفحه‌کلید مکانیکی فشرده با حروف فارسی حک‌شده.", "image": "media:el-keyboard", "price": 4900000, "salePrice": 4100000, "brand": "Nova", "stock": 14, "trackStock": true, "specifications": { "اتصال": "USB-C", "سوییچ": "قهوه‌ای", "وزن": "۷۸۰ گرم" } },
+              { "name": "دوربین بدون آینه", "slug": "mirrorless-camera", "category": "cameras", "summary": "حسگر ۲۴ مگاپیکسلی با لنز ۱۸ تا ۵۵.", "description": "دوربین بدون آینه برای سفر و فیلم‌برداری. لنز، بند و یک باتری در جعبه است.", "image": "media:el-camera", "price": 61000000, "brand": "Optika", "stock": 4, "trackStock": true, "specifications": { "حسگر": "۲۴ مگاپیکسل", "فیلم": "4K", "لنز": "۱۸ تا ۵۵ میلی‌متر", "وزن": "۴۸۰ گرم" } },
+              { "name": "ساعت هوشمند پالس", "slug": "pulse-watch", "category": "extras", "summary": "ضربان قلب، خواب و پیام‌ها روی مچ.", "description": "ساعت هوشمند با نمایشگر همیشه روشن و بند سیلیکونی.", "image": "media:el-smartwatch", "price": 9800000, "brand": "Vista", "stock": 6, "trackStock": true, "specifications": { "نمایشگر": "۱٫۴ اینچ", "باتری": "۷ روز", "مقاومت آب": "۵۰ متر" }, "variants": [ { "name": "بنفش", "stock": 3 }, { "name": "مشکی", "stock": 3 }, { "name": "سفید", "stock": 0 } ] },
+              { "name": "بلندگوی همراه", "slug": "portable-speaker", "category": "audio", "summary": "صدای پر، زیر باران هم.", "description": "بلندگوی بلوتوث با دستهٔ حمل. دو عدد از آن با هم استریو می‌شوند.", "image": "media:el-speaker", "price": 3650000, "brand": "Sonar", "stock": 16, "trackStock": true, "specifications": { "توان": "۲۰ وات", "باتری": "۱۲ ساعت", "اتصال": "بلوتوث ۵٫۳", "مقاومت آب": "IPX7" } },
+              { "name": "ایربادز آوا", "slug": "ava-earbuds", "category": "audio", "summary": "سبک، با سه اندازهٔ سری.", "description": "ایربادز بی‌سیم با جعبهٔ شارژ. با جعبه تا ۲۴ ساعت کار می‌کند.", "image": "media:el-earbuds", "price": 4200000, "brand": "Sonar", "stock": 22, "trackStock": true, "specifications": { "باتری": "۶ ساعت", "اتصال": "بلوتوث ۵٫۳", "حذف نویز": "ندارد", "مقاومت آب": "IPX4" } },
+              { "name": "هدفون سوناتا", "slug": "sonata-headphones", "category": "audio", "summary": "حذف نویز و باتری ۳۰ ساعته.", "description": "هدفون دور گوش با بالشتک نرم. ده دقیقه شارژ برای سه ساعت پخش کافی است.", "image": "media:el-headphones", "price": 7900000, "salePrice": 6490000, "brand": "Sonar", "stock": 18, "trackStock": true, "featured": true, "specifications": { "باتری": "۳۰ ساعت", "اتصال": "بلوتوث ۵٫۳", "حذف نویز": "دارد", "وزن": "۲۵۰ گرم" } },
+              { "name": "تبلت پالت", "slug": "palette-tablet", "category": "phones", "summary": "نمایشگر ۱۱ اینچی برای طراحی و فیلم.", "description": "تبلت ۱۱ اینچی با چهار بلندگو. قلم جدا فروخته می‌شود.", "image": "media:el-tablet", "price": 28400000, "brand": "Vista", "stock": 8, "trackStock": true, "specifications": { "نمایشگر": "۱۱ اینچ", "دوربین": "۱۲ مگاپیکسل", "باتری": "۸۰۰۰ میلی‌آمپرساعت", "حافظه": "۱۲۸ گیگابایت" } },
+              { "name": "گوشی ویستا ۷ مینی", "slug": "vista-7-mini", "category": "phones", "summary": "گوشی کوچک برای یک دست.", "description": "گوشی ۵٫۸ اینچی با وزن ۱۵۲ گرم.", "image": "media:el-phone-red", "price": 26900000, "salePrice": 23900000, "brand": "Vista", "stock": 11, "trackStock": true, "specifications": { "نمایشگر": "۵٫۸ اینچ", "دوربین": "۴۸ مگاپیکسل", "باتری": "۴۲۰۰ میلی‌آمپرساعت", "حافظه": "۱۲۸ گیگابایت" } },
+              { "name": "گوشی ویستا ۷", "slug": "vista-7", "category": "phones", "summary": "دوربین ۵۰ مگاپیکسلی و باتری بزرگ.", "description": "گوشی ۶٫۵ اینچی با دو سیم‌کارت و شارژ سریع.", "image": "media:el-phone-blue", "price": 32500000, "brand": "Vista", "stock": 9, "trackStock": true, "featured": true, "specifications": { "نمایشگر": "۶٫۵ اینچ", "دوربین": "۵۰ مگاپیکسل", "باتری": "۵۰۰۰ میلی‌آمپرساعت", "حافظه": "۲۵۶ گیگابایت" }, "variants": [ { "name": "آبی", "stock": 5 }, { "name": "مشکی", "stock": 4 } ] },
+              { "name": "لپ‌تاپ نوا ۱۴", "slug": "nova-14", "category": "computers", "summary": "نازک، بی‌صدا و با شارژی که تا پایان روز می‌ماند.", "description": "لپ‌تاپ ۱۴ اینچی با بدنهٔ آلومینیومی و صفحه‌کلید فارسی.", "image": "media:el-laptop", "price": 58900000, "brand": "Nova", "stock": 7, "trackStock": true, "featured": true, "specifications": { "پردازنده": "۸ هسته‌ای", "حافظه": "۱۶ گیگابایت", "فضا": "۵۱۲ گیگابایت", "وزن": "۱٫۲ کیلوگرم" } }
+            ]
+          }
+        },
+        { "Name": "Product Compare", "MinVersion": "1.0.0", "SkipSetup": true },
+        { "Name": "Invoices", "MinVersion": "1.0.0", "SkipSetup": true }
+      ],
+      "Site": {
+        "Name": "مدار",
+        "Tagline": "گوشی، رایانه و صدا، با مشخصات روشن",
+        "DefaultLanguage": "fa",
+        "EnabledLanguages": [ "fa" ],
+        "PostsPerPage": 12,
+        "HomePage": "posts"
+      },
+      "Media": [
+        { "Name": "el-laptop", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-laptop.png", "Sha256": "28DA7E30EDF3FD264A468B5B2021829604CF5E8CE15FC2322D529E33B9304978", "Alt": "لپ‌تاپ" },
+        { "Name": "el-phone-blue", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-phone-blue.png", "Sha256": "89F9BB897B46C11C850ABAE95CC0B90076355E041BD2CE8C69CC5A7475B6CB5E", "Alt": "گوشی آبی" },
+        { "Name": "el-phone-red", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-phone-red.png", "Sha256": "26FD024B2C66DAD1610B302C9A4D43C089E6ACBBD75A3EC58BA2ACF7BFDB31EE", "Alt": "گوشی قرمز" },
+        { "Name": "el-tablet", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-tablet.png", "Sha256": "5A924723B9AF723CB17335264158D1EE7D8190D6B6EEF137DD9A00B9CBEEF5D8", "Alt": "تبلت" },
+        { "Name": "el-headphones", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-headphones.png", "Sha256": "AC456192ACCC498863BA9D4F239ED876B9A2C2DBD7F4768E363D8AB27643FF87", "Alt": "هدفون" },
+        { "Name": "el-earbuds", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-earbuds.png", "Sha256": "DEBD4DE40464BF605AC947774A8D59A14B52278821D15B5468BBE6B1048C1495", "Alt": "ایربادز" },
+        { "Name": "el-speaker", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-speaker.png", "Sha256": "948F5002BA5D0237EDF11CB83A49830CAF7000B85CFEC6FABA3341F68D17C6BF", "Alt": "بلندگوی همراه" },
+        { "Name": "el-camera", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-camera.png", "Sha256": "0582A23B1CB5B144BE200B9E2EF81FA76056D6BEED6C3618AC5FD8A0391FE701", "Alt": "دوربین" },
+        { "Name": "el-smartwatch", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-smartwatch.png", "Sha256": "9E30E5F708B0F2B00EA09F4FB1569BA87B0BE1B3C21EB3ECCF788258D511ADF5", "Alt": "ساعت هوشمند" },
+        { "Name": "el-keyboard", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-keyboard.png", "Sha256": "37D9B3BD8ACF7B3A3395303A84471C437EDD1A60BDEE65C2B866026FDCEF736B", "Alt": "صفحه‌کلید" },
+        { "Name": "el-mouse", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-mouse.png", "Sha256": "BDB757D68AF98F3431F020513DAE78521AD80660422148405F789236DB20079C", "Alt": "ماوس" },
+        { "Name": "el-powerbank", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-powerbank.png", "Sha256": "893BB8F75ADDCC495AAC4B95AD8DC929E94D37E7CB367AD31244C9C7322AD848", "Alt": "پاوربانک" },
+        { "Name": "el-charger", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/electronics-store/media/el-charger.png", "Sha256": "D853FCB714A0344A0DD00BEBA145B36B9C2A910406321DA132A73F43509AF6F0", "Alt": "شارژر" }
+      ],
+      "Categories": [
+        { "Name": "راهنمای خرید", "Slug": "buying-guides", "Description": "پیش از خرید بخوانید." }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "گوشی و تبلت", "Url": "/shop/category/phones" },
+          { "Label": "رایانه", "Url": "/shop/category/computers" },
+          { "Label": "صدا", "Url": "/shop/category/audio" },
+          { "Label": "لوازم جانبی", "Url": "/shop/category/extras" },
+          { "Label": "تخفیف‌ها", "Url": "/shop/all?sale=1" }
+        ],
+        "footer": [
+          { "Label": "مقایسهٔ کالاها", "Url": "/shop/compare" },
+          { "Label": "گارانتی", "Url": "/page/warranty" },
+          { "Label": "دربارهٔ ما", "Url": "/page/about" },
+          { "Label": "تماس با ما", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "گارانتی", "Slug": "warranty", "Content": "<p>هر کالا ۱۸ ماه گارانتی دارد. فاکتور سفارش، برگهٔ گارانتی شماست؛ آن را از صفحهٔ سفارش چاپ کنید.</p><h2>چه چیزی را پوشش می‌دهد</h2><ul><li>خرابی قطعه و ایراد ساخت.</li><li>افت غیرعادی باتری در شش ماه اول.</li></ul><h2>چه چیزی را پوشش نمی‌دهد</h2><ul><li>ضربه، آب‌خوردگی و تعمیر در جای دیگر.</li></ul><p>این متن نمونه است؛ آن را با شرایط فروشگاه خودتان عوض کنید.</p>" },
+        { "Title": "دربارهٔ ما", "Slug": "about", "Content": "<p>مدار گوشی، رایانه و لوازم صدا می‌فروشد. مشخصات هر کالا را کامل می‌نویسیم تا پیش از خرید بتوانید مقایسه کنید.</p><p>این متن نمونه است؛ آن را با معرفی فروشگاه خودتان عوض کنید.</p>" },
+        { "Title": "تماس با ما", "Slug": "contact", "Content": "<p>نشانی فروشگاه، شمارهٔ تماس، ایمیل پشتیبانی و ساعت کار را اینجا بنویسید.</p>" }
+      ],
+      "Posts": [
+        { "Title": "هدفون یا ایربادز؟", "Slug": "headphones-or-earbuds", "Excerpt": "چهار پرسش کوتاه برای انتخاب.", "Image": "media:el-headphones", "Categories": [ "buying-guides" ], "Content": "<p>هر دو خوب‌اند؛ بستگی دارد کجا گوش می‌دهید.</p><ul><li><strong>در مترو و هواپیما:</strong> هدفون با حذف نویز.</li><li><strong>هنگام ورزش:</strong> ایربادز سبک و مقاوم در برابر عرق.</li><li><strong>پشت میز، ساعت‌ها:</strong> هدفون با بالشتک نرم.</li><li><strong>در جیب:</strong> ایربادز.</li></ul><p>برای دیدن تفاوت‌ها، روی کارت کالاها دکمهٔ مقایسه را بزنید.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" },
+        { "Title": "لپ‌تاپ برای دانشجو: چه چیزی مهم است", "Slug": "student-laptop", "Excerpt": "وزن، باتری و حافظه، به همین ترتیب.", "Image": "media:el-laptop", "Categories": [ "buying-guides" ], "Content": "<p>لپ‌تاپ دانشجو هر روز در کوله است، پس اول وزن را ببینید. کمتر از یک و نیم کیلو خوب است.</p><h2>باتری</h2><p>باید یک روز کلاس را بدون شارژر بگذراند.</p><h2>حافظه</h2><p>برای کار روزانه ۱۶ گیگابایت کافی است. برای فضا، ۵۱۲ گیگابایت چند سال جواب می‌دهد.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" }
+      ]
+    },
+    {
+      "Id": "digital-downloads",
+      "Name": "Digital downloads",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A shop for files in Persian: fonts, icons, photo presets, a book and gift cards, delivered as downloads with no shipping. Every product comes with a small sample file to replace. Uses the Artisan theme, DigiShop, FileStore and Gift Cards. Add a payment method before you open.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/screenshot.png",
+      "Translations": { "fa": { "Name": "فروش فایل", "Description": "فروشگاه فایل: قلم، آیکون، پریست عکس، کتاب و کارت هدیه، با دانلود پس از پرداخت و بدون ارسال. هر کالا یک فایل نمونهٔ کوچک دارد که باید عوضش کنید. با پوستهٔ Artisan، دیجی‌شاپ، FileStore و Gift Cards. پیش از شروع فروش، یک روش پرداخت اضافه کنید." } },
+      "MinVersion": "3.25.17",
+      "Labels": [ "shop" ],
+      "Languages": [ "fa" ],
+      "Theme": {
+        "Id": "artisan",
+        "SkipSetup": true,
+        "Settings": {
+          "accent": "#2d3a8c",
+          "background": "#f3f4fa",
+          "text": "#242a45",
+          "radius": "12",
+          "heroTitle": "ابزار طراحی، آمادهٔ دانلود",
+          "heroText": "قلم، آیکون و پریست از طراح‌های ایرانی. پرداخت کنید و همان لحظه فایل را بگیرید.",
+          "heroImage": "media:dg-hero",
+          "heroButton": "دیدن همهٔ فایل‌ها",
+          "heroUrl": "/shop/all",
+          "storyCategories": "tutorials",
+          "letterTitle": "یک بار بخرید، همیشه داشته باشید",
+          "letterText": "نسخه‌های بعدی هر فایل رایگان است. صفحهٔ سفارش را نگه دارید؛ هر وقت لازم شد دوباره دانلود کنید.\nاگر فایلی به کارتان نیامد، بنویسید تا با هم راهی پیدا کنیم.",
+          "letterSign": "تیم نقطه"
+        }
+      },
+      "Plugins": [
+        {
+          "Name": "DigiShop",
+          "MinVersion": "2.9.6",
+          "Settings": { "Currency": "IRT" },
+          "SkipSetup": true,
+          "Content": {
+            "categories": [
+              { "name": "قلم", "slug": "fonts", "description": "قلم فارسی برای وب و چاپ.", "image": "media:dg-font", "sortOrder": 1 },
+              { "name": "گرافیک", "slug": "graphics", "description": "آیکون، قلم‌مو و تصویر زمینه.", "image": "media:dg-icons", "sortOrder": 2 },
+              { "name": "عکس", "slug": "photo", "description": "پریست برای ویرایش عکس.", "image": "media:dg-presets", "sortOrder": 3 },
+              { "name": "کتاب و قالب", "slug": "books", "description": "کتاب الکترونیکی و قالب آماده.", "image": "media:dg-ebook", "sortOrder": 4 },
+              { "name": "کارت هدیه", "slug": "gift-cards", "description": "هدیه برای دوستان طراح.", "image": "media:dg-gift", "sortOrder": 5 }
+            ],
+            "products": [
+              { "name": "کارت هدیه", "slug": "gift-card", "category": "gift-cards", "summary": "کد را پس از پرداخت با ایمیل می‌گیرید.", "description": "کد کارت هدیه در صفحهٔ پرداخت وارد می‌شود. اگر مبلغ خرید کمتر باشد، باقی‌ماندهٔ کارت برای خرید بعدی می‌ماند. اعتبار کارت یک سال است.", "image": "media:dg-gift", "price": 200000, "brand": "نقطه", "requiresShipping": false, "stock": 300, "trackStock": true, "variants": [ { "name": "۲۰۰ هزار تومان", "price": 200000, "stock": 100 }, { "name": "۵۰۰ هزار تومان", "price": 500000, "stock": 100 }, { "name": "یک میلیون تومان", "price": 1000000, "stock": 100 } ] },
+              { "name": "تصویر زمینهٔ کوه", "slug": "mountain-wallpapers", "category": "graphics", "summary": "سه تصویر برای گوشی و رایانه.", "description": "سه تصویر زمینه در اندازهٔ گوشی، تبلت و رایانه.", "image": "media:dg-wallpapers", "price": 69000, "brand": "کارگاه قاب", "requiresShipping": false, "specifications": { "قالب فایل": "PNG", "تعداد": "۹ تصویر" } },
+              { "name": "قلم‌موی آبرنگ", "slug": "watercolour-brushes", "category": "graphics", "summary": "پنج قلم‌مو با لبهٔ خشک و خیس.", "description": "پنج قلم‌مو برای نقاشی دیجیتال. فشار قلم را می‌شناسند.", "image": "media:dg-brushes", "price": 189000, "salePrice": 129000, "brand": "کارگاه قاب", "requiresShipping": false, "specifications": { "قالب فایل": "ABR", "تعداد": "۵ قلم‌مو" } },
+              { "name": "قالب برنامهٔ ماه", "slug": "month-planner", "category": "books", "summary": "تقویم ماهانه برای چاپ یا تبلت.", "description": "قالب برنامه‌ریزی ماهانه با جای یادداشت. یک بار بخرید و هر ماه چاپ کنید.", "image": "media:dg-planner", "price": 79000, "brand": "نقطه", "requiresShipping": false, "specifications": { "قالب فایل": "PDF", "اندازه": "A4 و A5" } },
+              { "name": "کتاب «فروش فایل از خانه»", "slug": "selling-files-book", "category": "books", "summary": "از اولین فایل تا صدمین فروش.", "description": "راهنمای کوتاه برای طراح‌هایی که می‌خواهند کارشان را بفروشند: قیمت‌گذاری، معرفی، مجوز استفاده و پشتیبانی.", "image": "media:dg-ebook", "price": 149000, "brand": "نقطه", "requiresShipping": false, "specifications": { "قالب فایل": "PDF و EPUB", "تعداد صفحه": "۹۶" } },
+              { "name": "پریست غروب", "slug": "sunset-presets", "category": "photo", "summary": "دوازده پریست برای نور گرم.", "description": "دوازده پریست برای عکس‌های عصر و غروب. روی نسخهٔ گوشی و رایانه کار می‌کند.", "image": "media:dg-presets", "price": 239000, "brand": "کارگاه قاب", "requiresShipping": false, "featured": true, "specifications": { "قالب فایل": "XMP و DNG", "تعداد": "۱۲ پریست" } },
+              { "name": "بستهٔ آیکون خطی", "slug": "line-icons", "category": "graphics", "summary": "۲۴۰ آیکون با ضخامت یکسان.", "description": "۲۴۰ آیکون برای وب‌سایت و اپ، در نه دسته. رنگ و ضخامت خط را می‌توانید عوض کنید.", "image": "media:dg-icons", "price": 320000, "brand": "نقطه", "requiresShipping": false, "featured": true, "specifications": { "قالب فایل": "SVG", "تعداد": "۲۴۰ آیکون" }, "variants": [ { "name": "شخصی", "price": 320000, "stock": 1000 }, { "name": "تجاری", "price": 890000, "stock": 1000 } ] },
+              { "name": "قلم آرام", "slug": "aram-font", "category": "fonts", "summary": "نه وزن، از نازک تا سیاه.", "description": "قلم فارسی برای متن و تیتر، با رقم فارسی و لاتین. مجوز شخصی برای یک نفر و مجوز تجاری برای یک شرکت است.", "image": "media:dg-font", "price": 450000, "brand": "نقطه", "requiresShipping": false, "featured": true, "specifications": { "قالب فایل": "OTF و WOFF2", "وزن‌ها": "۹" }, "variants": [ { "name": "شخصی", "price": 450000, "stock": 1000 }, { "name": "تجاری", "price": 1450000, "stock": 1000 } ] }
+            ]
+          }
+        },
+        {
+          "Name": "FileStore",
+          "MinVersion": "1.0.1",
+          "SkipSetup": true,
+          "Content": {
+            "files": [
+              { "product": "aram-font", "name": "نمونهٔ قلم آرام.txt", "text": "این فایل نمونه است. فایل واقعی قلم را از بخش «فایل‌های کالا» در پیشخان بارگذاری کنید و این فایل را پاک کنید." },
+              { "product": "line-icons", "name": "نمونهٔ بستهٔ آیکون.txt", "text": "این فایل نمونه است. فایل واقعی آیکون‌ها را از بخش «فایل‌های کالا» در پیشخان بارگذاری کنید و این فایل را پاک کنید." },
+              { "product": "sunset-presets", "name": "نمونهٔ پریست غروب.txt", "text": "این فایل نمونه است. فایل واقعی پریست‌ها را از بخش «فایل‌های کالا» در پیشخان بارگذاری کنید و این فایل را پاک کنید." },
+              { "product": "selling-files-book", "name": "نمونهٔ کتاب.txt", "text": "این فایل نمونه است. فایل واقعی کتاب را از بخش «فایل‌های کالا» در پیشخان بارگذاری کنید و این فایل را پاک کنید." },
+              { "product": "month-planner", "name": "نمونهٔ برنامهٔ ماه.txt", "text": "این فایل نمونه است. فایل واقعی قالب را از بخش «فایل‌های کالا» در پیشخان بارگذاری کنید و این فایل را پاک کنید." },
+              { "product": "watercolour-brushes", "name": "نمونهٔ قلم‌مو.txt", "text": "این فایل نمونه است. فایل واقعی قلم‌موها را از بخش «فایل‌های کالا» در پیشخان بارگذاری کنید و این فایل را پاک کنید." },
+              { "product": "mountain-wallpapers", "name": "نمونهٔ تصویر زمینه.txt", "text": "این فایل نمونه است. فایل واقعی تصویرها را از بخش «فایل‌های کالا» در پیشخان بارگذاری کنید و این فایل را پاک کنید." }
+            ]
+          }
+        },
+        {
+          "Name": "Gift Cards",
+          "MinVersion": "1.0.0",
+          "SkipSetup": true,
+          "Content": { "products": [ { "product": "gift-card", "days": 365 } ] }
+        }
+      ],
+      "Site": {
+        "Name": "نقطه",
+        "Tagline": "ابزار آماده برای طراح‌ها",
+        "DefaultLanguage": "fa",
+        "EnabledLanguages": [ "fa" ],
+        "PostsPerPage": 12,
+        "HomePage": "posts"
+      },
+      "Media": [
+        { "Name": "dg-hero", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/media/dg-hero.png", "Sha256": "EAB69FFCC61AB4E2F89A301226A348E48B07AA19D79E21506908BFD088B3B074", "Alt": "نمونهٔ قلم، آیکون و کتاب کنار هم" },
+        { "Name": "dg-font", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/media/dg-font.png", "Sha256": "FC178A7B84B993962E6194D9E74BCE04B3E2C26FD6BA885C39DAD24FE5643B3A", "Alt": "نمونهٔ قلم با کلمهٔ آبی" },
+        { "Name": "dg-icons", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/media/dg-icons.png", "Sha256": "DA5553DDE298C1E0D61B0EAD1B9F6E602B0EDBEE889914341D81C5D2BE450254", "Alt": "نه آیکون خطی" },
+        { "Name": "dg-presets", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/media/dg-presets.png", "Sha256": "F08012857DAD59D9E6D47071E2ACCA5852F6582C892F39CDD5F77A61317CA124", "Alt": "عکس کوه پیش و پس از ویرایش" },
+        { "Name": "dg-ebook", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/media/dg-ebook.png", "Sha256": "A591F24EB5CED3CC7C4D6F42258306B0B0BBBC44947D243BC0E02717E7A32879", "Alt": "جلد کتاب فروش فایل از خانه" },
+        { "Name": "dg-planner", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/media/dg-planner.png", "Sha256": "265ED4209425CE4AA1BC593DAC026F797BAA7CB84AFAB71407A549E3B3505F5F", "Alt": "برگهٔ برنامهٔ ماه" },
+        { "Name": "dg-brushes", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/media/dg-brushes.png", "Sha256": "9AFB6932FBAD3D1818E63B7A1BCAA720DD86EE323A29BDBC515B941A04E0226D", "Alt": "پنج رد قلم‌مو" },
+        { "Name": "dg-wallpapers", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/media/dg-wallpapers.png", "Sha256": "547B98790DDE9EFA5873C923532A97ABF252CE9578C615E0128445BBA211322D", "Alt": "سه تصویر زمینه روی گوشی" },
+        { "Name": "dg-gift", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/digital-downloads/media/dg-gift.png", "Sha256": "F97FF1C792A65B86BD2ADB6087EB071B6AF1AA43CBAF36EC6211C4A2F72FF568", "Alt": "کارت هدیه با روبان زرد" }
+      ],
+      "Categories": [
+        { "Name": "آموزش", "Slug": "tutorials", "Description": "کار با فایل‌هایی که می‌خرید." }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "قلم", "Url": "/shop/category/fonts" },
+          { "Label": "گرافیک", "Url": "/shop/category/graphics" },
+          { "Label": "عکس", "Url": "/shop/category/photo" },
+          { "Label": "کتاب و قالب", "Url": "/shop/category/books" },
+          { "Label": "کارت هدیه", "Url": "/shop/product/gift-card" }
+        ],
+        "footer": [
+          { "Label": "دانلود چطور کار می‌کند", "Url": "/page/how-downloads-work" },
+          { "Label": "مجوز استفاده", "Url": "/page/licence" },
+          { "Label": "تماس با ما", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "دانلود چطور کار می‌کند", "Slug": "how-downloads-work", "Content": "<ol><li>فایل را به سبد خرید اضافه کنید و بپردازید. نشانی پستی لازم نیست.</li><li>پیوند دانلود در صفحهٔ سفارش است و همان لحظه باز می‌شود.</li><li>پیوند پس از چند دقیقه بسته می‌شود. برای پیوند تازه، صفحهٔ سفارش را دوباره باز کنید.</li></ol><p>اگر فایل باز نشد، شمارهٔ سفارش را برایمان بفرستید.</p>" },
+        { "Title": "مجوز استفاده", "Slug": "licence", "Content": "<h2>شخصی</h2><p>برای یک نفر، در پروژه‌هایی که درآمد ندارند.</p><h2>تجاری</h2><p>برای یک شرکت، در وب‌سایت، بسته‌بندی و تبلیغات.</p><h2>هیچ‌کدام</h2><p>فروش دوبارهٔ خود فایل یا گذاشتن آن برای دانلود دیگران مجاز نیست.</p><p>این متن نمونه است؛ آن را با شرایط خودتان عوض کنید.</p>" },
+        { "Title": "تماس با ما", "Slug": "contact", "Content": "<p>ایمیل پشتیبانی و ساعت پاسخ‌گویی را اینجا بنویسید.</p>" }
+      ],
+      "Posts": [
+        { "Title": "قلم فارسی را در وب‌سایت بگذارید", "Slug": "persian-font-on-the-web", "Excerpt": "دو فایل، چند خط و یک نکته دربارهٔ وزن‌ها.", "Image": "media:dg-font", "Categories": [ "tutorials" ], "Content": "<p>برای وب فقط فایل WOFF2 را لازم دارید. آن را کنار فایل‌های سایت بگذارید و در CSS معرفی کنید:</p><pre><code>@font-face {\n  font-family: \"Aram\";\n  src: url(\"aram.woff2\") format(\"woff2\");\n  font-display: swap;\n}</code></pre><p>همهٔ وزن‌ها را بارگذاری نکنید. معمولی و سیاه برای بیشتر سایت‌ها کافی است.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" },
+        { "Title": "نصب پریست روی گوشی", "Slug": "presets-on-a-phone", "Excerpt": "سه قدم، بدون رایانه.", "Image": "media:dg-presets", "Categories": [ "tutorials" ], "Content": "<ol><li>فایل‌های DNG را در گالری گوشی ذخیره کنید.</li><li>در برنامهٔ ویرایش عکس، یکی از آن‌ها را باز کنید و از منو «کپی تنظیمات» را بزنید.</li><li>عکس خودتان را باز کنید و تنظیمات را روی آن بچسبانید.</li></ol><p>اگر عکس خیلی گرم شد، اول دمای رنگ را کمی پایین بیاورید.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" }
+      ]
+    },
+    {
+      "Id": "restaurant",
+      "Name": "Restaurant",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A restaurant site in Persian: the Table theme with a menu and prices, five photos, opening hours, table booking, a form for private parties and two news posts. Uses Bookings and Form Builder.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Table/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/restaurant/screenshot.png",
+      "Translations": { "fa": { "Name": "رستوران", "Description": "سایت رستوران: پوستهٔ Table با منو و قیمت‌ها، پنج عکس، ساعت کار، رزرو میز، فرم مهمانی خصوصی و دو خبر. با Bookings و Form Builder." } },
+      "MinVersion": "3.25.17",
+      "Labels": [ "restaurant" ],
+      "Languages": [ "fa" ],
+      "Theme": {
+        "Id": "table",
+        "SkipSetup": true,
+        "Settings": {
+          "heroTitle": "ناهار خانگی، شام با شمع",
+          "heroText": "آشپزخانه‌ای کوچک در دل شهر. هر روز صبح خرید می‌کنیم و هر چه تازه باشد می‌پزیم.",
+          "heroImage": "media:rt-hero",
+          "menu": "# پیش‌غذا\nسوپ جو | ۱۸۵٬۰۰۰ تومان | جو، هویج و خامهٔ تازه\nکشک بادمجان | ۲۱۰٬۰۰۰ تومان | با نعناداغ و گردو\nسالاد فصل | ۱۶۵٬۰۰۰ تومان\n# غذای اصلی\nپاستا با گوجهٔ کبابی | ۳۹۰٬۰۰۰ تومان | ریحان، سیر و پنیر\nزرشک‌پلو با مرغ | ۴۲۰٬۰۰۰ تومان | مرغ محلی و زعفران\nقرمه‌سبزی | ۴۴۰٬۰۰۰ تومان | شش ساعت روی شعلهٔ آرام\n# شیرینی\nکیک روز | ۱۴۰٬۰۰۰ تومان\nکرم کارامل | ۱۲۰٬۰۰۰ تومان\n# نوشیدنی\nچای ایرانی | ۶۰٬۰۰۰ تومان | با نبات و هل\nقهوهٔ لاته | ۱۱۰٬۰۰۰ تومان",
+          "menuNote": "مالیات در قیمت‌ها هست. اگر به چیزی حساسیت دارید، پیش از سفارش بگویید.",
+          "storyTitle": "از یک اجاق شروع شد",
+          "storyText": "با شش صندلی باز کردیم و هنوز همان دستور قرمه‌سبزی مادربزرگ را می‌پزیم.\nسبزی هر روز از بازار می‌آید و نان را خودمان می‌پزیم.",
+          "photo1": "media:rt-pasta",
+          "photo2": "media:rt-soup",
+          "photo3": "media:rt-latte",
+          "photo4": "media:rt-cake",
+          "photo5": "media:rt-loaf",
+          "address": "نشانی رستوران را اینجا بنویسید: شهر، خیابان، پلاک",
+          "phone": "۰۲۱-۵۵۵۵ ۰۱۲۳",
+          "visitNote": "نزدیک‌ترین ایستگاه مترو یا پارکینگ را اینجا بنویسید."
+        }
+      },
+      "Plugins": [
+        {
+          "Name": "Bookings",
+          "MinVersion": "1.0.3",
+          "Settings": { "AutoConfirm": false, "StepMinutes": 30, "MinNoticeHours": 2, "MaxDaysAhead": 30, "PerSlot": 4 },
+          "SkipSetup": true,
+          "Content": {
+            "services": [
+              { "name": "میز دو نفره", "description": "کنار پنجره یا نزدیک اجاق.", "minutes": 90 },
+              { "name": "میز چهار نفره", "description": "برای خانواده و دوستان.", "minutes": 90 },
+              { "name": "میز هشت نفره", "description": "میز بلند ته سالن.", "minutes": 120 }
+            ],
+            "hours": [
+              { "day": 6, "opens": "12:00", "closes": "16:00" }, { "day": 6, "opens": "19:00", "closes": "23:30" },
+              { "day": 0, "opens": "12:00", "closes": "16:00" }, { "day": 0, "opens": "19:00", "closes": "23:30" },
+              { "day": 1, "opens": "12:00", "closes": "16:00" }, { "day": 1, "opens": "19:00", "closes": "23:30" },
+              { "day": 2, "opens": "12:00", "closes": "16:00" }, { "day": 2, "opens": "19:00", "closes": "23:30" },
+              { "day": 3, "opens": "12:00", "closes": "16:00" }, { "day": 3, "opens": "19:00", "closes": "23:30" },
+              { "day": 4, "opens": "12:00", "closes": "16:00" }, { "day": 4, "opens": "19:00", "closes": "23:30" }
+            ]
+          }
+        },
+        {
+          "Name": "Form Builder",
+          "MinVersion": "1.0.0",
+          "SkipSetup": true,
+          "Content": {
+            "forms": [
+              {
+                "title": "درخواست مهمانی خصوصی",
+                "slug": "party",
+                "button": "فرستادن درخواست",
+                "thanks": "درخواست شما رسید. تا فردا تماس می‌گیریم.",
+                "fields": [
+                  { "label": "نام", "required": true },
+                  { "label": "شمارهٔ تماس", "type": "tel", "required": true },
+                  { "label": "تاریخ مهمانی", "type": "date", "required": true },
+                  { "label": "تعداد مهمان", "type": "number", "required": true, "help": "سالن تا ۴۰ نفر جا دارد." },
+                  { "label": "مناسبت", "type": "select", "options": [ "تولد", "دورهمی خانوادگی", "مهمانی شرکت", "چیز دیگر" ] },
+                  { "label": "توضیح", "type": "textarea", "help": "مثلاً غذای گیاهی یا کیک." }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "Site": {
+        "Name": "اجاق",
+        "Tagline": "غذای خانگی، هر روز تازه",
+        "DefaultLanguage": "fa",
+        "EnabledLanguages": [ "fa" ],
+        "PostsPerPage": 12,
+        "HomePage": "posts"
+      },
+      "Media": [
+        { "Name": "rt-hero", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/restaurant/media/rt-hero.png", "Sha256": "EDB8739ACADC9EA04635C16C8A2A0235610C9A5007ECF6A1FEF9674C56241339", "Alt": "کاسهٔ سوپ داغ روی میز چوبی" },
+        { "Name": "rt-pasta", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/restaurant/media/rt-pasta.png", "Sha256": "BB9F0E4BD6286554C4B42871C2473B82E795F1764BE8E5F29A8DA8FBC2AE233A", "Alt": "بشقاب پاستا" },
+        { "Name": "rt-soup", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/restaurant/media/rt-soup.png", "Sha256": "1BC8A7B674025F2460C5D8D20C858EFBB5AE04760A0E45A7E5E4A1668C018FC1", "Alt": "کاسهٔ سوپ" },
+        { "Name": "rt-latte", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/restaurant/media/rt-latte.png", "Sha256": "E16D441A517664B86B2B79E56F095145641B40828813E94CE6A0C0E079C283E1", "Alt": "فنجان لاته" },
+        { "Name": "rt-cake", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/restaurant/media/rt-cake.png", "Sha256": "25A0460DC010F9910562AACA22318113DFAA5D2ECBB7DEE823483730B8D73D29", "Alt": "برش کیک" },
+        { "Name": "rt-loaf", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/restaurant/media/rt-loaf.png", "Sha256": "D3FA3BF3DA4396CC1B9B5349064FC59E61EBC44AA79A6B026FB5201DE5217BFC", "Alt": "نان تازه" }
+      ],
+      "Categories": [
+        { "Name": "خبرها", "Slug": "news", "Description": "منوی فصل و رویدادها." }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "منو", "Url": "/#menu" },
+          { "Label": "رزرو میز", "Url": "/book" },
+          { "Label": "مهمانی خصوصی", "Url": "/page/private-party" },
+          { "Label": "ساعت کار و نشانی", "Url": "/#tb-visit-title" }
+        ],
+        "footer": [
+          { "Label": "مهمانی خصوصی", "Url": "/page/private-party" },
+          { "Label": "دربارهٔ ما", "Url": "/page/about" }
+        ]
+      },
+      "Pages": [
+        { "Title": "مهمانی خصوصی", "Slug": "private-party", "Content": "<p>سالن را برای تولد، دورهمی یا مهمانی شرکت می‌بندیم. منو را با شما می‌چینیم و کیک را هم خودمان می‌پزیم.</p><p>[form name=\"party\"]</p>" },
+        { "Title": "دربارهٔ ما", "Slug": "about", "Content": "<p>اجاق یک رستوران خانوادگی است. سبزی هر روز از بازار می‌آید، نان را خودمان می‌پزیم و منو با فصل عوض می‌شود.</p><p>این متن نمونه است؛ آن را با داستان رستوران خودتان عوض کنید.</p>" }
+      ],
+      "Posts": [
+        { "Title": "منوی زمستان آمد", "Slug": "winter-menu", "Excerpt": "سوپ جو و خوراک به، تا آخر بهمن.", "Image": "media:rt-soup", "Categories": [ "news" ], "Content": "<p>با سردشدن هوا، سوپ جو و خوراک به و آلو به منو برگشت. هر دو تا آخر بهمن هست.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" },
+        { "Title": "کلاس نان خمیرترش", "Slug": "sourdough-class", "Excerpt": "جمعه‌ها ساعت ده، برای هشت نفر.", "Image": "media:rt-loaf", "Categories": [ "news" ], "Content": "<p>جمعه‌ها که رستوران بسته است، در آشپزخانه نان می‌پزیم. خمیرترش را خودتان می‌سازید و با یک نان داغ به خانه می‌روید.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" }
+      ]
+    },
+    {
+      "Id": "software-product",
+      "Name": "Software product",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A site for an app or online service in Persian: the Launch theme with features, a tour, three price plans and questions, a changelog, support tickets and a demo request form. Uses Support Tickets and Form Builder.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Launch/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/software-product/screenshot.png",
+      "Translations": { "fa": { "Name": "محصول نرم‌افزاری", "Description": "سایت یک اپ یا سرویس آنلاین: پوستهٔ Launch با امکانات، تور، سه طرح قیمت و پرسش‌ها، فهرست تغییرات، تیکت پشتیبانی و فرم درخواست دمو. با Support Tickets و Form Builder." } },
+      "MinVersion": "3.25.17",
+      "Labels": [ "business" ],
+      "Languages": [ "fa" ],
+      "Theme": {
+        "Id": "launch",
+        "SkipSetup": true,
+        "Settings": {
+          "heroTitle": "فاکتور بفرستید، پولتان را به‌موقع بگیرید",
+          "heroText": "حساب‌یار فاکتور می‌سازد، سررسیدها را یادآوری می‌کند و هر روز نشان می‌دهد چه کسی بدهکار است.",
+          "heroImage": "media:sp-main",
+          "startText": "درخواست دمو",
+          "startUrl": "/page/demo",
+          "startNote": "۱۴ روز رایگان، بدون کارت بانکی",
+          "features": "فاکتور در یک دقیقه | مشتری و کالا را انتخاب کنید؛ شماره، مالیات و جمع خودکار حساب می‌شود.\nیادآوری خودکار | پیش از سررسید و پس از آن، با ایمیل یا پیامک.\nپرداخت آنلاین | پیوند پرداخت روی هر فاکتور، تسویه به حساب خودتان.\nچند کاربر | حسابدار فقط گزارش‌ها را ببیند و فروشنده فقط فاکتورهای خودش را.\nانبار ساده | با هر فروش، موجودی کم می‌شود.\nخروجی برای حسابدار | اکسل ماهانه با همهٔ جزئیات.",
+          "tour1": "فاکتوری که مشتری می‌فهمد\nاقلام، تخفیف و مالیات جدا نوشته می‌شوند و دکمهٔ پرداخت همان‌جاست.",
+          "tourImage1": "media:sp-invoice",
+          "tour2": "بدهکارها جلوی چشم\nفهرست سررسیدهای گذشته هر صبح به‌روز است و با یک کلیک یادآوری می‌رود.",
+          "tourImage2": "media:sp-report",
+          "plans": "شروع | رایگان | برای همیشه | /page/demo | ۱۰ فاکتور در ماه; یک کاربر; پیوند پرداخت\n*کسب‌وکار | ۲۹۰٬۰۰۰ تومان | هر ماه | /page/demo | فاکتور نامحدود; ۵ کاربر; یادآوری پیامکی; خروجی اکسل\nشرکت | ۸۹۰٬۰۰۰ تومان | هر ماه | /page/demo | کاربر نامحدود; دسترسی بر اساس نقش; پشتیبانی تلفنی",
+          "plansNote": "قیمت‌ها با مالیات ارزش افزوده است. هر وقت خواستید لغو کنید.",
+          "questions": "می‌توانم فاکتورهای قبلی را وارد کنم؟ | بله، از فایل اکسل. نمونهٔ فایل در صفحهٔ راهنما هست.\nاگر اشتراک تمام شود چه می‌شود؟ | فاکتورها می‌مانند و همچنان می‌توانید آن‌ها را ببینید و دانلود کنید.\nاطلاعاتم کجا نگه داشته می‌شود؟ | محل سرورها و زمان‌بندی پشتیبان‌گیری خودتان را اینجا بنویسید.\nروی گوشی هم کار می‌کند؟ | بله، در مرورگر گوشی و بدون نصب.",
+          "newsCategories": "changelog"
+        }
+      },
+      "Plugins": [
+        {
+          "Name": "Support Tickets",
+          "MinVersion": "1.0.0",
+          "Settings": { "Intro": "بنویسید چه کاری می‌کردید و چه دیدید. اگر پیام خطا بود، متنش را هم بفرستید." },
+          "SkipSetup": true
+        },
+        {
+          "Name": "Form Builder",
+          "MinVersion": "1.0.0",
+          "SkipSetup": true,
+          "Content": {
+            "forms": [
+              {
+                "title": "درخواست دمو",
+                "slug": "demo",
+                "button": "فرستادن درخواست",
+                "thanks": "درخواست شما رسید. یک روز کاری زمان می‌برد تا تماس بگیریم.",
+                "fields": [
+                  { "label": "نام", "required": true },
+                  { "label": "ایمیل کاری", "type": "email", "required": true },
+                  { "label": "نام کسب‌وکار" },
+                  { "label": "چند نفر از آن استفاده می‌کنند؟", "type": "radio", "required": true, "options": [ "فقط خودم", "۲ تا ۵ نفر", "بیشتر از ۵ نفر" ] },
+                  { "label": "الان فاکتور را چطور می‌فرستید؟", "type": "textarea" }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "Site": {
+        "Name": "حساب‌یار",
+        "Tagline": "فاکتور و پیگیری پرداخت برای کسب‌وکارهای کوچک",
+        "DefaultLanguage": "fa",
+        "EnabledLanguages": [ "fa" ],
+        "PostsPerPage": 12,
+        "HomePage": "posts"
+      },
+      "Media": [
+        { "Name": "sp-main", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/software-product/media/sp-main.png", "Sha256": "D622D9F43C45BC9FB83EE96B33C30A7A200409BB72ED27F249D3C462AD59C0E6", "Alt": "صفحهٔ اصلی برنامه با درآمد ماه و نمودار" },
+        { "Name": "sp-invoice", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/software-product/media/sp-invoice.png", "Sha256": "524C1D3BF628404A61DA5B9C3C353A7DFF35D8E661BE27AFD0EAD01015AC46DC", "Alt": "نمونهٔ فاکتور با دکمهٔ پرداخت" },
+        { "Name": "sp-report", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/software-product/media/sp-report.png", "Sha256": "32F4BC75F5DFEE4A398E831D1B692320E8366DA09A484025939860D3CCB51C3D", "Alt": "فهرست بدهکارها" }
+      ],
+      "Categories": [
+        { "Name": "تغییرات", "Slug": "changelog", "Description": "هر چه در برنامه عوض شده، از تازه به قدیم." }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "امکانات", "Url": "/#ln-features" },
+          { "Label": "قیمت‌ها", "Url": "/#prices" },
+          { "Label": "تغییرات", "Url": "/category/changelog" },
+          { "Label": "پشتیبانی", "Url": "/support" }
+        ],
+        "footer": [
+          { "Label": "درخواست دمو", "Url": "/page/demo" },
+          { "Label": "دربارهٔ ما", "Url": "/page/about" },
+          { "Label": "حریم خصوصی", "Url": "/page/privacy-policy" }
+        ]
+      },
+      "Pages": [
+        { "Title": "درخواست دمو", "Slug": "demo", "Content": "<p>در یک تماس بیست‌دقیقه‌ای، برنامه را با چند فاکتور خودتان نشان می‌دهیم.</p><p>[form name=\"demo\"]</p>" },
+        { "Title": "دربارهٔ ما", "Slug": "about", "Content": "<p>حساب‌یار را ساختیم چون خودمان هر ماه دنبال فاکتورهای پرداخت‌نشده می‌دویدیم.</p><p>این متن نمونه است؛ آن را با داستان محصول خودتان عوض کنید.</p>" },
+        { "Title": "حریم خصوصی", "Slug": "privacy-policy", "Content": "<p>اینجا بنویسید چه اطلاعاتی می‌گیرید، چرا می‌گیرید، چه مدت نگه می‌دارید و کاربر چطور می‌تواند پاکش کند.</p>" }
+      ],
+      "Posts": [
+        { "Title": "نسخهٔ ۲٫۴: فاکتور چندارزی", "Slug": "release-2-4", "Excerpt": "حالا هر مشتری می‌تواند ارز خودش را داشته باشد.", "Categories": [ "changelog" ], "Content": "<h2>تازه</h2><ul><li>برای هر مشتری ارز جدا انتخاب کنید.</li><li>جمع گزارش‌ها به تومان حساب می‌شود.</li></ul><h2>بهتر شد</h2><ul><li>جست‌وجوی مشتری با شمارهٔ تلفن هم کار می‌کند.</li></ul><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" },
+        { "Title": "نسخهٔ ۲٫۳: یادآوری با پیامک", "Slug": "release-2-3", "Excerpt": "سه روز پیش از سررسید، خودکار و با متن دلخواه شما.", "Categories": [ "changelog" ], "Content": "<h2>تازه</h2><ul><li>یادآوری پرداخت با پیامک، پیش از سررسید و پس از آن.</li><li>متن پیامک را خودتان بنویسید.</li></ul><h2>درست شد</h2><ul><li>تاریخ سررسید در فاکتور چاپی درست نشان داده می‌شود.</li></ul><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" },
+        { "Title": "نسخهٔ ۲٫۲: خروجی اکسل سریع‌تر", "Slug": "release-2-2", "Excerpt": "گزارش ده‌هزار ردیفی در چند ثانیه.", "Categories": [ "changelog" ], "Content": "<h2>بهتر شد</h2><ul><li>خروجی اکسل برای گزارش‌های بزرگ چند برابر سریع‌تر است.</li><li>ستون‌ها را پیش از خروجی گرفتن انتخاب کنید.</li></ul><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" }
+      ]
+    },
+    {
+      "Id": "game-community",
+      "Name": "Game community",
+      "Version": "1.0.0",
+      "Author": "SharpPress Team",
+      "Description": "A site for a clan or game server in Persian: the dark Arcade theme with server addresses, news, a forum with six boards, a donation goal, a small shop for ranks and kits, and a form to join the team. Uses DigiShop, Forum, Donation Goals and Form Builder. Add a payment method before you sell.",
+      "Icon": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Themes/Arcade/icon.svg",
+      "Screenshot": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/game-community/screenshot.png",
+      "Translations": { "fa": { "Name": "انجمن بازی", "Description": "سایت کلن یا سرور بازی: پوستهٔ تیرهٔ Arcade با نشانی سرورها، خبر، انجمن با شش بخش، هدف حمایت مالی، فروشگاه کوچک رتبه و کیت و فرم پیوستن به تیم. با دیجی‌شاپ، Forum، Donation Goals و Form Builder. پیش از فروش، یک روش پرداخت اضافه کنید." } },
+      "MinVersion": "3.25.17",
+      "Labels": [ "game" ],
+      "Languages": [ "fa" ],
+      "Theme": {
+        "Id": "arcade",
+        "SkipSetup": true,
+        "Settings": {
+          "heroTitle": "سرورِ گرگ‌ومیش",
+          "heroText": "ماین‌کرفت بقا با نقشهٔ دست‌ساز، بازار بازیکن‌ها و رویداد هر جمعه.",
+          "heroImage": "media:gc-hero",
+          "servers": "بقا | play.example.com | نسخهٔ ۱٫۲۱، فصل ۴\nخلاق | build.example.com | بدون جنگ، زمین رایگان",
+          "links": "دیسکورد | https://discord.com/\nتلگرام | https://t.me/",
+          "newsCategories": "news"
+        }
+      },
+      "Plugins": [
+        {
+          "Name": "DigiShop",
+          "MinVersion": "2.9.6",
+          "Settings": { "Currency": "IRT" },
+          "SkipSetup": true,
+          "Content": {
+            "categories": [
+              { "name": "رتبه‌ها", "slug": "ranks", "description": "رتبهٔ دائمی در سرور بقا.", "image": "media:gc-rank-legend", "sortOrder": 1 },
+              { "name": "کیت و کلید", "slug": "kits", "description": "کیت شروع و کلید صندوق.", "image": "media:gc-kit-warrior", "sortOrder": 2 }
+            ],
+            "products": [
+              { "name": "کلید حماسی", "slug": "epic-key", "category": "kits", "summary": "یک بار باز کردن صندوق حماسی.", "description": "کلید پس از پرداخت به حساب بازی شما اضافه می‌شود. نام کاربری بازی را در یادداشت سفارش بنویسید.", "image": "media:gc-key-epic", "price": 45000, "requiresShipping": false, "stock": 2000, "trackStock": true, "variants": [ { "name": "۱ عدد", "price": 45000, "stock": 1000 }, { "name": "۵ عدد", "price": 199000, "stock": 1000 } ] },
+              { "name": "کیت جنگجو", "slug": "warrior-kit", "category": "kits", "summary": "زره آهنی و شمشیر الماس.", "description": "کیت هر هفته یک بار در بازی تحویل می‌شود، به مدت یک ماه.", "image": "media:gc-kit-warrior", "price": 120000, "requiresShipping": false },
+              { "name": "کیت شروع", "slug": "starter-kit", "category": "kits", "summary": "ابزار سنگی، غذا و یک تخت.", "description": "برای روز اول در سرور بقا.", "image": "media:gc-kit-starter", "price": 60000, "requiresShipping": false },
+              { "name": "رتبهٔ VIP", "slug": "vip-rank", "category": "ranks", "summary": "سه خانه و نام رنگی.", "description": "سه خانه به‌جای یکی، نام رنگی در گفتگو و ورود به سرور پر.", "image": "media:gc-rank-vip", "price": 150000, "requiresShipping": false, "featured": true },
+              { "name": "رتبهٔ MVP", "slug": "mvp-rank", "category": "ranks", "summary": "شش خانه و کیت هفتگی.", "description": "همهٔ امکانات VIP، شش خانه و یک کیت در هفته.", "image": "media:gc-rank-mvp", "price": 290000, "requiresShipping": false, "featured": true },
+              { "name": "رتبهٔ افسانه‌ای", "slug": "legend-rank", "category": "ranks", "summary": "همهٔ امکانات، به‌علاوهٔ پرواز در زمین خودتان.", "description": "همهٔ امکانات MVP، ده خانه و پرواز در زمین خودتان.", "image": "media:gc-rank-legend", "price": 590000, "salePrice": 490000, "requiresShipping": false, "featured": true }
+            ]
+          }
+        },
+        {
+          "Name": "Forum",
+          "MinVersion": "1.0.0",
+          "Settings": { "Rules": "به هم احترام بگذارید.\nتبلیغ سرورهای دیگر ممنوع است.\nنام و شمارهٔ دیگران را منتشر نکنید." },
+          "SkipSetup": true,
+          "Content": {
+            "boards": [
+              { "name": "اعلان‌ها", "slug": "announcements", "section": "سرور", "description": "خبرهای رسمی. فقط تیم موضوع باز می‌کند.", "staffTopics": true, "topics": [ { "title": "به انجمن خوش آمدید", "pinned": true, "body": "این انجمن برای حرف‌زدن دربارهٔ سرور است.\n\n- پیش از پرسیدن، بخش **راهنما و آموزش** را جست‌وجو کنید.\n- مشکل فنی دارید؟ نسخهٔ بازی و ساعت رخ‌دادنش را بنویسید.\n- قوانین بالای صفحهٔ انجمن هست.\n\nاین موضوع نمونه است؛ آن را ویرایش یا پاک کنید." } ] },
+              { "name": "پیشنهاد و گزارش", "slug": "ideas", "section": "سرور", "description": "ایده برای فصل بعد و گزارش باگ.", "topics": [ { "title": "برای فصل بعد چه چیزی اضافه کنیم؟", "body": "هر ایده را در یک پاسخ جدا بنویسید تا بشود درباره‌اش حرف زد.\n\nاین موضوع نمونه است؛ آن را ویرایش یا پاک کنید." } ] },
+              { "name": "گفتگوی آزاد", "slug": "general", "section": "بازیکن‌ها", "description": "هر چه به بازی ربط دارد.", "topics": [ { "title": "خودتان را معرفی کنید", "body": "نام بازی، از کی بازی می‌کنید و بیشتر چه می‌سازید؟\n\nاین موضوع نمونه است؛ آن را ویرایش یا پاک کنید." } ] },
+              { "name": "راهنما و آموزش", "slug": "guides", "section": "بازیکن‌ها", "description": "آموزش ساخت، مزرعه و دستورها.", "topics": [ { "title": "ده دستور که روز اول لازم دارید", "body": "`/sethome` خانه را ثبت می‌کند و `/home` شما را به آن برمی‌گرداند.\n`/claim` زمین شما را قفل می‌کند.\n`/market` بازار بازیکن‌ها را باز می‌کند.\n\nاین موضوع نمونه است؛ آن را با دستورهای سرور خودتان کامل کنید." } ] },
+              { "name": "جذب نیرو", "slug": "recruiting", "section": "بازیکن‌ها", "description": "کلن دارید یا دنبال کلن هستید؟" },
+              { "name": "اتاق تیم", "slug": "staff-room", "section": "تیم", "description": "فقط برای مدیرها.", "reading": "staff" }
+            ]
+          }
+        },
+        {
+          "Name": "Donation Goals",
+          "MinVersion": "1.0.0",
+          "SkipSetup": true,
+          "Content": {
+            "goals": [
+              { "title": "سرور قوی‌تر برای فصل ۵", "slug": "new-server", "summary": "با سرور تازه، ۸۰ نفر هم‌زمان بدون کندی بازی می‌کنند.", "description": "هزینهٔ سرور فعلی از فروش رتبه‌ها درمی‌آید. این هدف فقط برای جابه‌جایی به سرور قوی‌تر است.\n\nاین متن نمونه است؛ آن را با هدف خودتان عوض کنید.", "image": "media:gc-hero", "target": 12000000, "minAmount": 10000, "amounts": "50000,100000,200000,500000" }
+            ]
+          }
+        },
+        {
+          "Name": "Form Builder",
+          "MinVersion": "1.0.0",
+          "SkipSetup": true,
+          "Content": {
+            "forms": [
+              {
+                "title": "درخواست پیوستن به تیم",
+                "slug": "join-team",
+                "button": "فرستادن درخواست",
+                "thanks": "درخواست شما رسید. جواب را با ایمیل می‌فرستیم.",
+                "signedInOnly": true,
+                "oncePerUser": true,
+                "fields": [
+                  { "label": "نام کاربری در بازی", "required": true },
+                  { "label": "سن", "type": "number", "required": true },
+                  { "label": "برای چه کاری؟", "type": "radio", "required": true, "options": [ "ساخت‌وساز", "پشتیبانی بازیکن‌ها", "برگزاری رویداد", "برنامه‌نویسی" ] },
+                  { "label": "روزهایی که آنلاین هستید", "type": "checkboxes", "options": [ "شنبه تا چهارشنبه", "پنج‌شنبه", "جمعه" ] },
+                  { "label": "چرا می‌خواهید به تیم بیایید؟", "type": "textarea", "required": true }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "Site": {
+        "Name": "گرگ‌ومیش",
+        "Tagline": "سرور ماین‌کرفت، انجمن و بازار",
+        "DefaultLanguage": "fa",
+        "EnabledLanguages": [ "fa" ],
+        "PostsPerPage": 12,
+        "HomePage": "posts"
+      },
+      "Media": [
+        { "Name": "gc-hero", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/game-community/media/gc-hero.png", "Sha256": "5EAAE494DFC1CF542BB87A0E332D6A6B0278B946993DD450F9FD1994889F0ACE", "Alt": "قلعه و جنگل مکعبی زیر آسمان غروب" },
+        { "Name": "gc-rank-vip", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/game-community/media/gc-rank-vip.png", "Sha256": "0AEDCFC87936077F44F4D014C08FB6C56E8784E3BEB316504E61101570DAC684", "Alt": "نشان رتبهٔ VIP" },
+        { "Name": "gc-rank-mvp", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/game-community/media/gc-rank-mvp.png", "Sha256": "9CCB6F73C4F1AC56BC12D97E2D14876AC7D30AC2D952B6C8C5FA328E21E5B506", "Alt": "نشان رتبهٔ MVP" },
+        { "Name": "gc-rank-legend", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/game-community/media/gc-rank-legend.png", "Sha256": "BF0C49DA12A1CA612A56EF9A9ED30F95C2FC9BEC688CA5F2D4D77D55A5F9ACA6", "Alt": "نشان رتبهٔ افسانه‌ای" },
+        { "Name": "gc-kit-starter", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/game-community/media/gc-kit-starter.png", "Sha256": "D45FC937DE34A1D4B8CFF2875FA11B49F3E98EB5BE305A0237DD6497B2F64EA5", "Alt": "کیت شروع" },
+        { "Name": "gc-kit-warrior", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/game-community/media/gc-kit-warrior.png", "Sha256": "2B282D5C71AD16436361077C054A5C5F9ED5FFE81263A2838F7AA355B4119FAD", "Alt": "کیت جنگجو" },
+        { "Name": "gc-key-epic", "Url": "https://github.com/SharpPress/SharpPress_Plugins/raw/refs/heads/main/Templates/game-community/media/gc-key-epic.png", "Sha256": "DC9631D420BE7CAB9FA354F804BE147714F122580E0EBB9E4394AF79ED85386B", "Alt": "کلید حماسی" }
+      ],
+      "Categories": [
+        { "Name": "خبرها", "Slug": "news", "Description": "خبرهای سرور و رویدادها." }
+      ],
+      "Menus": {
+        "primary": [
+          { "Label": "خبرها", "Url": "/category/news" },
+          { "Label": "انجمن", "Url": "/forum" },
+          { "Label": "فروشگاه", "Url": "/shop" },
+          { "Label": "حمایت", "Url": "/donate" }
+        ],
+        "footer": [
+          { "Label": "قوانین", "Url": "/page/rules" },
+          { "Label": "پیوستن به تیم", "Url": "/page/join-team" },
+          { "Label": "تماس با ما", "Url": "/page/contact" }
+        ]
+      },
+      "Pages": [
+        { "Title": "قوانین", "Slug": "rules", "Content": "<ol><li>تقلب، ماد کمکی و سوءاستفاده از باگ ممنوع است.</li><li>ساختهٔ دیگران را خراب نکنید، حتی اگر قفل نباشد.</li><li>در گفتگو توهین نکنید.</li><li>معامله فقط در بازار سرور.</li></ol><p>خرید رتبه کسی را از قوانین معاف نمی‌کند. این متن نمونه است؛ آن را با قوانین سرور خودتان عوض کنید.</p>" },
+        { "Title": "پیوستن به تیم", "Slug": "join-team", "Content": "<p>برای ساخت‌وساز، پشتیبانی و رویدادها کمک می‌خواهیم. فرم را پر کنید؛ برای فرستادن باید وارد حساب خود شده باشید.</p><p>[form name=\"join-team\"]</p>" },
+        { "Title": "تماس با ما", "Slug": "contact", "Content": "<p>نشانی دیسکورد، ایمیل و ساعت پاسخ‌گویی را اینجا بنویسید.</p>" }
+      ],
+      "Posts": [
+        { "Title": "فصل چهارم شروع شد", "Slug": "season-four", "Excerpt": "نقشهٔ تازه، رتبه‌های صفرشده و سه باس جدید.", "Image": "media:gc-hero", "Categories": [ "news" ], "Featured": true, "Content": "<p>نقشهٔ فصل چهار باز شد. همه از صفر شروع می‌کنند؛ رتبه‌های خریداری‌شده سر جایشان است.</p><h2>چه چیزی تازه است</h2><ul><li>سه باس جدید، یکی در عمق اقیانوس.</li><li>بازار بازیکن‌ها در مرکز شهر.</li><li>زمین رایگان بزرگ‌تر برای تازه‌واردها.</li></ul><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" },
+        { "Title": "مسابقهٔ ساخت‌وساز این ماه", "Slug": "building-contest", "Excerpt": "موضوع: قلعهٔ یخی. تا آخر ماه وقت دارید.", "Categories": [ "news" ], "Content": "<p>در زمین ۶۴ در ۶۴ یک قلعهٔ یخی بسازید و عکسش را در انجمن بگذارید. برنده با رأی بازیکن‌ها انتخاب می‌شود.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" },
+        { "Title": "سرور خلاق راه افتاد", "Slug": "creative-server", "Excerpt": "برای کسانی که فقط می‌خواهند بسازند.", "Categories": [ "news" ], "Content": "<p>سرور دوم بدون جنگ است و هر نفر یک زمین رایگان دارد. نشانی‌اش در صفحهٔ اصلی هست.</p><p>این متن نمونه است؛ آن را عوض یا پاک کنید.</p>" }
+      ]
     }
   ]
 }

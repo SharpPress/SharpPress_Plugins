@@ -100,6 +100,22 @@ namespace FileStore.Tests
         }
 
         [Fact]
+        public async Task A_template_adds_sample_files_once()
+        {
+            _shop.Catalog[1].Slug = "mug";
+            var files = Files();
+            using var content = System.Text.Json.JsonDocument.Parse("""{"files":[{"product":"mug","name":"Read me.txt","text":"Hello"},{"product":"other","name":"a.txt","text":"a"},{"product":"mug","name":"empty.txt"}]}""");
+            Assert.Equal(2, (await files.ImportAsync(content.RootElement)).Count);
+            Assert.Equal(2, (await files.ImportAsync(content.RootElement)).Count);
+
+            var file = Assert.Single(_rows.Files);
+            Assert.Equal((2, "Read me.txt", "Hello"), (file.ProductId, file.FileName, File.ReadAllText(files.PathOf(file))));
+            Assert.False(_shop.Catalog[1].RequiresShipping);
+            using var other = System.Text.Json.JsonDocument.Parse("[]");
+            Assert.Single(await files.ImportAsync(other.RootElement));
+        }
+
+        [Fact]
         public async Task Upload_refuses_unknown_products_empty_and_big_files()
         {
             var files = Files();

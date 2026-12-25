@@ -40,6 +40,7 @@ namespace DonationGoals
             context.Plugins.Provide<ICreditProducts>(donations, "donation-goals");
             context.Plugins.Provide<ICheckoutFieldSource>(donations, "donation-goals");
             new DonationPages(context, donations).Map();
+            context.Templates.OnApply(template => donations.ImportAsync(template.Data));
 
             context.Events.On<DigiShop.OrderStatusChangedEvent>(changed => donations.OrderChangedAsync(changed.Number));
             context.Events.On<UserDeletedEvent>(deleted => donations.ForgetAsync(deleted.User.Username));

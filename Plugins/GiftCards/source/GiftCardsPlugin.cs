@@ -50,6 +50,7 @@ namespace GiftCards
                 }
             }, () => DateTime.UtcNow);
             Cards = cards;
+            context.Templates.OnApply(template => cards.ImportAsync(template.Data));
             context.Plugins.Provide<ICreditSource>(cards, cards.Key);
             context.Events.On<OrderStatusChangedEvent>(changed => cards.StatusChangedAsync(changed.Number, changed.Status));
             context.RegisterAdminMenuItem("giftcards.menu", Icon, "/admin/shop/gift-cards", 17);

@@ -26,8 +26,8 @@ namespace Bookings
                 await db.CreateTableAsync<BookingService>();
                 await db.CreateTableAsync<OpeningHour>();
                 await db.CreateTableAsync<Booking>();
-                for (var day = 1; day <= 5; day++)
-                    await db.SaveAsync(new OpeningHour { Day = day, Opens = "09:00", Closes = "17:00" });
+                foreach (var hour in BookingImporter.FirstHours())
+                    await db.SaveAsync(hour);
             });
             await db.MigrateAsync(2, async () =>
             {
@@ -36,6 +36,7 @@ namespace Bookings
             });
 
             context.Settings.Expose<BookingSettings>("bookings.settings.title");
+            context.Templates.OnApply(template => new BookingImporter(db).ImportAsync(template.Data));
             new BookingEndpoints(context, () => DateTime.UtcNow).Map();
             context.Filters.AddShortcode("bookings", _ => BookingEndpoints.Link(context.Translations));
             context.RegisterAdminMenuItem("bookings.menu", CalendarIcon, "/admin/bookings", 16);

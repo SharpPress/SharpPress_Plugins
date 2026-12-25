@@ -13,6 +13,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\DigiShop\tests\MemoryDatabase.cs" Link="MemoryDatabase.cs" />
 		<ProjectReference Include="..\source\Bookings.csproj" />
 	</ItemGroup>
 

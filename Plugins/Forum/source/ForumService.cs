@@ -14,7 +14,7 @@ namespace Forum
 
     public sealed record TopicPage(IReadOnlyList<PostView> Posts, int Page, int Pages);
 
-    public sealed class ForumService
+    public sealed partial class ForumService
     {
         public const int MaxTitle = 160;
         public const int MaxBody = 20000;

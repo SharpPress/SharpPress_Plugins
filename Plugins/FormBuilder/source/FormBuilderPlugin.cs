@@ -38,6 +38,7 @@ namespace FormBuilder
             Service = forms;
             new FormPages(context, forms, new SendLimit(() => DateTime.UtcNow)).Map();
 
+            context.Templates.OnApply(template => forms.ImportAsync(template.Data));
             context.Events.On<UserDeletedEvent>(deleted => forms.ForgetAsync(deleted.User.Username));
             context.Scheduler.DailyAt("form-clean", new TimeOnly(4, 5), _ => forms.CleanAsync());
             context.RegisterAdminMenuItem("formbuilder.menu", Icon, "/admin/forms", 16);

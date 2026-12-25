@@ -42,6 +42,7 @@ namespace FileStore
                 () => context.Settings.Get<FileStoreSettings>(), () => context.Plugins.Get<IShop>(), () => DateTime.UtcNow,
                 LinkSecret(Path.Combine(context.DataDirectory, "link-secret")));
             Files = files;
+            context.Templates.OnApply(template => files.ImportAsync(template.Data));
             context.Plugins.Provide<IOrderSection>(files);
             context.Events.On<OrderPaidEvent>(paid => files.PaidAsync(paid.Number));
             context.MapRoute("GET", FileShop.DownloadPattern, (HttpContext http, int id) => files.DownloadAsync(http, id), new PluginRouteOptions { AllowAnonymous = true });
@@ -242,6 +243,33 @@ namespace FileStore
             if (fileOnly)
                 await shop.SetShippingAsync(productId, false);
             return null;
+        }
+
+        public async Task<IReadOnlyList<string>> ImportAsync(System.Text.Json.JsonElement data)
+        {
+            if (data.ValueKind != System.Text.Json.JsonValueKind.Object || !data.TryGetProperty("files", out var list) || list.ValueKind != System.Text.Json.JsonValueKind.Array)
+                return new[] { "The starter content must have a list of files." };
+
+            var problems = new List<string>();
+            var products = _shop() is { } shop ? await shop.ProductsAsync() : Array.Empty<Product>();
+            var existing = (await _rows.AllAsync()).Select(file => (file.ProductId, file.FileName)).ToHashSet();
+            foreach (var item in list.EnumerateArray().Where(item => item.ValueKind == System.Text.Json.JsonValueKind.Object))
+            {
+                string Text(string key) => item.TryGetProperty(key, out var value) && value.ValueKind == System.Text.Json.JsonValueKind.String ? value.GetString() ?? string.Empty : string.Empty;
+                var (slug, name, bytes) = (Text("product"), SafeName(Text("name")), Encoding.UTF8.GetBytes(Text("text")));
+                if (products.FirstOrDefault(product => product.Slug == slug) is not { } product)
+                {
+                    problems.Add($"No product has the address \"{slug}\".");
+                    continue;
+                }
+
+                if (!existing.Add((product.Id, name)))
+                    continue;
+                if (await AddAsync(product.Id, name, "text/plain; charset=utf-8", bytes.Length, target => target.WriteAsync(bytes).AsTask(), true) is { } problem)
+                    problems.Add($"The file \"{name}\" could not be added: {_t[problem]}");
+            }
+
+            return problems;
         }
 
         public async Task DeleteAsync(int id)

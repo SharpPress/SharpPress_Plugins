@@ -52,6 +52,7 @@ namespace Forum
             var forum = new ForumService(db, () => context.Settings.Get<ForumSettings>(), notice => NotifyAsync(context, accessor.HttpContext, notice), () => DateTime.UtcNow);
             Service = forum;
             new ForumPages(context, forum).Map();
+            context.Templates.OnApply(template => forum.ImportAsync(template.Data, template.User));
 
             context.Plugins.Handle("site.search", async payload => await FindAsync(context, forum, payload));
             context.Events.On<UserDeletedEvent>(deleted => forum.ForgetAsync(deleted.User.Username));

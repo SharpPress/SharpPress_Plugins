@@ -112,6 +112,33 @@ namespace GiftCards
         public async Task<IReadOnlyCollection<int>> ProductIdsAsync()
             => (await _db.GetAllAsync<GiftCardProduct>()).Select(row => row.ProductId).ToHashSet();
 
+        public async Task<IReadOnlyList<string>> ImportAsync(System.Text.Json.JsonElement data)
+        {
+            if (data.ValueKind != System.Text.Json.JsonValueKind.Object || !data.TryGetProperty("products", out var list) || list.ValueKind != System.Text.Json.JsonValueKind.Array)
+                return new[] { "The starter content must have a list of products." };
+
+            var problems = new List<string>();
+            var shop = _shop();
+            var products = shop == null ? Array.Empty<Product>() : await shop.ProductsAsync();
+            foreach (var item in list.EnumerateArray().Where(item => item.ValueKind == System.Text.Json.JsonValueKind.Object))
+            {
+                var slug = item.TryGetProperty("product", out var name) && name.ValueKind == System.Text.Json.JsonValueKind.String ? name.GetString() : string.Empty;
+                if (products.FirstOrDefault(product => product.Slug == slug) is not { } product)
+                {
+                    problems.Add($"No product has the address \"{slug}\".");
+                    continue;
+                }
+
+                if (await _db.FindAsync<GiftCardProduct>(row => row.ProductId == product.Id) != null)
+                    continue;
+                var days = item.TryGetProperty("days", out var given) && given.ValueKind == System.Text.Json.JsonValueKind.Number && given.TryGetInt32(out var number) ? number : 0;
+                await _db.SaveAsync(new GiftCardProduct { ProductId = product.Id, ValidDays = Math.Clamp(days, 0, 3650) });
+                await shop!.SetShippingAsync(product.Id, false);
+            }
+
+            return problems;
+        }
+
         public async Task<GiftCard> CreateAsync(decimal value, int validDays, string note, string by)
         {
             var card = new GiftCard
