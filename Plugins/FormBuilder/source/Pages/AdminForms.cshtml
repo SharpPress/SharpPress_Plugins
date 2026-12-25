@@ -1,0 +1,193 @@
+@page "/admin/forms"
+@model FormBuilder.Pages.AdminFormsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    var form = Model.Editing;
+    ViewData["Title"] = t["formbuilder.menu"];
+}
+
+<header class="page-header">
+    <h1>@t["formbuilder.menu"]</h1>
+    @if (form == null)
+    {
+        <a href="/admin/forms?id=0" class="btn btn-primary">@t["formbuilder.admin.new"]</a>
+    }
+    else
+    {
+        <a href="/admin/forms" class="btn">@t["formbuilder.admin.all"]</a>
+    }
+</header>
+
+@if (Model.Entry is { } entry)
+{
+    <section class="card">
+        <h2 dir="auto">@form?.Title</h2>
+        <p class="cell-muted">@t.Date(entry.CreatedAt, "g") <bdi>@entry.Username</bdi></p>
+        <dl class="details">
+            @foreach (var answer in entry.AnswerList())
+            {
+                <dt><bdi>@answer.Label</bdi></dt>
+                <dd>
+                    @if (answer.FileId > 0)
+                    {
+                        <a href="/admin/forms/file/@answer.FileId" hx-boost="false"><bdi>@answer.Value</bdi></a>
+                    }
+                    else if (answer.Value.Length > 0 && form != null)
+                    {
+                        <span dir="auto" style="white-space:pre-line;overflow-wrap:anywhere">@FormPages.Shown(t, form, answer)</span>
+                    }
+                    else
+                    {
+                        <span class="cell-muted">—</span>
+                    }
+                </dd>
+            }
+        </dl>
+    </section>
+    <div class="form-actions">
+        <a class="btn" href="/admin/forms?id=@entry.FormId&amp;tab=entries">@t["formbuilder.admin.back"]</a>
+        <form method="post" asp-page-handler="DeleteEntry" asp-route-id="@entry.FormId" asp-route-entry="@entry.Id"><button type="submit" class="btn btn-danger" data-confirm="@t["formbuilder.admin.confirmEntry"]">@t["formbuilder.admin.deleteEntry"]</button></form>
+    </div>
+}
+else if (form != null)
+{
+    @if (form.Id > 0)
+    {
+        <nav class="tabs" aria-label="@form.Title">
+            @foreach (var tab in FormBuilder.Pages.AdminFormsModel.Tabs)
+            {
+                <a class="tab" href="/admin/forms?id=@form.Id&amp;tab=@tab" aria-current="@(Model.Tab == tab ? "page" : null)">@t["formbuilder.tab." + tab]</a>
+            }
+        </nav>
+        <p class="help"><strong><bdi>@form.Title</bdi></strong> · <a href="@FormPages.UrlOf(form)" target="_blank" rel="noopener" hx-boost="false">@t["formbuilder.admin.view"]</a> · @t["formbuilder.admin.embed"] <code dir="ltr">[form name="@form.Slug"]</code></p>
+    }
+
+    @foreach (var error in Model.ModelState.Values.SelectMany(value => value.Errors))
+    {
+        <p class="alert alert-danger" role="alert">@error.ErrorMessage</p>
+    }
+
+    if (Model.Tab == "options")
+    {
+        <section class="card">
+            <form method="post" asp-page-handler="Save" asp-route-id="@form.Id">
+                <div class="field-row">
+                    <div class="field"><label for="fb-title">@t["formbuilder.admin.title"]</label><input id="fb-title" name="title" value="@form.Title" required maxlength="160" dir="auto" /></div>
+                    <div class="field"><label for="fb-slug">@t["formbuilder.admin.slug"]</label><input id="fb-slug" name="slug" value="@form.Slug" maxlength="100" dir="auto" /><p class="field-help">@t["formbuilder.admin.slugHelp"]</p></div>
+                </div>
+                <div class="field"><label for="fb-intro">@t["formbuilder.admin.intro"]</label><textarea id="fb-intro" name="intro" rows="3" maxlength="5000" dir="auto">@form.Intro</textarea></div>
+                <div class="field"><label for="fb-thanks">@t["formbuilder.admin.thanks"]</label><textarea id="fb-thanks" name="thanksText" rows="2" maxlength="2000" dir="auto" placeholder="@t["formbuilder.public.thanks"]">@form.ThanksText</textarea></div>
+                <div class="field-row">
+                    <div class="field"><label for="fb-button">@t["formbuilder.admin.button"]</label><input id="fb-button" name="buttonText" value="@form.ButtonText" maxlength="80" dir="auto" placeholder="@t["formbuilder.public.send"]" /></div>
+                    <div class="field"><label for="fb-email">@t["formbuilder.admin.email"]</label><input id="fb-email" name="notifyEmail" value="@form.NotifyEmail" maxlength="300" dir="ltr" /><p class="field-help">@t["formbuilder.admin.emailHelp"]</p></div>
+                    <div class="field"><label for="fb-keep">@t["formbuilder.admin.keep"]</label><input id="fb-keep" name="keepDays" type="number" min="0" max="3650" value="@form.KeepDays" dir="ltr" /><p class="field-help">@t["formbuilder.admin.keepHelp"]</p></div>
+                </div>
+                <div class="checks">
+                    <label><input type="checkbox" name="open" value="true" checked="@form.IsOpen" /> @t["formbuilder.admin.open"]</label>
+                    <label><input type="checkbox" name="signedIn" value="true" checked="@form.SignedInOnly" /> @t["formbuilder.admin.signedIn"]</label>
+                    <label><input type="checkbox" name="once" value="true" checked="@form.OncePerUser" /> @t["formbuilder.admin.once"]</label>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary">@t["formbuilder.admin.save"]</button></div>
+            </form>
+        </section>
+        @if (form.Id > 0)
+        {
+            <form method="post" asp-page-handler="Delete" asp-route-id="@form.Id" class="form-actions"><button type="submit" class="btn btn-danger" data-confirm="@t["formbuilder.admin.confirmDelete"]">@t["formbuilder.admin.delete"]</button></form>
+        }
+    }
+    else if (Model.Tab == "fields")
+    {
+        var fields = form.FieldList();
+        @if (fields.Count > 0)
+        {
+            <div class="table-container">
+                <table class="table-stack">
+                    <thead><tr><th scope="col">@t["formbuilder.field.label"]</th><th scope="col">@t["formbuilder.field.type"]</th><th scope="col">@t["formbuilder.admin.actions"]</th></tr></thead>
+                    <tbody>
+                        @for (var i = 0; i < fields.Count; i++)
+                        {
+                            var field = fields[i];
+                            <tr>
+                                <td class="cell-title"><strong><bdi>@field.Label</bdi></strong>
+                                    @if (field.Required)
+                                    {
+                                        <span class="badge">@t["formbuilder.field.isRequired"]</span>
+                                    }
+                                </td>
+                                <td data-label="@t["formbuilder.field.type"]">@t["formbuilder.type." + field.Type]</td>
+                                <td data-label="@t["formbuilder.admin.actions"]">
+                                    <div class="actions">
+                                        <form method="post" asp-page-handler="Move" asp-route-id="@form.Id" asp-route-key="@field.Key" asp-route-by="-1"><button type="submit" class="btn btn-sm" disabled="@(i == 0)" aria-label="@t.Get("formbuilder.field.up", new { label = field.Label })">↑</button></form>
+                                        <form method="post" asp-page-handler="Move" asp-route-id="@form.Id" asp-route-key="@field.Key" asp-route-by="1"><button type="submit" class="btn btn-sm" disabled="@(i == fields.Count - 1)" aria-label="@t.Get("formbuilder.field.down", new { label = field.Label })">↓</button></form>
+                                        <a class="btn btn-sm" href="/admin/forms?id=@form.Id&amp;tab=fields&amp;field=@field.Key#fb-field">@t["formbuilder.field.edit"]</a>
+                                        <form method="post" asp-page-handler="RemoveField" asp-route-id="@form.Id" asp-route-key="@field.Key"><button type="submit" class="btn btn-sm btn-danger" data-confirm="@t["formbuilder.field.confirmDelete"]">@t["formbuilder.field.delete"]</button></form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        var editing = fields.FirstOrDefault(field => field.Key == Model.EditKey);
+        <section class="card" id="fb-field" style="margin-top: var(--space-4)">
+            <h2>@t[editing != null ? "formbuilder.field.editTitle" : "formbuilder.field.add"]</h2>
+            <partial name="/Pages/_FieldForm.cshtml" model="(form.Id, editing ?? new FormField())" />
+            @if (editing != null)
+            {
+                <p><a href="/admin/forms?id=@form.Id&amp;tab=fields">@t["formbuilder.field.cancel"]</a></p>
+            }
+        </section>
+    }
+    else if (Model.Rows.Count == 0)
+    {
+        <div class="empty"><p>@t["formbuilder.admin.noEntries"]</p></div>
+    }
+    else
+    {
+        <div class="form-actions"><a class="btn" href="/admin/forms?handler=Csv&amp;id=@form.Id" hx-boost="false">@t["formbuilder.admin.csv"]</a></div>
+        <div class="table-container">
+            <table class="table-stack">
+                <thead><tr><th scope="col">@t["formbuilder.admin.answers"]</th><th scope="col">@t["formbuilder.admin.user"]</th><th scope="col">@t["formbuilder.admin.date"]</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td class="cell-title"><a href="/admin/forms?entry=@row.Id"><bdi>@Model.Preview(row)</bdi></a>
+                                @if (!row.IsRead)
+                                {
+                                    <span class="badge badge-primary">@t["formbuilder.admin.isNew"]</span>
+                                }
+                            </td>
+                            <td data-label="@t["formbuilder.admin.user"]"><bdi>@(row.Username.Length > 0 ? row.Username : "—")</bdi></td>
+                            <td data-label="@t["formbuilder.admin.date"]" class="cell-muted">@t.Date(row.CreatedAt, "g")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+else if (Model.Forms.Forms.Count == 0)
+{
+    <div class="empty"><p>@t["formbuilder.admin.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead><tr><th scope="col">@t["formbuilder.admin.title"]</th><th scope="col">@t["formbuilder.admin.unread"]</th><th scope="col">@t["formbuilder.admin.state"]</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Forms.Forms)
+                {
+                    <tr>
+                        <td class="cell-title"><a href="/admin/forms?id=@row.Id"><strong><bdi>@row.Title</bdi></strong></a></td>
+                        <td data-label="@t["formbuilder.admin.unread"]">@t.Number(Model.Unread[row.Id].Count())</td>
+                        <td data-label="@t["formbuilder.admin.state"]"><span class="badge @(row.IsOpen ? "badge-success" : "")">@t[row.IsOpen ? "formbuilder.admin.isOpen" : "formbuilder.admin.isClosed"]</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

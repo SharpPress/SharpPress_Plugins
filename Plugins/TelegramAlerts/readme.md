@@ -11,6 +11,8 @@ Sends a Telegram message when something needs your attention.
 | Bookings and cancellations | Bookings 1.0.3 |
 | Comments | Replies 1.0.3 |
 | Support tickets and replies | Support Tickets |
+| New topics, reports, and posts to approve | Forum |
+| Filled-in forms | Form Builder |
 
 None of these plugins is required. You get alerts from the ones you use, and can turn each kind off in the settings.
 

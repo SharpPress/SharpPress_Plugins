@@ -62,7 +62,7 @@ namespace DigiShop
                 ["lines"] = view.Lines.Select(line => new Dictionary<string, object?>
                 {
                     ["name"] = line.Name,
-                    ["url"] = ProductUrl(line.Product),
+                    ["url"] = line.Url,
                     ["image"] = SafeUrl(line.Product.ImageUrl),
                     ["quantity"] = line.Quantity,
                     ["total"] = _shop.FormatMoney(line.Total)
@@ -111,18 +111,21 @@ namespace DigiShop
             ["couponProblem"] = totals.CouponProblem == null ? string.Empty : T[totals.CouponProblem]
         };
 
+        private int MaxOf(PricedLine line)
+            => line.IsOpenPrice ? 1 : line.Product.TrackStock && !_shop.Settings.AllowBackorders ? Math.Max(line.Quantity, line.Available) : ShopService.MaxQuantity;
+
         private Dictionary<string, object?> LineData(PricedLine line) => new()
         {
             ["key"] = LineKey(line),
             ["name"] = line.Product.Name,
             ["option"] = line.Variant?.Name ?? string.Empty,
             ["fullName"] = line.Name,
-            ["url"] = ProductUrl(line.Product),
+            ["url"] = line.Url,
             ["image"] = SafeUrl(line.Product.ImageUrl),
             ["price"] = _shop.FormatMoney(line.UnitPrice),
             ["quantity"] = line.Quantity,
             ["quantityField"] = "qty-" + LineKey(line),
-            ["max"] = line.Product.TrackStock && !_shop.Settings.AllowBackorders ? Math.Max(line.Quantity, line.Available) : ShopService.MaxQuantity,
+            ["max"] = MaxOf(line),
             ["total"] = _shop.FormatMoney(line.Total)
         };
 
@@ -156,10 +159,10 @@ namespace DigiShop
             {
                 var key = LineKey(line);
                 var image = SafeUrl(line.Product.ImageUrl);
-                var max = line.Product.TrackStock && !_shop.Settings.AllowBackorders ? Math.Max(line.Quantity, line.Available) : ShopService.MaxQuantity;
+                var max = MaxOf(line);
                 body.Append("<li class=\"shop-line\">");
-                body.Append($"<a class=\"shop-line-media\" href=\"{E(ProductUrl(line.Product))}\" tabindex=\"-1\" aria-hidden=\"true\">{(image.Length > 0 ? $"<img src=\"{E(image)}\" alt=\"\" width=\"96\" height=\"96\" loading=\"lazy\" />" : "<span class=\"shop-card-placeholder\"></span>")}</a>");
-                body.Append($"<div class=\"shop-line-info\"><a class=\"shop-line-name\" href=\"{E(ProductUrl(line.Product))}\" dir=\"auto\">{E(line.Product.Name)}</a>");
+                body.Append($"<a class=\"shop-line-media\" href=\"{E(line.Url)}\" tabindex=\"-1\" aria-hidden=\"true\">{(image.Length > 0 ? $"<img src=\"{E(image)}\" alt=\"\" width=\"96\" height=\"96\" loading=\"lazy\" />" : "<span class=\"shop-card-placeholder\"></span>")}</a>");
+                body.Append($"<div class=\"shop-line-info\"><a class=\"shop-line-name\" href=\"{E(line.Url)}\" dir=\"auto\">{E(line.Product.Name)}</a>");
                 if (line.Variant != null)
                     body.Append($"<span class=\"shop-line-option\" dir=\"auto\">{E(line.Variant.Name)}</span>");
                 body.Append($"<span class=\"shop-line-price\">{E(_shop.FormatMoney(line.UnitPrice))}</span></div>");

@@ -1,0 +1,153 @@
+@page "/admin/shop/donations"
+@model DonationGoals.Pages.AdminDonationsModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    ViewData["Title"] = t["donationgoals.menu"];
+}
+
+<header class="page-header">
+    <h1>@t["donationgoals.menu"]</h1>
+    @if (Model.Editing == null)
+    {
+        <a href="/admin/shop/donations?id=0" class="btn btn-primary">@t["donationgoals.admin.new"]</a>
+    }
+    else
+    {
+        <a href="/admin/shop/donations" class="btn">@t["donationgoals.admin.all"]</a>
+    }
+</header>
+
+@if (Model.Editing is { } goal)
+{
+    @foreach (var error in Model.ModelState.Values.SelectMany(value => value.Errors))
+    {
+        <p class="alert alert-danger" role="alert">@error.ErrorMessage</p>
+    }
+
+    <section class="card">
+        <h2>@(goal.Id > 0 ? goal.Title : t["donationgoals.admin.new"])</h2>
+        <form method="post" asp-page-handler="Save" asp-route-id="@goal.Id">
+            <div class="field-row">
+                <div class="field"><label for="dg-title">@t["donationgoals.admin.title"]</label><input id="dg-title" name="title" value="@goal.Title" required maxlength="160" dir="auto" /></div>
+                <div class="field"><label for="dg-slug">@t["donationgoals.admin.slug"]</label><input id="dg-slug" name="slug" value="@goal.Slug" maxlength="120" dir="ltr" placeholder="new-server" /><p class="field-help">@t["donationgoals.admin.slugHelp"]</p></div>
+            </div>
+            <div class="field"><label for="dg-summary">@t["donationgoals.admin.summary"]</label><input id="dg-summary" name="summary" value="@goal.Summary" maxlength="300" dir="auto" /></div>
+            <div class="field"><label for="dg-text">@t["donationgoals.admin.text"]</label><textarea id="dg-text" name="description" rows="5" maxlength="10000" dir="auto">@goal.Description</textarea></div>
+            <div class="field"><label for="dg-image">@t["donationgoals.admin.image"]</label><input id="dg-image" name="imageUrl" value="@goal.ImageUrl" maxlength="500" dir="ltr" placeholder="/media/photo.jpg" data-media-picker="image" /></div>
+            <div class="field-row">
+                <div class="field"><label for="dg-target">@t["donationgoals.admin.target"]</label><input id="dg-target" name="target" value="@DonationGoals.Pages.AdminDonationsModel.Typed(goal.Target)" inputmode="decimal" dir="ltr" /><p class="field-help">@t["donationgoals.admin.targetHelp"]</p></div>
+                <div class="field"><label for="dg-min">@t["donationgoals.admin.min"]</label><input id="dg-min" name="min" value="@DonationGoals.Pages.AdminDonationsModel.Typed(goal.MinAmount)" inputmode="decimal" dir="ltr" /></div>
+                <div class="field"><label for="dg-amounts">@t["donationgoals.admin.amounts"]</label><input id="dg-amounts" name="amounts" value="@goal.Amounts" maxlength="200" dir="ltr" placeholder="50000, 100000, 200000" /><p class="field-help">@t["donationgoals.admin.amountsHelp"]</p></div>
+                <div class="field"><label for="dg-last">@t["donationgoals.admin.lastDay"]</label><input id="dg-last" name="lastDay" type="date" value="@DonationGoals.Pages.AdminDonationsModel.LastDay(goal.EndsAt)" dir="ltr" /><p class="field-help">@t["donationgoals.admin.lastDayHelp"]</p></div>
+                <div class="field"><label for="dg-order">@t["donationgoals.admin.order"]</label><input id="dg-order" name="order" type="number" value="@goal.SortOrder" dir="ltr" /></div>
+            </div>
+            <div class="checks">
+                <label><input type="checkbox" name="open" value="true" checked="@goal.IsOpen" /> @t["donationgoals.admin.open"]</label>
+                <label><input type="checkbox" name="supporters" value="true" checked="@goal.ShowSupporters" /> @t["donationgoals.admin.supporters"]</label>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">@t["donationgoals.admin.save"]</button>
+                @if (goal.Id > 0)
+                {
+                    <a class="btn" href="@DonationService.UrlOf(goal)" target="_blank" rel="noopener" hx-boost="false">@t["donationgoals.admin.view"]</a>
+                }
+            </div>
+        </form>
+    </section>
+
+    if (goal.Id > 0)
+    {
+        var progress = Model.Donations.Progress(goal);
+        <section class="card">
+            <h2>@t["donationgoals.admin.donations"]</h2>
+            <p>@t.Get("donationgoals.admin.raised", new { amount = Model.Money(progress.Raised), count = t.Number(progress.Count) })</p>
+            <p class="field-help">@t["donationgoals.admin.show"] <code dir="ltr">[donation-goal goal="@goal.Slug"]</code> <code dir="ltr">[top-supporters goal="@goal.Slug" limit="10"]</code></p>
+            <form method="post" asp-page-handler="Add" asp-route-id="@goal.Id">
+                <div class="field-row">
+                    <div class="field"><label for="dg-hand">@t["donationgoals.admin.byHand"]</label><input id="dg-hand" name="amount" required inputmode="decimal" dir="ltr" /></div>
+                    <div class="field"><label for="dg-name">@t["donationgoals.admin.name"]</label><input id="dg-name" name="name" maxlength="80" dir="auto" /></div>
+                    <div class="field"><label for="dg-message">@t["donationgoals.checkout.message"]</label><input id="dg-message" name="message" maxlength="300" dir="auto" /></div>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn">@t["donationgoals.admin.add"]</button></div>
+            </form>
+        </section>
+
+        if (Model.Rows.Count == 0)
+        {
+            <div class="empty"><p>@t["donationgoals.admin.none"]</p></div>
+        }
+        else
+        {
+            <div class="table-container">
+                <table class="table-stack">
+                    <thead><tr><th scope="col">@t["donationgoals.admin.name"]</th><th scope="col">@t["donationgoals.admin.amount"]</th><th scope="col">@t["donationgoals.admin.from"]</th><th scope="col">@t["donationgoals.admin.date"]</th><th scope="col">@t["donationgoals.admin.actions"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var entry in Model.Rows)
+                        {
+                            <tr>
+                                <td class="cell-title"><bdi>@(entry.Name.Length > 0 ? entry.Name : t["donationgoals.public.anonymous"])</bdi>
+                                    @if (entry.Message.Length > 0)
+                                    {
+                                        <p class="field-help" dir="auto">@entry.Message</p>
+                                    }
+                                </td>
+                                <td data-label="@t["donationgoals.admin.amount"]">@Model.Money(entry.Amount)</td>
+                                <td data-label="@t["donationgoals.admin.from"]">
+                                    @if (entry.OrderNumber.Length > 0)
+                                    {
+                                        <a dir="ltr" href="/admin/shop/orders?number=@entry.OrderNumber">@entry.OrderNumber</a>
+                                    }
+                                    else
+                                    {
+                                        @t["donationgoals.admin.handMade"]
+                                    }
+                                </td>
+                                <td data-label="@t["donationgoals.admin.date"]" class="cell-muted">@t.Date(entry.CreatedAt, "g")</td>
+                                <td data-label="@t["donationgoals.admin.actions"]">
+                                    <div class="actions">
+                                        @if (entry.Name.Length > 0 || entry.Message.Length > 0)
+                                        {
+                                            <form method="post" asp-page-handler="Hide" asp-route-id="@goal.Id" asp-route-entry="@entry.Id"><button type="submit" class="btn btn-sm">@t["donationgoals.admin.hide"]</button></form>
+                                        }
+                                        @if (entry.OrderNumber.Length == 0)
+                                        {
+                                            <form method="post" asp-page-handler="Remove" asp-route-id="@goal.Id" asp-route-entry="@entry.Id"><button type="submit" class="btn btn-sm btn-danger" data-confirm="@t["donationgoals.admin.confirmRemove"]">@t["donationgoals.admin.remove"]</button></form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <form method="post" asp-page-handler="Delete" asp-route-id="@goal.Id" class="form-actions"><button type="submit" class="btn btn-danger" data-confirm="@t["donationgoals.admin.confirmDelete"]">@t["donationgoals.admin.delete"]</button></form>
+    }
+}
+else if (Model.Donations.Goals.Count == 0)
+{
+    <div class="empty"><p>@t["donationgoals.admin.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead><tr><th scope="col">@t["donationgoals.admin.title"]</th><th scope="col">@t["donationgoals.admin.donations"]</th><th scope="col">@t["donationgoals.admin.target"]</th><th scope="col">@t["donationgoals.admin.state"]</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Donations.Goals)
+                {
+                    var progress = Model.Donations.Progress(row);
+                    var accepts = Model.Donations.Accepts(row);
+                    <tr>
+                        <td class="cell-title"><a href="/admin/shop/donations?id=@row.Id"><strong><bdi>@row.Title</bdi></strong></a></td>
+                        <td data-label="@t["donationgoals.admin.donations"]">@Model.Money(progress.Raised) (@t.Number(progress.Count))</td>
+                        <td data-label="@t["donationgoals.admin.target"]">@(row.Target > 0 ? $"{Model.Money(row.Target)} · {t.Get("donationgoals.public.percent", new { percent = t.Number(progress.Percent) })}" : "—")</td>
+                        <td data-label="@t["donationgoals.admin.state"]"><span class="badge @(accepts ? "badge-success" : "")">@t[accepts ? "donationgoals.admin.isOpen" : "donationgoals.admin.isClosed"]</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

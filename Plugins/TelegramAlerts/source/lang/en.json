@@ -11,7 +11,9 @@
       "bookingCancelled": "Booking cancelled",
       "comment": "New comment",
       "ticket": "New support ticket",
-      "ticketReply": "New reply on a ticket"
+      "ticketReply": "New reply on a ticket",
+      "forum": "Forum topics and reports",
+      "form": "Filled-in form"
     },
     "message": { "open": "Open", "test": "Telegram Alerts works." },
     "state": { "Waiting": "Waiting", "Sent": "Sent", "Failed": "Not sent" },

@@ -101,7 +101,7 @@ namespace DigiShop
 
         public static CartSnapshot Snapshot(ShopCart cart, CartView view)
             => new(cart.Token, cart.UpdatedAt,
-                view.Lines.Select(line => new CartItem(line.Product.Id, line.Variant?.Id ?? 0, line.Name, Storefront.ProductUrl(line.Product), Storefront.SafeUrl(line.Product.ImageUrl), line.Quantity, line.Total)).ToList(),
+                view.Lines.Select(line => new CartItem(line.Product.Id, line.Variant?.Id ?? 0, line.Name, line.Url, Storefront.SafeUrl(line.Product.ImageUrl), line.Quantity, line.Total)).ToList(),
                 view.Lines.Sum(line => line.Total));
 
         public async Task<bool> OpenCartAsync(Microsoft.AspNetCore.Http.HttpContext http, string token, string couponCode = "")
@@ -111,6 +111,25 @@ namespace DigiShop
             if (!string.IsNullOrWhiteSpace(couponCode))
                 await ApplyCouponAsync(found, couponCode);
             Storefront.SetCartCookie(http, found.Token);
+            return true;
+        }
+
+        private OpenPrice? OpenPriceOf(int productId)
+            => _context.Plugins.GetAll<IOpenPrices>().Distinct().Select(prices => prices.For(productId)).FirstOrDefault(price => price != null);
+
+        public async Task<bool> AddOpenPriceAsync(Microsoft.AspNetCore.Http.HttpContext http, int productId, decimal amount)
+        {
+            amount = Money.Round(amount, Currency);
+            if (OpenPriceOf(productId)?.Accepts(amount) != true || await Db.GetAsync<Product>(productId) is not { TrashedAt: null })
+                return false;
+
+            var token = CartToken(http);
+            var cart = await CartAsync(token, true);
+            var lines = LinesOf(cart).Where(line => line.ProductId != productId).ToList();
+            lines.Add(new CartLine { ProductId = productId, Quantity = 1, Amount = amount });
+            await SaveLinesAsync(cart, lines);
+            if (cart.Token != token)
+                Storefront.SetCartCookie(http, cart.Token);
             return true;
         }
 
@@ -191,6 +210,13 @@ namespace DigiShop
             foreach (var line in LinesOf(cart))
             {
                 var product = await Db.GetAsync<Product>(line.ProductId);
+                if (product is { TrashedAt: null } && OpenPriceOf(product.Id) is { } open)
+                {
+                    if (open.Accepts(line.Amount))
+                        lines.Add(new PricedLine(product, null, 1, line.Amount) { IsOpenPrice = true, Url = open.Url });
+                    continue;
+                }
+
                 if (product == null || !product.IsActive || product.TrashedAt != null)
                     continue;
 
@@ -211,7 +237,7 @@ namespace DigiShop
         public async Task<string?> AddAsync(ShopCart cart, int productId, int variantId, int quantity)
         {
             var product = await Db.GetAsync<Product>(productId);
-            if (product == null || !product.IsActive || product.TrashedAt != null)
+            if (product == null || !product.IsActive || product.TrashedAt != null || OpenPriceOf(productId) != null)
                 return "digishop.cart.missing";
 
             var variants = await VariantsAsync(product.Id);
@@ -260,7 +286,7 @@ namespace DigiShop
 
             var coupon = await FindCouponAsync(code);
             var view = await PriceAsync(cart);
-            var problem = Pricing.CouponProblem(coupon, view.Lines.Sum(line => line.Total), DateTime.UtcNow);
+            var problem = Pricing.CouponProblem(coupon, view.Lines.Where(line => !line.IsOpenPrice).Sum(line => line.Total), DateTime.UtcNow);
             if (problem != null)
                 return problem;
 

@@ -61,6 +61,16 @@ namespace DigiShop.Extensions
         string Head { get; }
     }
 
+    public sealed record OpenPrice(decimal Min, decimal Max, string Url)
+    {
+        public bool Accepts(decimal amount) => amount > 0 && amount >= Min && amount <= Max;
+    }
+
+    public interface IOpenPrices
+    {
+        OpenPrice? For(int productId);
+    }
+
     public interface IShopPages
     {
         Task WriteAsync(HttpContext http, string title, string body, string accountTab = "", int status = StatusCodes.Status200OK);

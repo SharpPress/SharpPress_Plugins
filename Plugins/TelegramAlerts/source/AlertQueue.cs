@@ -41,6 +41,12 @@ namespace TelegramAlerts
         [Display(Name = "telegramalerts.kind.ticket")]
         public bool Tickets { get; set; } = true;
 
+        [Display(Name = "telegramalerts.kind.forum")]
+        public bool Forum { get; set; } = true;
+
+        [Display(Name = "telegramalerts.kind.form")]
+        public bool Forms { get; set; } = true;
+
         [Display(Name = "telegramalerts.settings.language", Description = "telegramalerts.settings.languageHelp")]
         [StringLength(10)]
         public string Language { get; set; } = string.Empty;
@@ -91,7 +97,8 @@ namespace TelegramAlerts
     public sealed class AlertQueue
     {
         public const int MaxText = 3500;
-        public static readonly string[] Kinds = { "order", "payment", "shop", "message", "booking", "bookingCancelled", "comment", "ticket", "ticketReply" };
+        public static readonly string[] Kinds = { "order", "payment", "shop", "message", "booking", "bookingCancelled", "comment", "ticket", "ticketReply", "forum", "form" };
+        private static readonly string[] OwnTitles = { "forum", "form" };
         public static readonly TimeSpan[] Delays = { TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(10), TimeSpan.FromHours(1), TimeSpan.FromHours(6) };
 
         private readonly IPluginDatabase _db;
@@ -120,6 +127,8 @@ namespace TelegramAlerts
             "booking" or "bookingCancelled" => settings.Bookings,
             "comment" => settings.Comments,
             "ticket" or "ticketReply" => settings.Tickets,
+            "forum" => settings.Forum,
+            "form" => settings.Forms,
             _ => settings.Shop
         };
 
@@ -159,7 +168,7 @@ namespace TelegramAlerts
                 var language = _settings().Language.Trim();
                 if (language.Length > 0)
                     CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
-                var title = Kinds.Contains(alert.Kind) ? _t["telegramalerts.kind." + alert.Kind] : alert.Title;
+                var title = Kinds.Contains(alert.Kind) && !(OwnTitles.Contains(alert.Kind) && alert.Title.Length > 0) ? _t["telegramalerts.kind." + alert.Kind] : alert.Title;
                 return Compose(title, alert, _t["telegramalerts.message.open"]);
             }
             catch (CultureNotFoundException)

@@ -80,5 +80,6 @@ namespace DigiShop.Payments
         Task<bool> MailCustomerAsync(string orderNumber, string subject, string html) => Task.FromResult(false);
         Task<bool> MailOwnerAsync(string orderNumber, string subject, string html) => Task.FromResult(false);
         Task<bool> OpenCartAsync(Microsoft.AspNetCore.Http.HttpContext http, string token, string couponCode = "") => Task.FromResult(false);
+        Task<bool> AddOpenPriceAsync(Microsoft.AspNetCore.Http.HttpContext http, int productId, decimal amount) => Task.FromResult(false);
     }
 }

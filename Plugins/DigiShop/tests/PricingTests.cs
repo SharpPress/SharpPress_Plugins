@@ -55,6 +55,25 @@ namespace DigiShop.Tests
         }
 
         [Fact]
+        public void OpenPriceLinesAreNeitherDiscountedNorTaxed()
+        {
+            var gift = Line(40, 1, shipping: false) with { IsOpenPrice = true };
+            var half = new Coupon { Kind = CouponKind.Percent, Amount = 50 };
+            var tax = new[] { new TaxRate { Rate = 10 } };
+
+            var mixed = Pricing.Calculate(new[] { Line(20, 1), gift }, half, null, tax, Now);
+            Assert.Equal((60m, 10m, 1m, 51m), (mixed.Subtotal, mixed.Discount, mixed.Tax, mixed.Total));
+            Assert.Equal(40m, Pricing.Calculate(new[] { gift }, half, null, tax, Now).Total);
+            Assert.Equal("digishop.coupon.minimum", Pricing.Calculate(new[] { Line(20, 1), gift }, new Coupon { MinimumSubtotal = 30 }, null, tax, Now).CouponProblem);
+
+            var price = new DigiShop.Extensions.OpenPrice(0, 100, "/x");
+            Assert.True(price.Accepts(100));
+            Assert.False(price.Accepts(0));
+            Assert.False(price.Accepts(-5));
+            Assert.False(price.Accepts(101));
+        }
+
+        [Fact]
         public void BadCouponsAreIgnoredWithAReason()
         {
             var lines = new[] { Line(20, 1) };

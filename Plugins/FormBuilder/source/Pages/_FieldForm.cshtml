@@ -1,0 +1,25 @@
+@model (int FormId, FormField Field)
+@{
+    var t = FormBuilderPlugin.Context!.Translations;
+    var field = Model.Field;
+    var id = "fb-" + (field.Key.Length > 0 ? field.Key : "new");
+}
+<form method="post" action="/admin/forms?handler=Field&amp;id=@Model.FormId">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="key" value="@field.Key" />
+    <div class="field-row">
+        <div class="field"><label for="@id-label">@t["formbuilder.field.label"]</label><input id="@id-label" name="label" value="@field.Label" required maxlength="300" dir="auto" /></div>
+        <div class="field"><label for="@id-type">@t["formbuilder.field.type"]</label>
+            <select id="@id-type" name="type">
+                @foreach (var type in FormService.Types)
+                {
+                    <option value="@type" selected="@(type == field.Type)">@t["formbuilder.type." + type]</option>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="field"><label for="@id-help">@t["formbuilder.field.help"]</label><input id="@id-help" name="help" value="@field.Help" maxlength="300" dir="auto" /></div>
+    <div class="field"><label for="@id-options">@t["formbuilder.field.options"]</label><textarea id="@id-options" name="options" rows="4" dir="auto">@string.Join("\n", field.Options)</textarea><p class="field-help">@t["formbuilder.field.optionsHelp"]</p></div>
+    <div class="checks"><label><input type="checkbox" name="required" value="true" checked="@field.Required" /> @t["formbuilder.field.required"]</label></div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">@t[field.Key.Length > 0 ? "formbuilder.admin.save" : "formbuilder.field.add"]</button></div>
+</form>

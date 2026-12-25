@@ -1,0 +1,86 @@
+@page "/admin/forum"
+@model Forum.Pages.AdminForumModel
+@{
+    Layout = "_AdminLayout";
+    var t = Model.T;
+    var edit = Model.Editing;
+    ViewData["Title"] = t["forum.title"];
+}
+
+<header class="page-header">
+    <h1>@t["forum.title"]</h1>
+    <div class="form-actions" style="margin:0">
+        <a class="btn" href="/forum" target="_blank" rel="noopener" hx-boost="false">@t["forum.admin.view"]</a>
+        <a class="btn" href="/forum/moderate" target="_blank" rel="noopener" hx-boost="false">@t.Get("forum.moderate.link", new { count = t.Number(Model.OpenWork) })</a>
+        <a class="btn" href="/admin/plugin-settings/Forum">@t["forum.admin.settings"]</a>
+    </div>
+</header>
+
+@if (Model.Boards.Count == 0)
+{
+    <div class="empty"><p>@t["forum.admin.empty"]</p></div>
+}
+else
+{
+    <div class="table-container">
+        <table class="table-stack">
+            <thead><tr><th scope="col">@t["forum.admin.board"]</th><th scope="col">@t["forum.admin.section"]</th><th scope="col">@t["forum.admin.reading"]</th><th scope="col">@t["forum.admin.size"]</th><th scope="col">@t["forum.admin.actions"]</th></tr></thead>
+            <tbody>
+                @foreach (var board in Model.Boards)
+                {
+                    <tr>
+                        <td class="cell-title"><a href="/admin/forum?id=@board.Id"><strong><bdi>@board.Name</bdi></strong></a></td>
+                        <td data-label="@t["forum.admin.section"]"><bdi>@board.Section</bdi></td>
+                        <td data-label="@t["forum.admin.reading"]">@t["forum.access." + board.Reading]</td>
+                        <td data-label="@t["forum.admin.size"]">@t.Plural("forum.topics", board.Topics, new { count = t.Number(board.Topics) }) · @t.Plural("forum.posts", board.Posts, new { count = t.Number(board.Posts) })</td>
+                        <td data-label="@t["forum.admin.actions"]">
+                            <div class="actions">
+                                <a class="btn btn-sm" href="/admin/forum?id=@board.Id">@t["forum.edit"]</a>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@board.Id"><button type="submit" class="btn btn-sm btn-danger" data-confirm="@t["forum.admin.confirmDelete"]">@t["forum.delete"]</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<section class="card" style="margin-top: var(--space-4)">
+    <h2>@(edit.Id > 0 ? t["forum.admin.editBoard"] : t["forum.admin.newBoard"])</h2>
+    @foreach (var error in Model.ModelState.Values.SelectMany(value => value.Errors))
+    {
+        <p class="alert alert-danger" role="alert">@error.ErrorMessage</p>
+    }
+    <form method="post" asp-page-handler="Save" asp-route-id="@edit.Id">
+        <div class="field-row">
+            <div class="field"><label for="fo-name">@t["forum.admin.name"]</label><input id="fo-name" name="name" value="@edit.Name" required maxlength="120" dir="auto" /></div>
+            <div class="field"><label for="fo-slug">@t["forum.admin.slug"]</label><input id="fo-slug" name="slug" value="@edit.Slug" maxlength="80" dir="auto" /><p class="field-help">@t["forum.admin.slugHelp"]</p></div>
+            <div class="field"><label for="fo-section">@t["forum.admin.section"]</label><input id="fo-section" name="section" value="@edit.Section" maxlength="120" dir="auto" list="fo-sections" /><p class="field-help">@t["forum.admin.sectionHelp"]</p></div>
+            <div class="field"><label for="fo-order">@t["forum.admin.order"]</label><input id="fo-order" name="order" type="number" value="@edit.SortOrder" dir="ltr" /></div>
+        </div>
+        <datalist id="fo-sections">
+            @foreach (var heading in Model.Boards.Select(board => board.Section).Where(heading => heading.Length > 0).Distinct())
+            {
+                <option value="@heading"></option>
+            }
+        </datalist>
+        <div class="field"><label for="fo-description">@t["forum.admin.description"]</label><input id="fo-description" name="description" value="@edit.Description" maxlength="300" dir="auto" /></div>
+        <div class="field"><label for="fo-reading">@t["forum.admin.reading"]</label>
+            <select id="fo-reading" name="reading">
+                @foreach (var access in Enum.GetValues<BoardAccess>())
+                {
+                    <option value="@access" selected="@(access == edit.Reading)">@t["forum.access." + access]</option>
+                }
+            </select>
+        </div>
+        <div class="checks"><label><input type="checkbox" name="staffTopics" value="true" checked="@edit.StaffTopics" /> @t["forum.admin.staffTopics"]</label></div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@t["forum.form.save"]</button>
+            @if (edit.Id > 0)
+            {
+                <a class="btn" href="/admin/forum">@t["forum.admin.cancel"]</a>
+            }
+        </div>
+    </form>
+</section>

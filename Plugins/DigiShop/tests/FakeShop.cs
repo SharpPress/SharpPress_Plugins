@@ -56,6 +56,20 @@ namespace DigiShop.Tests
             return Task.FromResult(true);
         }
 
+        public Dictionary<string, string> Fields { get; } = new();
+        public Task<IReadOnlyDictionary<string, string>> OrderFieldsAsync(string orderNumber) => Task.FromResult<IReadOnlyDictionary<string, string>>(Fields);
+
+        public Task<Product?> SaveProductAsync(Product product)
+        {
+            if (product.Id == 0)
+            {
+                product.Id = 100 + Catalog.Count;
+                Catalog.Add(product);
+            }
+
+            return Task.FromResult<Product?>(product);
+        }
+
         public Task<IReadOnlyList<Product>> ProductsAsync() => Task.FromResult<IReadOnlyList<Product>>(Catalog);
 
         public Task<bool> SetStatusAsync(string orderNumber, OrderStatus status)

@@ -2,6 +2,8 @@ namespace DigiShop
 {
     public sealed record PricedLine(Product Product, ProductVariant? Variant, int Quantity, decimal UnitPrice)
     {
+        public bool IsOpenPrice { get; init; }
+        public string Url { get; init; } = Storefront.ProductUrl(Product);
         public decimal Total => UnitPrice * Quantity;
         public string Name => Variant == null ? Product.Name : $"{Product.Name} ({Variant.Name})";
         public string Sku => Variant != null && !string.IsNullOrEmpty(Variant.Sku) ? Variant.Sku : Product.Sku;
@@ -56,20 +58,21 @@ namespace DigiShop
         public static Totals Calculate(IReadOnlyList<PricedLine> lines, Coupon? coupon, ShippingMethod? method, IEnumerable<TaxRate> rates, DateTime now)
         {
             var subtotal = lines.Sum(line => line.Total);
-            var problem = coupon == null ? null : CouponProblem(coupon, subtotal, now);
+            var goods = lines.Where(line => !line.IsOpenPrice).Sum(line => line.Total);
+            var problem = coupon == null ? null : CouponProblem(coupon, goods, now);
             var active = problem == null ? coupon : null;
 
             var discount = active?.Kind switch
             {
-                CouponKind.Percent => Math.Round(subtotal * Math.Clamp(active.Amount, 0, 100) / 100m, 2),
-                CouponKind.Fixed => Math.Min(subtotal, Math.Max(0, active.Amount)),
+                CouponKind.Percent => Math.Round(goods * Math.Clamp(active.Amount, 0, 100) / 100m, 2),
+                CouponKind.Fixed => Math.Min(goods, Math.Max(0, active.Amount)),
                 _ => 0m
             };
 
-            var afterDiscount = subtotal - discount;
+            var afterDiscount = goods - discount;
             var shipping = active?.Kind == CouponKind.FreeShipping ? 0 : ShippingCost(method, lines, afterDiscount);
             var tax = rates.Sum(rate => Math.Round((afterDiscount + (rate.AppliesToShipping ? shipping : 0)) * Math.Clamp(rate.Rate, 0, 100) / 100m, 2));
-            return new Totals(subtotal, discount, shipping, tax, afterDiscount + shipping + tax, problem);
+            return new Totals(subtotal, discount, shipping, tax, subtotal - discount + shipping + tax, problem);
         }
     }
 }
