@@ -1,0 +1,139 @@
+@{
+    var sections = Model.Data.ContainsKey("newest") ? Model.Data : await Model.SharedMapAsync("digishop.sections");
+    var categories = await Model.SharedAsync("digishop.categories") is IEnumerable<IReadOnlyDictionary<string, object?>> rows ? rows.ToList() : new List<IReadOnlyDictionary<string, object?>>();
+    var byCategory = await Model.SharedMapAsync("digishop.byCategory");
+    var newest = ThemeView.ItemsOf(sections, "newest");
+    var featured = ThemeView.ItemsOf(sections, "featured");
+    var everything = categories.SelectMany(category => ThemeView.ItemsOf(byCategory, ThemeView.Text(category, "slug"))).Concat(newest).GroupBy(product => ThemeView.Text(product, "url")).Select(group => group.First()).ToList();
+    bool OneLeft(IReadOnlyDictionary<string, object?> product) => product.TryGetValue("stock", out var stock) && stock is 1 && product.TryGetValue("lowStock", out var low) && low is true;
+    var last = Model.IsOn("showLast") ? everything.Where(OneLeft).Take(8).ToList() : new();
+    var makers = Model.IsOn("showMakers")
+        ? everything.Where(product => ThemeView.Text(product, "brand").Length > 0).GroupBy(product => ThemeView.Text(product, "brand"))
+            .Select(group => (Name: group.Key, Url: ThemeView.Text(group.First(), "brandUrl"), Count: group.Count(), Photos: group.Select(product => ThemeView.Text(product, "image")).Where(url => url.Length > 0).Take(3).ToList()))
+            .Where(maker => maker.Photos.Count > 0).OrderByDescending(maker => maker.Count).Take(6).ToList()
+        : new();
+    var heroImage = Model.Setting("heroImage", featured.Concat(newest).Select(product => ThemeView.Text(product, "image")).FirstOrDefault(url => url.Length > 0) ?? string.Empty);
+    var heroText = Model.Setting("heroText", Model.Site.Description);
+    var chosen = Model.List("storyCategories");
+    var stories = Model.Template != "home" && chosen.Count == 0 ? new List<ThemePost>()
+        : (chosen.Count > 0 ? chosen.SelectMany(slug => Model.PostsIn(slug, 4)).GroupBy(post => post.Id).Select(group => group.First()).OrderByDescending(post => post.PublishedAt) : (IEnumerable<ThemePost>)Model.Posts).Take(4).ToList();
+    var letter = Model.Setting("letterText").Trim();
+}
+<div class="digishop ar-store">
+    @Raw(Model.Text("notice"))
+    <section class="ar-hero @(heroImage.Length > 0 ? null : "no-photo")" aria-labelledby="ar-hero-title">
+        <div class="ar-hero-text">
+            <h1 id="ar-hero-title" dir="auto">@Model.Setting("heroTitle", Model.T("theme.artisan.defaultTitle"))</h1>
+            @if (heroText.Length > 0)
+            {
+                <p dir="auto">@heroText</p>
+            }
+            <a class="shop-button" href="@Model.Setting("heroUrl", "/shop/all")">@Model.Setting("heroButton", Model.T("theme.artisan.shopNow"))</a>
+        </div>
+        @if (heroImage.Length > 0)
+        {
+            <div class="ar-frame ar-hero-photo"><img src="@heroImage" alt="" width="900" height="900" fetchpriority="high" decoding="async" /></div>
+        }
+    </section>
+
+    @if (Model.IsOn("showNewest") && newest.Count > 0)
+    {
+        <section class="ar-section" aria-labelledby="ar-new-title">
+            <header class="ar-head">
+                <h2 id="ar-new-title">@Model.T("theme.artisan.newest")</h2>
+                <a href="@ThemeView.Text(sections, "newestUrl")">@Model.T("theme.artisan.seeAll")</a>
+            </header>
+            <ul class="shop-grid">
+                @foreach (var product in newest.Take(6))
+                {
+                    @Raw(ThemeView.Text(product, "card"))
+                }
+            </ul>
+        </section>
+    }
+
+    @if (makers.Count > 1)
+    {
+        <section class="ar-section" aria-labelledby="ar-makers-title">
+            <header class="ar-head"><h2 id="ar-makers-title">@Model.T("theme.artisan.makers")</h2></header>
+            <ul class="ar-makers">
+                @foreach (var maker in makers)
+                {
+                    <li>
+                        <a href="@maker.Url">
+                            <span class="ar-stack">
+                                @foreach (var photo in maker.Photos)
+                                {
+                                    <img src="@photo" alt="" width="260" height="260" loading="lazy" decoding="async" />
+                                }
+                            </span>
+                            <span class="ar-maker-name"><bdi>@maker.Name</bdi></span>
+                            <span class="ar-maker-count">@Model.Plural("theme.artisan.pieces", maker.Count, new { count = maker.Count.ToString("N0") })</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (last.Count > 0)
+    {
+        <section class="ar-section ar-last" aria-labelledby="ar-last-title">
+            <header class="ar-head">
+                <h2 id="ar-last-title">@Model.T("theme.artisan.last")</h2>
+                <p>@Model.T("theme.artisan.lastHelp")</p>
+            </header>
+            <ul class="shop-rail">
+                @foreach (var product in last)
+                {
+                    @Raw(ThemeView.Text(product, "card"))
+                }
+            </ul>
+        </section>
+    }
+
+    @if (newest.Count == 0)
+    {
+        <p class="shop-empty">@Model.T("theme.artisan.empty")</p>
+    }
+</div>
+@if (letter.Length > 0)
+{
+    <section class="ar-letter" aria-label="@Model.Setting("letterTitle", Model.Site.Name)">
+        @if (Model.Setting("letterTitle").Length > 0)
+        {
+            <h2 dir="auto">@Model.Setting("letterTitle")</h2>
+        }
+        @foreach (var line in letter.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            <p dir="auto">@line</p>
+        }
+        @if (Model.Setting("letterSign").Length > 0)
+        {
+            <p class="ar-sign" dir="auto">@Model.Setting("letterSign")</p>
+        }
+    </section>
+}
+@if (stories.Count > 0)
+{
+    <section class="ar-section ar-stories" aria-labelledby="ar-stories-title">
+        <header class="ar-head"><h2 id="ar-stories-title">@Model.T("theme.artisan.stories")</h2></header>
+        @foreach (var story in stories)
+        {
+            <article class="ar-story @(string.IsNullOrEmpty(story.Image) ? "no-photo" : null)">
+                @if (!string.IsNullOrEmpty(story.Image))
+                {
+                    <a class="ar-frame" href="@story.Url" tabindex="-1" aria-hidden="true"><img src="@story.Image" alt="" width="900" height="640" loading="lazy" decoding="async" /></a>
+                }
+                <div>
+                    <h3><a href="@story.Url"><bdi>@story.Title</bdi></a></h3>
+                    @if (!string.IsNullOrEmpty(story.Excerpt))
+                    {
+                        <p dir="auto">@story.Excerpt</p>
+                    }
+                    <a href="@story.Url" aria-hidden="true" tabindex="-1">@Model.T("theme.artisan.read")</a>
+                </div>
+            </article>
+        }
+    </section>
+}

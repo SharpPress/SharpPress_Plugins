@@ -1,0 +1,40 @@
+{
+  "theme": {
+    "artisan": {
+      "name": "Artisan",
+      "description": "A warm paper look for handmade goods with DigiShop: framed photos, shelves by maker, last pieces and the stories behind the work.",
+      "accent": "Accent color (links, buttons and tags)",
+      "opening": "Opening",
+      "home": "Store home",
+      "letter": "Letter from the workshop",
+      "heroTitle": "Headline",
+      "heroText": "Text under the headline",
+      "heroImage": "Photo (empty for a photo of a featured product)",
+      "heroButton": "Button text",
+      "heroUrl": "Button address",
+      "showNewest": "Show new pieces",
+      "showMakers": "Show the makers (from each product's brand)",
+      "showLast": "Show last pieces (one left in stock)",
+      "storyCategories": "Post categories that hold maker stories (empty for the latest posts)",
+      "letterTitle": "Letter headline",
+      "letterText": "Letter text",
+      "letterSign": "Signature",
+      "defaultTitle": "Made slowly, by hand",
+      "shopNow": "See the pieces",
+      "search": "Search the shop",
+      "account": "My account",
+      "signIn": "Sign in",
+      "wishlist": "Wishlist",
+      "cart": "Cart, {count} items",
+      "newest": "Fresh from the workshop",
+      "makers": "The makers",
+      "pieces": { "one": "{count} piece", "other": "{count} pieces" },
+      "last": "Last pieces",
+      "lastHelp": "One of each is left, and no two are the same.",
+      "stories": "Stories from the workshop",
+      "read": "Read the story",
+      "seeAll": "See all",
+      "empty": "The store has no products yet."
+    }
+  }
+}

@@ -1,0 +1,261 @@
+@{
+    var sections = Model.Data.ContainsKey("newest") ? Model.Data : await Model.SharedMapAsync("digishop.sections");
+    var categories = await Model.SharedAsync("digishop.categories") is IEnumerable<IReadOnlyDictionary<string, object?>> rows ? rows.ToList() : new List<IReadOnlyDictionary<string, object?>>();
+    var byCategory = await Model.SharedMapAsync("digishop.byCategory");
+    var everything = categories.SelectMany(category => ThemeView.ItemsOf(byCategory, ThemeView.Text(category, "slug"))).ToList();
+    var newest = ThemeView.ItemsOf(sections, "newest");
+    var featured = ThemeView.ItemsOf(sections, "featured");
+    var deals = ThemeView.ItemsOf(sections, "deals");
+    var dealsEnd = ThemeView.Text(sections, "dealsEnd");
+    var best = ThemeView.ItemsOf(sections, "bestSellers");
+    string Slug(IReadOnlyDictionary<string, object?> product) => ThemeView.Text(product, "url").Split('/').Last();
+    bool Is(IReadOnlyDictionary<string, object?> product, string key) => product.TryGetValue(key, out var value) && value is true;
+    decimal Sold(IReadOnlyDictionary<string, object?> product) => product.TryGetValue("sold", out var value) && value is int sold ? sold : 0;
+
+    var wanted = Uri.EscapeDataString(Model.Setting("spotlight").Trim());
+    var spot = everything.Concat(newest).FirstOrDefault(product => wanted.Length > 0 && Slug(product) == wanted) ?? featured.FirstOrDefault() ?? newest.FirstOrDefault();
+    var side = deals.Concat(best).Concat(newest).Where(product => spot == null || Slug(product) != Slug(spot)).GroupBy(Slug).Select(group => group.First()).Take(2).ToList();
+
+    List<string> SharedSpecs(IReadOnlyList<IReadOnlyDictionary<string, object?>> items)
+        => items.SelectMany(product => ThemeView.ItemsOf(product, "specs").Select(spec => ThemeView.Text(spec, "name")).Distinct()).GroupBy(name => name).Where(group => group.Count() > 1).Select(group => group.Key).Take(6).ToList();
+    var comparisons = categories
+        .Where(category => Model.Setting("compareCategory").Trim().Length == 0 || ThemeView.Text(category, "slug") == Model.Setting("compareCategory").Trim())
+        .Select(category => (Category: category, Items: ThemeView.ItemsOf(byCategory, ThemeView.Text(category, "slug")).OrderByDescending(Sold).Take(4).ToList()))
+        .Select(group => (group.Category, group.Items, Specs: SharedSpecs(group.Items)))
+        .Where(group => group.Items.Count > 1 && group.Specs.Count > 1)
+        .OrderByDescending(group => group.Specs.Count * group.Items.Count)
+        .ToList();
+    var brands = everything.Select(product => (Name: ThemeView.Text(product, "brand"), Url: ThemeView.Text(product, "brandUrl"))).Where(brand => brand.Name.Length > 0).Distinct().OrderBy(brand => brand.Name).Take(16).ToList();
+    var services = new[] { "service1", "service2", "service3", "service4" }.Select(key => Model.Setting(key).Trim()).Where(text => text.Length > 0).ToList();
+    var posts = Model.IsOn("showPosts") && Model.Template == "home" ? Model.Posts.Take(3).ToList() : new List<ThemePost>();
+    string Photo(IReadOnlyDictionary<string, object?> category)
+    {
+        var own = ThemeView.Text(category, "image");
+        return own.Length > 0 ? own : ThemeView.ItemsOf(byCategory, ThemeView.Text(category, "slug")).OrderByDescending(Sold).Select(product => ThemeView.Text(product, "image")).FirstOrDefault(url => url.Length > 0) ?? string.Empty;
+    }
+}
+<div class="digishop gd-store">
+    <h1 class="visually-hidden">@(Model.Template == "home" ? Model.Site.Name : Model.Title)</h1>
+    @Raw(Model.Text("notice"))
+    @if (spot != null)
+    {
+        var specs = ThemeView.ItemsOf(spot, "specs").Take(4).ToList();
+        <section class="gd-front" aria-label="@ThemeView.Text(spot, "name")">
+            <article class="gd-spot">
+                <div class="gd-spot-text">
+                    @if (ThemeView.Text(spot, "brand").Length > 0)
+                    {
+                        <p class="gd-spot-brand"><bdi>@ThemeView.Text(spot, "brand")</bdi></p>
+                    }
+                    <h2 dir="auto">@ThemeView.Text(spot, "name")</h2>
+                    @if (ThemeView.Text(spot, "summary").Length > 0)
+                    {
+                        <p class="gd-spot-lead" dir="auto">@ThemeView.Text(spot, "summary")</p>
+                    }
+                    @if (specs.Count > 0)
+                    {
+                        <dl class="gd-specs">
+                            @foreach (var spec in specs)
+                            {
+                                <div><dt><bdi>@ThemeView.Text(spec, "name")</bdi></dt><dd><bdi>@ThemeView.Text(spec, "value")</bdi></dd></div>
+                            }
+                        </dl>
+                    }
+                    <p class="gd-spot-buy">
+                        <a class="shop-button" href="@ThemeView.Text(spot, "url")">@Model.T("theme.gadget.details")</a>
+                        <strong>@(Is(spot, "inStock") ? ThemeView.Text(spot, "price") : Model.T("theme.gadget.soldOut"))</strong>
+                    </p>
+                </div>
+                @if (ThemeView.Text(spot, "image").Length > 0)
+                {
+                    <img src="@ThemeView.Text(spot, "image")" alt="" width="800" height="800" fetchpriority="high" decoding="async" />
+                }
+            </article>
+            @if (side.Count > 0)
+            {
+                <ul class="gd-side">
+                    @foreach (var product in side)
+                    {
+                        <li>
+                            <a href="@ThemeView.Text(product, "url")">
+                                @if (ThemeView.Text(product, "image").Length > 0)
+                                {
+                                    <img src="@ThemeView.Text(product, "image")" alt="" width="400" height="400" decoding="async" />
+                                }
+                                <span class="gd-side-text">
+                                    <span class="gd-side-name"><bdi>@ThemeView.Text(product, "name")</bdi></span>
+                                    <span class="gd-side-price">@ThemeView.Text(product, "price")</span>
+                                    @if (ThemeView.Text(product, "discountText").Length > 0)
+                                    {
+                                        <span class="shop-discount">@ThemeView.Text(product, "discountText")</span>
+                                    }
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+
+    @if (categories.Count > 1)
+    {
+        <nav class="gd-categories" aria-label="@Model.T("theme.gadget.categories")">
+            <ul>
+                @foreach (var category in categories.Take(12))
+                {
+                    var photo = Photo(category);
+                    <li>
+                        <a href="@ThemeView.Text(category, "url")">
+                            @if (photo.Length > 0)
+                            {
+                                <img src="@photo" alt="" width="96" height="96" loading="lazy" decoding="async" />
+                            }
+                            <span><bdi>@ThemeView.Text(category, "name")</bdi></span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+
+    @if (Model.IsOn("showDeals") && deals.Count > 0)
+    {
+        <section class="gd-section gd-deals" aria-labelledby="gd-deals-title">
+            <header class="gd-head">
+                <h2 id="gd-deals-title">@Model.T("theme.gadget.deals")</h2>
+                @if (dealsEnd.Length > 0)
+                {
+                    <p class="shop-countdown" data-countdown="@dealsEnd"><span>@Model.T("theme.gadget.endsIn")</span> <time datetime="@dealsEnd"></time></p>
+                }
+                <a href="@ThemeView.Text(sections, "dealsUrl")">@Model.T("theme.gadget.seeAll")</a>
+            </header>
+            <ul class="shop-rail">
+                @foreach (var product in deals)
+                {
+                    @Raw(ThemeView.Text(product, "card"))
+                }
+            </ul>
+        </section>
+    }
+
+    @if (Model.IsOn("showCompare") && comparisons.Count > 0)
+    {
+        var (category, items, specs) = comparisons[0];
+        <section class="gd-section" aria-labelledby="gd-compare-title">
+            <header class="gd-head">
+                <h2 id="gd-compare-title">@Model.T("theme.gadget.sideBySide", new { category = ThemeView.Text(category, "name") })</h2>
+                <p>@Model.T("theme.gadget.sideHelp")</p>
+                <a href="@ThemeView.Text(category, "url")">@Model.T("theme.gadget.seeAll")</a>
+            </header>
+            <div class="gd-compare" tabindex="0" role="region" aria-labelledby="gd-compare-title">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col"><span class="visually-hidden">@Model.T("theme.gadget.product")</span></th>
+                            @foreach (var product in items)
+                            {
+                                <th scope="col">
+                                    <a href="@ThemeView.Text(product, "url")">
+                                        @if (ThemeView.Text(product, "image").Length > 0)
+                                        {
+                                            <img src="@ThemeView.Text(product, "image")" alt="" width="120" height="120" loading="lazy" decoding="async" />
+                                        }
+                                        <bdi>@ThemeView.Text(product, "name")</bdi>
+                                    </a>
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">@Model.T("theme.gadget.price")</th>
+                            @foreach (var product in items)
+                            {
+                                <td><strong>@(Is(product, "inStock") ? ThemeView.Text(product, "price") : Model.T("theme.gadget.soldOut"))</strong></td>
+                            }
+                        </tr>
+                        @foreach (var name in specs)
+                        {
+                            <tr>
+                                <th scope="row"><bdi>@name</bdi></th>
+                                @foreach (var product in items)
+                                {
+                                    var value = ThemeView.ItemsOf(product, "specs").Where(spec => ThemeView.Text(spec, "name") == name).Select(spec => ThemeView.Text(spec, "value")).FirstOrDefault();
+                                    <td>
+                                        @if (string.IsNullOrEmpty(value))
+                                        {
+                                            <span class="gd-missing">@Model.T("theme.gadget.missing")</span>
+                                        }
+                                        else
+                                        {
+                                            <bdi>@value</bdi>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    @foreach (var (key, list, url) in new[] { ("newest", newest, "newestUrl"), ("bestSellers", best, "bestSellersUrl") })
+    {
+        if (list.Count == 0 || !Model.IsOn(key == "newest" ? "showNewest" : "showBestSellers"))
+            continue;
+        <section class="gd-section" aria-labelledby="gd-@key">
+            <header class="gd-head">
+                <h2 id="gd-@key">@Model.T("theme.gadget." + key)</h2>
+                <a href="@ThemeView.Text(sections, url)">@Model.T("theme.gadget.seeAll")</a>
+            </header>
+            <ul class="@(key == "newest" ? "shop-grid" : "shop-rail")">
+                @foreach (var product in key == "newest" ? list.Take(8) : list)
+                {
+                    @Raw(ThemeView.Text(product, "card"))
+                }
+            </ul>
+        </section>
+    }
+
+    @if (brands.Count > 1)
+    {
+        <nav class="gd-brands" aria-label="@Model.T("theme.gadget.brands")">
+            <ul>
+                @foreach (var brand in brands)
+                {
+                    <li><a href="@brand.Url"><bdi>@brand.Name</bdi></a></li>
+                }
+            </ul>
+        </nav>
+    }
+
+    @if (newest.Count == 0)
+    {
+        <p class="shop-empty">@Model.T("theme.gadget.empty")</p>
+    }
+</div>
+@if (posts.Count > 0)
+{
+    <section class="gd-section gd-posts" aria-labelledby="gd-posts-title">
+        <header class="gd-head"><h2 id="gd-posts-title">@Model.T("theme.gadget.posts")</h2></header>
+        <div class="card-grid">
+            @foreach (var post in posts)
+            {
+                Model.Item = post;
+                Model.ItemStyle = "compact";
+                await IncludeAsync("partials/card.cshtml", Model);
+            }
+        </div>
+    </section>
+}
+@if (services.Count > 0)
+{
+    <ul class="gd-services">
+        @foreach (var service in services)
+        {
+            <li dir="auto">@service</li>
+        }
+    </ul>
+}

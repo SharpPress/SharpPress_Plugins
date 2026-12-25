@@ -53,8 +53,8 @@ namespace DigiShop
 
             body.Append("<div class=\"shop-product-info\">");
             if (product.Brand.Length > 0)
-                body.Append($"<a class=\"shop-product-brand\" href=\"/shop/all?brand={E(Uri.EscapeDataString(product.Brand))}\" dir=\"auto\">{E(product.Brand)}</a>");
-            body.Append($"<h1 dir=\"auto\">{E(product.Name)}</h1>");
+                body.Append($"<a class=\"shop-product-brand\" href=\"/shop/all?brand={E(Uri.EscapeDataString(product.Brand))}\"><bdi>{E(product.Brand)}</bdi></a>");
+            body.Append($"<h1><bdi>{E(product.Name)}</bdi></h1>");
             if (product.Sku.Length > 0)
                 body.Append($"<p class=\"shop-sku\">{E(T["digishop.product.sku"])} <span dir=\"ltr\">{E(product.Sku)}</span></p>");
             if (!string.IsNullOrWhiteSpace(product.Summary))
@@ -92,13 +92,14 @@ namespace DigiShop
                 {
                     body.Append($"<fieldset class=\"shop-variants\"><legend>{E(T["digishop.product.option"])}</legend>");
                     var first = true;
+                    var pricesDiffer = item.Variants.Select(variant => Pricing.UnitPrice(product, variant, now)).Distinct().Count() > 1;
                     foreach (var variant in item.Variants)
                     {
                         var available = !product.TrackStock || allowBackorders || variant.Stock > 0;
                         var check = available && first;
                         if (check)
                             first = false;
-                        body.Append($"<label class=\"shop-pill{(available ? "" : " is-disabled")}\"><input type=\"radio\" name=\"variantId\" value=\"{variant.Id}\" required{(check ? " checked" : "")}{(available ? "" : " disabled")} /><span dir=\"auto\">{E(variant.Name)}</span> <small>{E(_shop.FormatMoney(Pricing.UnitPrice(product, variant, now)))}</small></label>");
+                        body.Append($"<label class=\"shop-pill{(available ? "" : " is-disabled")}\"><input type=\"radio\" name=\"variantId\" value=\"{variant.Id}\" required{(check ? " checked" : "")}{(available ? "" : " disabled")} /><span dir=\"auto\">{E(variant.Name)}</span>{(pricesDiffer ? $" <small>{E(_shop.FormatMoney(Pricing.UnitPrice(product, variant, now)))}</small>" : "")}</label>");
                     }
                     body.Append("</fieldset>");
                 }

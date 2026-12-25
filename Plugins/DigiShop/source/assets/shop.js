@@ -53,6 +53,55 @@
         }
     });
 
+    const say = (form, ok, message, url, label) => {
+        const status = form.querySelector("[data-shop-status]");
+        if (!status) return;
+        status.className = "shop-add-status " + (ok ? "is-ok" : "is-error");
+        status.textContent = message + " ";
+        if (!url) return;
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = label;
+        status.append(link);
+        window.htmx?.process(link);
+    };
+
+    const send = async (form, body) => {
+        const response = await fetch(form.getAttribute("action"), { method: "POST", body, headers: { Accept: "application/json" }, credentials: "same-origin" });
+        const data = await response.json();
+        showCount(data.count, data.countText);
+        document.querySelectorAll("[data-shop-cart-total]").forEach(element => { element.textContent = data.subtotal; });
+        say(form, data.ok, data.message, data.ok ? data.cartUrl : "", data.cartLabel);
+    };
+
+    let pass = null;
+
+    document.addEventListener("submit", async event => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches("[data-shop-quick]")) return;
+        event.preventDefault();
+        if (form.dataset.sending) return;
+        form.dataset.sending = "1";
+        const button = event.submitter;
+        const body = new FormData(form);
+        if (button?.name) body.set(button.name, button.value);
+        window.sharpPressBusy?.(button, true);
+        try {
+            if (!pass) {
+                const response = await fetch("/shop/cart/summary?form=1", { headers: { Accept: "application/json" }, credentials: "same-origin" });
+                pass = await response.json();
+            }
+            body.set(pass.field, pass.token);
+            await send(form, body);
+        } catch {
+            pass = null;
+            location.href = form.closest(".shop-card")?.querySelector(".shop-card-link")?.href ?? "/shop";
+        } finally {
+            delete form.dataset.sending;
+            window.sharpPressBusy?.(button, false);
+        }
+    });
+
     const pad = value => String(value).padStart(2, "0");
 
     const page = () => {
@@ -72,24 +121,10 @@
             form.addEventListener("submit", async event => {
                 if (!window.fetch || !form.checkValidity()) return;
                 event.preventDefault();
-                const status = form.querySelector("[data-shop-status]");
                 const buttons = document.querySelectorAll(`button[type=submit][form="${form.id}"], #${form.id} button[type=submit]`);
                 buttons.forEach(button => { button.disabled = true; window.sharpPressBusy?.(button, true); });
                 try {
-                    const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" }, credentials: "same-origin" });
-                    const data = await response.json();
-                    showCount(data.count, data.countText);
-                    if (status) {
-                        status.className = "shop-add-status " + (data.ok ? "is-ok" : "is-error");
-                        status.textContent = data.message + " ";
-                        if (data.ok) {
-                            const link = document.createElement("a");
-                            link.href = data.cartUrl;
-                            link.textContent = data.cartLabel;
-                            status.append(link);
-                            window.htmx?.process(link);
-                        }
-                    }
+                    await send(form, new FormData(form));
                 } catch {
                     form.submit();
                 } finally {

@@ -1,0 +1,753 @@
+:root {
+    --width: var(--site-width, 1440px);
+    --radius: var(--site-radius, 16px);
+    --bg: var(--site-bg, #f4f7f1);
+    --surface: #ffffff;
+    --surface-2: #e9efe4;
+    --text: var(--site-text, #243028);
+    --text-strong: #111b14;
+    --muted: #59685d;
+    --border: #dde5d8;
+    --border-strong: #b3c0ae;
+    --accent: var(--site-accent, #147a3d);
+    --gr-lemon: #ffdc5e;
+    --gr-on-lemon: #2e2500;
+    --gr-hero: var(--site-accent, #147a3d);
+    --gr-offer: #c93a1f;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #111713;
+        --surface: #19211c;
+        --surface-2: #232d26;
+        --text: #dbe4dc;
+        --text-strong: #f4f8f4;
+        --muted: #9eaca1;
+        --border: #2a352d;
+        --border-strong: #4a584e;
+        --accent: color-mix(in srgb, var(--site-accent, #147a3d) 45%, #d3ffde);
+        --on-accent: #0c1c11;
+        --gr-hero: color-mix(in srgb, var(--site-accent, #147a3d) 55%, #0c130e);
+        --gr-offer: #ff9a80;
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg: #111713;
+    --surface: #19211c;
+    --surface-2: #232d26;
+    --text: #dbe4dc;
+    --text-strong: #f4f8f4;
+    --muted: #9eaca1;
+    --border: #2a352d;
+    --border-strong: #4a584e;
+    --accent: color-mix(in srgb, var(--site-accent, #147a3d) 45%, #d3ffde);
+    --on-accent: #0c1c11;
+    --gr-hero: color-mix(in srgb, var(--site-accent, #147a3d) 55%, #0c130e);
+    --gr-offer: #ff9a80;
+}
+
+.theme-grocer {
+    font-size: 15.5px;
+}
+
+.theme-grocer .container {
+    padding-inline: clamp(14px, 2vw, 28px);
+}
+
+.theme-grocer .site-body {
+    padding-block: var(--space-4) var(--space-7);
+}
+
+.theme-grocer .announcement {
+    color: var(--gr-on-lemon);
+    background: var(--gr-lemon);
+    font-weight: 600;
+}
+
+.gr-header {
+    position: sticky;
+    inset-block-start: var(--sp-admin-bar-height, 0px);
+    z-index: 30;
+}
+
+.gr-top {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr) auto;
+    gap: var(--space-5);
+    align-items: center;
+    min-block-size: 76px;
+}
+
+.gr-id {
+    min-inline-size: 0;
+}
+
+.gr-brand {
+    display: block;
+    overflow: hidden;
+    color: var(--accent);
+    font-size: 1.5rem;
+    font-weight: 850;
+    line-height: 1.25;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gr-note {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gr-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.gr-search svg {
+    position: absolute;
+    inset-inline-start: 18px;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.gr-search input {
+    min-block-size: 50px;
+    padding-inline: 50px 18px;
+    background: var(--bg);
+    border: 2px solid transparent;
+    border-radius: 999px;
+}
+
+.gr-search input:focus {
+    background: var(--surface);
+    border-color: var(--accent);
+    outline: 0;
+}
+
+.gr-actions {
+    order: 0;
+}
+
+.theme-grocer .gr-cart {
+    position: relative;
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: 50px;
+    margin-inline-start: var(--space-2);
+    padding-inline: 18px;
+    color: var(--on-accent);
+    background: var(--accent);
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.gr-cart:hover {
+    background: var(--accent-strong);
+}
+
+.gr-count {
+    display: grid;
+    place-items: center;
+    min-inline-size: 22px;
+    block-size: 22px;
+    padding-inline: 6px;
+    color: var(--gr-on-lemon);
+    background: var(--gr-lemon);
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.gr-count[hidden] {
+    display: none;
+}
+
+.gr-nav .site-menu {
+    justify-content: space-between;
+    padding-block-end: 6px;
+}
+
+.gr-header .site-nav > ul {
+    margin-inline-start: -12px;
+}
+
+@media (min-width: 861px) {
+    .page-home:has(.gr-aisles) .gr-header .gr-category-nav {
+        display: none;
+    }
+
+    .page-home:has(.gr-aisles) .gr-header .gr-category-nav ~ .language-switch {
+        margin-inline-start: auto;
+        border: 0;
+    }
+}
+
+.theme-grocer .button,
+.theme-grocer .btn,
+.theme-grocer button[type="submit"] {
+    border-radius: 999px;
+}
+
+:root body.theme-grocer .digishop {
+    --shop-sale: var(--gr-offer);
+    --shop-sale-soft: color-mix(in srgb, var(--gr-lemon) 26%, transparent);
+    --shop-ok: var(--accent);
+}
+
+.theme-grocer .digishop .shop-toolbar {
+    display: none;
+}
+
+.theme-grocer .digishop .shop-button,
+.theme-grocer .digishop button:not(.shop-icon-button) {
+    border-radius: 999px;
+}
+
+.theme-grocer .digishop .shop-stepper button {
+    border-radius: 0;
+}
+
+.theme-grocer .digishop.gr-store {
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+}
+
+.theme-grocer .digishop.gr-store:not(:has(.gr-aisles)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.gr-aisles {
+    position: sticky;
+    inset-block-start: calc(96px + var(--sp-admin-bar-height, 0px));
+    max-block-size: calc(100vh - 116px - var(--sp-admin-bar-height, 0px));
+    padding: var(--space-2);
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+
+.gr-aisles ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.theme-grocer .gr-aisles a {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: 6px 8px;
+    color: var(--text-strong);
+    border-radius: calc(var(--radius) * 0.7);
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.theme-grocer .gr-aisles a:hover {
+    background: var(--surface-2);
+}
+
+.theme-grocer .gr-aisles ul ul a {
+    padding-block: 6px;
+    padding-inline-start: 64px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 400;
+}
+
+.gr-aisle-photo {
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    overflow: hidden;
+    background: var(--surface-2);
+    border-radius: 50%;
+}
+
+.gr-aisle-photo img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.gr-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    min-inline-size: 0;
+}
+
+.gr-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    overflow: hidden;
+    color: #ffffff;
+    background: var(--gr-hero);
+    border-radius: var(--radius);
+}
+
+.gr-hero:not(:has(img)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.gr-hero-text {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    padding: clamp(24px, 3.500vw, 52px);
+}
+
+.gr-hero h1 {
+    color: inherit;
+    font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.7rem);
+    font-weight: 850;
+    line-height: 1.2;
+}
+
+[dir="rtl"] .gr-hero h1 {
+    line-height: 1.4;
+}
+
+.theme-grocer .digishop .gr-hero-button {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 48px;
+    padding-inline: 26px;
+    color: var(--gr-on-lemon);
+    background: var(--gr-lemon);
+    border-radius: 999px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.theme-grocer .digishop .gr-hero-button:hover {
+    background: color-mix(in srgb, var(--gr-lemon) 82%, white);
+}
+
+.gr-hero-image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-block-size: 380px;
+    object-fit: cover;
+}
+
+.gr-hero-photos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    align-self: stretch;
+    padding: 10px;
+}
+
+.gr-hero-photos img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 240px;
+    max-block-size: 320px;
+    border-radius: calc(var(--radius) * 0.75);
+    object-fit: cover;
+}
+
+.gr-shelf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    min-inline-size: 0;
+}
+
+.gr-shelf > header {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.gr-shelf h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.gr-shelf > header a {
+    font-weight: 700;
+}
+
+.gr-shelf.is-deals {
+    padding: var(--space-4);
+    background: color-mix(in srgb, var(--gr-lemon) 34%, var(--surface));
+    border-radius: var(--radius);
+}
+
+:root[data-theme="dark"] .gr-shelf.is-deals {
+    background: color-mix(in srgb, var(--gr-lemon) 12%, var(--surface));
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .gr-shelf.is-deals {
+        background: color-mix(in srgb, var(--gr-lemon) 12%, var(--surface));
+    }
+}
+
+.theme-grocer .digishop .shop-rail {
+    grid-auto-columns: minmax(172px, 15.600%);
+    gap: 10px;
+}
+
+.theme-grocer .digishop .shop-grid {
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 10px;
+}
+
+.theme-grocer .digishop .shop-card article {
+    display: grid;
+    grid-template-rows: auto auto auto auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "link link"
+        "rating rating"
+        "price buy"
+        "options options"
+        "status status"
+        "actions actions";
+    padding: 8px 8px 12px;
+    border-color: transparent;
+}
+
+.theme-grocer .digishop .shop-card article:hover {
+    border-color: var(--border-strong);
+}
+
+.theme-grocer .digishop .shop-card-link {
+    grid-area: link;
+}
+
+.theme-grocer .digishop .shop-card-link > :not(.shop-card-media),
+.theme-grocer .digishop .shop-card-rating,
+.theme-grocer .digishop .shop-card-foot,
+.theme-grocer .digishop .shop-card-options,
+.theme-grocer .digishop .shop-card-add .shop-add-status,
+.theme-grocer .digishop .shop-card-actions {
+    margin-inline: 6px;
+}
+
+.theme-grocer .digishop .shop-card-media {
+    border-radius: calc(var(--radius) * 0.75);
+}
+
+.theme-grocer .digishop .shop-card-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.theme-grocer .digishop .shop-card-rating {
+    grid-area: rating;
+    font-size: 0.82rem;
+}
+
+.theme-grocer .digishop .shop-card-foot {
+    grid-area: price;
+    align-self: center;
+    margin-block-start: 0;
+    padding-block-start: 6px;
+}
+
+.theme-grocer .digishop .shop-card .shop-price {
+    display: grid;
+    gap: 0;
+    justify-items: start;
+}
+
+.theme-grocer .digishop .shop-price-now {
+    font-weight: 800;
+}
+
+.theme-grocer .digishop .shop-card .shop-discount {
+    position: absolute;
+    inset-block-start: 16px;
+    inset-inline-end: 16px;
+}
+
+.theme-grocer .digishop .shop-discount {
+    color: var(--gr-on-lemon);
+    background: var(--gr-lemon);
+}
+
+.theme-grocer .digishop .shop-badge:not(.shop-badge-muted) {
+    display: none;
+}
+
+.theme-grocer .digishop .shop-card-add {
+    display: contents;
+}
+
+.theme-grocer .digishop .shop-card-buy {
+    grid-area: buy;
+    align-self: center;
+    justify-self: end;
+    inline-size: 44px;
+    min-block-size: 44px;
+    margin-inline-end: 4px;
+    margin-block-start: 6px;
+    padding: 0;
+    font-size: 0;
+}
+
+.theme-grocer .digishop .shop-card-buy::before {
+    content: "+";
+    font-size: 1.7rem;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.theme-grocer .digishop .shop-card-buy[data-loading]::before {
+    content: none;
+}
+
+.theme-grocer .digishop .shop-card-buy[data-loading]::after {
+    inline-size: 18px;
+    block-size: 18px;
+    margin: 0;
+}
+
+.theme-grocer .digishop .shop-card-options {
+    grid-area: options;
+    margin-block-start: 8px;
+}
+
+.theme-grocer .digishop .shop-card-add .shop-add-status {
+    grid-area: status;
+    font-weight: 600;
+}
+
+.theme-grocer .digishop .shop-card-actions {
+    grid-area: actions;
+    gap: 0 14px;
+    align-self: end;
+    padding-block-start: 4px;
+}
+
+.theme-grocer .digishop .shop-card-actions button {
+    flex: 0 0 auto;
+    min-inline-size: 0;
+    min-block-size: 36px;
+    padding: 2px 0;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.theme-grocer .digishop .shop-card-actions button:hover,
+.theme-grocer .digishop .shop-card-actions button[aria-pressed="true"] {
+    color: var(--accent);
+}
+
+.theme-grocer .digishop .shop-add {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.theme-grocer .digishop .shop-gallery-main {
+    border-color: transparent;
+}
+
+.theme-grocer .card-category,
+.theme-grocer .entry-category,
+.theme-grocer .archive-kind,
+.theme-grocer .widget-title {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.gr-bottom {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    .theme-grocer .digishop.gr-store {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+    }
+
+    .gr-top {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .gr-aisles {
+        position: static;
+        max-block-size: none;
+        padding: 0;
+        overflow-x: auto;
+        background: none;
+        border-radius: 0;
+    }
+
+    .gr-aisles > ul {
+        display: flex;
+        gap: var(--space-2);
+    }
+
+    .gr-aisles > ul > li {
+        flex: none;
+    }
+
+    .gr-aisles ul ul {
+        display: none;
+    }
+
+    .theme-grocer .gr-aisles a {
+        display: grid;
+        gap: 6px;
+        justify-items: center;
+        inline-size: 84px;
+        padding: 4px;
+        font-size: 0.82rem;
+        text-align: center;
+    }
+
+    .gr-aisle-photo {
+        inline-size: 64px;
+        block-size: 64px;
+        background: var(--surface);
+    }
+}
+
+@media (max-width: 860px) {
+    .theme-grocer {
+        padding-block-end: 64px;
+    }
+
+    .gr-top {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px var(--space-3);
+        padding-block: var(--space-2) var(--space-3);
+    }
+
+    .gr-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .gr-search input {
+        min-block-size: 46px;
+    }
+
+    .gr-wide {
+        display: none;
+    }
+
+    .theme-grocer .gr-cart {
+        min-block-size: 44px;
+        padding-inline: 14px;
+    }
+
+    .gr-cart .gr-count {
+        display: none;
+    }
+
+    .gr-nav .site-menu {
+        justify-content: flex-start;
+    }
+
+    .gr-header .site-nav > ul {
+        margin-inline-start: 0;
+    }
+
+    .gr-hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gr-hero-text {
+        padding-block-end: var(--space-4);
+    }
+
+    .gr-hero-photos img {
+        min-block-size: 0;
+        aspect-ratio: 1;
+    }
+
+    .theme-grocer .digishop .shop-rail {
+        grid-auto-columns: 44%;
+    }
+
+    .theme-grocer .digishop .shop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gr-bottom {
+        position: fixed;
+        inset-inline: 0;
+        inset-block-end: 0;
+        z-index: 41;
+        display: grid;
+        grid-auto-columns: 1fr;
+        grid-auto-flow: column;
+        padding-block-end: env(safe-area-inset-bottom);
+        background: var(--surface);
+        border-block-start: 1px solid var(--border);
+    }
+
+    .gr-bottom a {
+        display: grid;
+        gap: 4px;
+        align-content: center;
+        justify-items: center;
+        min-block-size: 60px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+    }
+
+    .gr-bottom a[aria-current="page"] {
+        color: var(--accent);
+    }
+
+    .gr-bottom-icon {
+        position: relative;
+        display: inline-grid;
+    }
+
+    .gr-bottom-icon .gr-count {
+        position: absolute;
+        inset-block-start: -8px;
+        inset-inline-end: -14px;
+        min-inline-size: 19px;
+        block-size: 19px;
+        padding-inline: 5px;
+        font-size: 0.7rem;
+    }
+
+    .theme-grocer .digishop .shop-sticky-buy {
+        inset-block-end: calc(60px + env(safe-area-inset-bottom));
+    }
+
+    .theme-grocer .digishop .compare-bar {
+        --compare-lift: 132px;
+    }
+
+    .theme-grocer.menu-open .gr-bottom,
+    .theme-grocer.shop-sheet-open .gr-bottom {
+        display: none;
+    }
+}

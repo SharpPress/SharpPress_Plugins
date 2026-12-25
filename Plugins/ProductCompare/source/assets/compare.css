@@ -113,7 +113,7 @@
     position: fixed;
     inset-block-end: calc(16px + var(--compare-lift, 0px));
     inset-inline-end: 16px;
-    z-index: 39;
+    z-index: 19;
     display: inline-flex;
     gap: 8px;
     align-items: center;

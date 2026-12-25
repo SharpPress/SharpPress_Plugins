@@ -1,0 +1,37 @@
+{
+  "theme": {
+    "grocer": {
+      "name": "Grocer",
+      "description": "A supermarket look for DigiShop: a round add button on every product, a category list that stays in view, one shelf per category and the cart total always in sight.",
+      "accent": "Main color (buttons and links)",
+      "top": "Top of the store",
+      "home": "Store home",
+      "deliveryNote": "Delivery note beside the logo",
+      "heroTitle": "Headline",
+      "heroText": "Text under the headline",
+      "heroImage": "Picture (empty for photos of best sellers)",
+      "heroButton": "Button text",
+      "heroUrl": "Button address",
+      "showDeals": "Show today's offers",
+      "showBestSellers": "Show what people buy most",
+      "showShelves": "Show one shelf per category",
+      "shelves": "Number of shelves",
+      "showPosts": "Show the latest posts",
+      "defaultTitle": "Fresh today, at your door today",
+      "shopNow": "Fill the basket",
+      "search": "Search for milk, bread, tomatoes…",
+      "categories": "Aisles",
+      "account": "Account",
+      "signIn": "Sign in",
+      "cart": "Cart",
+      "cartCount": "Cart, {count} items",
+      "homeLink": "Home",
+      "quickLinks": "Quick links",
+      "deals": "Today's offers",
+      "bestSellers": "In most baskets",
+      "posts": "Recipes and tips",
+      "seeAll": "See all",
+      "empty": "The store has no products yet."
+    }
+  }
+}

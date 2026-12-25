@@ -58,6 +58,55 @@ namespace DigiShop.Tests
             Assert.Equal("email", Storefront.ProblemFields["digishop.checkout.emailRequired"]);
         }
 
+        private static CatalogProduct Item(int stock, int variants = 0, int specs = 0) => new(
+            new Product { Id = 4, Name = "Mug <b>", Slug = "mug", Price = 10, TrackStock = true, Stock = stock },
+            Enumerable.Range(1, variants).Select(number => new ProductVariant { Id = number, ProductId = 4, Name = "S" + number, Stock = number == 1 ? 0 : stock }).ToList(),
+            Array.Empty<ProductImage>(),
+            Enumerable.Range(1, specs).Select(number => new ProductAttribute { Name = "N" + number, Value = "<v" + number + ">" }).ToList(),
+            null);
+
+        private static string Add(CatalogProduct item, bool backorders = false) => Storefront.CardAdd(item, new KeyText(), backorders, amount => amount + " USD", DateTime.UtcNow);
+
+        [Fact]
+        public void ACardAddsASimpleProductWithOneButton()
+        {
+            var html = Add(Item(3));
+
+            Assert.Contains("name=\"productId\" value=\"4\"", html);
+            Assert.Contains("shop-card-buy", html);
+            Assert.DoesNotContain("variantId", html);
+            Assert.DoesNotContain("<b>", html);
+        }
+
+        [Fact]
+        public void ACardHasOneButtonForEachOptionAndALinkForTheRest()
+        {
+            var html = Add(Item(3, variants: 8));
+
+            Assert.Equal(6, html.Split("name=\"variantId\"").Length - 1);
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, " disabled>"));
+            Assert.Contains("title=\"10 USD\"", html);
+            Assert.Contains("+2</bdi></a>", html);
+            Assert.DoesNotContain(" disabled>", Add(Item(3, variants: 8), backorders: true));
+        }
+
+        [Fact]
+        public void ACardOffersNothingToAddWhenSoldOut()
+        {
+            Assert.Empty(Add(Item(0)));
+            Assert.NotEmpty(Add(Item(0), backorders: true));
+        }
+
+        [Fact]
+        public void ACardListsTheFirstFourSpecs()
+        {
+            var html = Storefront.CardSpecs(Item(1, specs: 6));
+
+            Assert.Equal(4, html.Split("<li>").Length - 1);
+            Assert.Contains("&lt;v1&gt;", html);
+            Assert.Empty(Storefront.CardSpecs(Item(1)));
+        }
+
         [Fact]
         public void ToolbarShowsAccountLinkWhenSignedIn()
         {

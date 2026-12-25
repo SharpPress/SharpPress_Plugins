@@ -36,7 +36,7 @@
       "endsIn": "Ends in", "seeAll": "See all", "browseAll": "Browse all {count} products"
     },
     "product": {
-      "add": "Add to cart", "notFound": "Product not found", "option": "Option", "outOfStock": "Out of stock",
+      "add": "Add to cart", "addNamed": "Add {name} to the cart", "addOption": "Add {name}, {option}, to the cart", "optionOut": "{name}, {option}: out of stock", "allOptions": "All options for {name}", "notFound": "Product not found", "option": "Option", "outOfStock": "Out of stock",
       "percentOff": "{percent}% off", "from": "From", "was": "Was", "featured": "Featured", "photos": "Photos",
       "photo": "Photo {number}", "sku": "Product code", "saleEnds": "Sale ends in",
       "onlyLeft": { "one": "Only {count} left", "other": "Only {count} left" }, "inStock": "In stock",

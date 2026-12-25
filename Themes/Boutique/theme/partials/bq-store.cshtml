@@ -1,0 +1,146 @@
+@{
+    var sections = Model.Data.ContainsKey("newest") ? Model.Data : await Model.SharedMapAsync("digishop.sections");
+    var categories = await Model.SharedAsync("digishop.categories") is IEnumerable<IReadOnlyDictionary<string, object?>> rows ? rows.ToList() : new List<IReadOnlyDictionary<string, object?>>();
+    var byCategory = await Model.SharedMapAsync("digishop.byCategory");
+    var newest = ThemeView.ItemsOf(sections, "newest");
+    var featured = ThemeView.ItemsOf(sections, "featured");
+    var deals = ThemeView.ItemsOf(sections, "deals");
+    var best = ThemeView.ItemsOf(sections, "bestSellers");
+    var photos = featured.Concat(newest).Select(product => ThemeView.Text(product, "image")).Where(url => url.Length > 0).Distinct().ToList();
+    var first = Model.Setting("heroImage", photos.FirstOrDefault() ?? string.Empty);
+    var second = Model.Setting("heroImage2", photos.FirstOrDefault(url => url != first) ?? string.Empty);
+    var heroText = Model.Setting("heroText", Model.Site.Description);
+    var bandTitle = Model.Setting("bandTitle").Trim();
+    var bandImage = Model.Setting("bandImage");
+    var posts = Model.IsOn("showJournal") && Model.Template == "home" ? Model.Posts.Take(3).ToList() : new List<ThemePost>();
+    string CategoryPhoto(IReadOnlyDictionary<string, object?> category)
+    {
+        var own = ThemeView.Text(category, "image");
+        return own.Length > 0 ? own : ThemeView.ItemsOf(byCategory, ThemeView.Text(category, "slug")).Select(product => ThemeView.Text(product, "image")).FirstOrDefault(url => url.Length > 0) ?? string.Empty;
+    }
+    var tiles = categories.Select(category => (Name: ThemeView.Text(category, "name"), Url: ThemeView.Text(category, "url"), Photo: CategoryPhoto(category))).Where(tile => tile.Photo.Length > 0).Take(4).ToList();
+}
+<div class="digishop bq-store">
+    @Raw(Model.Text("notice"))
+    <section class="bq-hero @(second.Length > 0 ? "has-two" : first.Length > 0 ? "has-one" : "has-none")" aria-labelledby="bq-hero-title">
+        @if (first.Length > 0)
+        {
+            <img src="@first" alt="" width="900" height="1200" fetchpriority="high" decoding="async" />
+        }
+        @if (second.Length > 0)
+        {
+            <img src="@second" alt="" width="900" height="1200" decoding="async" />
+        }
+        <div class="bq-hero-text">
+            <h1 id="bq-hero-title" dir="auto">@Model.Setting("heroTitle", Model.T("theme.boutique.defaultTitle"))</h1>
+            @if (heroText.Length > 0)
+            {
+                <p dir="auto">@heroText</p>
+            }
+            <a class="bq-link" href="@Model.Setting("heroUrl", "/shop/all?sort=newest")">@Model.Setting("heroButton", Model.T("theme.boutique.shopNow"))</a>
+        </div>
+    </section>
+
+    @if (Model.IsOn("showNewest") && newest.Count > 0)
+    {
+        <section class="bq-section" aria-labelledby="bq-new-title">
+            <header class="bq-head">
+                <h2 id="bq-new-title">@Model.T("theme.boutique.newest")</h2>
+                <a class="bq-link" href="@ThemeView.Text(sections, "newestUrl")">@Model.T("theme.boutique.seeAll")</a>
+            </header>
+            <ul class="shop-grid">
+                @foreach (var product in newest.Take(8))
+                {
+                    @Raw(ThemeView.Text(product, "card"))
+                }
+            </ul>
+        </section>
+    }
+
+    @if (Model.IsOn("showCategories") && tiles.Count > 1)
+    {
+        <section class="bq-section" aria-labelledby="bq-cat-title">
+            <header class="bq-head"><h2 id="bq-cat-title">@Model.T("theme.boutique.categories")</h2></header>
+            <ul class="bq-tiles" data-count="@tiles.Count">
+                @foreach (var tile in tiles)
+                {
+                    <li>
+                        <a href="@tile.Url">
+                            <img src="@tile.Photo" alt="" width="700" height="900" loading="lazy" decoding="async" />
+                            <span><bdi>@tile.Name</bdi></span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (Model.IsOn("showDeals") && deals.Count > 0)
+    {
+        <section class="bq-section" aria-labelledby="bq-sale-title">
+            <header class="bq-head">
+                <h2 id="bq-sale-title">@Model.T("theme.boutique.deals")</h2>
+                <a class="bq-link" href="@ThemeView.Text(sections, "dealsUrl")">@Model.T("theme.boutique.seeAll")</a>
+            </header>
+            <ul class="shop-rail">
+                @foreach (var product in deals)
+                {
+                    @Raw(ThemeView.Text(product, "card"))
+                }
+            </ul>
+        </section>
+    }
+
+    @if (bandTitle.Length > 0)
+    {
+        <section class="bq-band @(bandImage.Length > 0 ? "has-photo" : null)" aria-labelledby="bq-band-title">
+            @if (bandImage.Length > 0)
+            {
+                <img src="@bandImage" alt="" width="1000" height="1000" loading="lazy" decoding="async" />
+            }
+            <div class="bq-band-text">
+                <h2 id="bq-band-title" dir="auto">@bandTitle</h2>
+                @if (Model.Setting("bandText").Length > 0)
+                {
+                    <p dir="auto">@Model.Setting("bandText")</p>
+                }
+                <a class="bq-link" href="@Model.Setting("bandUrl", "/shop/all")">@Model.Setting("bandButton", Model.T("theme.boutique.seeCollection"))</a>
+            </div>
+        </section>
+    }
+
+    @if (Model.IsOn("showBestSellers") && best.Count > 0)
+    {
+        <section class="bq-section" aria-labelledby="bq-best-title">
+            <header class="bq-head">
+                <h2 id="bq-best-title">@Model.T("theme.boutique.bestSellers")</h2>
+                <a class="bq-link" href="@ThemeView.Text(sections, "bestSellersUrl")">@Model.T("theme.boutique.seeAll")</a>
+            </header>
+            <ul class="shop-rail">
+                @foreach (var product in best)
+                {
+                    @Raw(ThemeView.Text(product, "card"))
+                }
+            </ul>
+        </section>
+    }
+
+    @if (newest.Count == 0)
+    {
+        <p class="shop-empty">@Model.T("theme.boutique.empty")</p>
+    }
+</div>
+@if (posts.Count > 0)
+{
+    <section class="bq-section bq-journal" aria-labelledby="bq-journal-title">
+        <header class="bq-head"><h2 id="bq-journal-title">@Model.T("theme.boutique.journal")</h2></header>
+        <div class="card-grid">
+            @foreach (var post in posts)
+            {
+                Model.Item = post;
+                Model.ItemStyle = "compact";
+                await IncludeAsync("partials/card.cshtml", Model);
+            }
+        </div>
+    </section>
+}

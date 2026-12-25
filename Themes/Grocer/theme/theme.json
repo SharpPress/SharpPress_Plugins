@@ -1,0 +1,33 @@
+{
+  "id": "grocer",
+  "name": "theme.grocer.name",
+  "version": "1.0.0",
+  "author": "SharpPress Team",
+  "description": "theme.grocer.description",
+  "icon": "assets/icon.svg",
+  "minHostVersion": "3.25.17",
+  "parent": "default",
+  "requires": { "DigiShop": "2.9.6" },
+  "suggests": { "Cash On Delivery": "1.0.0", "Wishlist": "1.0.0" },
+  "layouts": [ "default", "full-width" ],
+  "styles": [ "assets/grocer.css" ],
+  "settings": [
+    { "key": "accent", "type": "color", "label": "theme.grocer.accent", "group": "theme.settings.colors", "default": "#147a3d", "cssVar": "--site-accent" },
+    { "key": "background", "type": "color", "label": "theme.settings.background", "group": "theme.settings.colors", "default": "#f4f7f1", "cssVar": "--site-bg" },
+    { "key": "text", "type": "color", "label": "theme.settings.text", "group": "theme.settings.colors", "default": "#243028", "cssVar": "--site-text" },
+    { "key": "width", "type": "number", "label": "theme.settings.width", "group": "theme.settings.layout", "default": "1440", "min": 960, "max": 1700, "unit": "px", "cssVar": "--site-width" },
+    { "key": "radius", "type": "number", "label": "theme.settings.radius", "group": "theme.settings.layout", "default": "16", "min": 0, "max": 20, "unit": "px", "cssVar": "--site-radius" },
+    { "key": "deliveryNote", "type": "text", "label": "theme.grocer.deliveryNote", "group": "theme.grocer.top" },
+    { "key": "heroTitle", "type": "text", "label": "theme.grocer.heroTitle", "group": "theme.grocer.top" },
+    { "key": "heroText", "type": "textarea", "label": "theme.grocer.heroText", "group": "theme.grocer.top" },
+    { "key": "heroImage", "type": "image", "label": "theme.grocer.heroImage", "group": "theme.grocer.top" },
+    { "key": "heroButton", "type": "text", "label": "theme.grocer.heroButton", "group": "theme.grocer.top" },
+    { "key": "heroUrl", "type": "text", "label": "theme.grocer.heroUrl", "group": "theme.grocer.top" },
+    { "key": "showDeals", "type": "toggle", "label": "theme.grocer.showDeals", "group": "theme.grocer.home", "default": "true" },
+    { "key": "showBestSellers", "type": "toggle", "label": "theme.grocer.showBestSellers", "group": "theme.grocer.home", "default": "true" },
+    { "key": "showShelves", "type": "toggle", "label": "theme.grocer.showShelves", "group": "theme.grocer.home", "default": "true" },
+    { "key": "shelves", "type": "number", "label": "theme.grocer.shelves", "group": "theme.grocer.home", "default": "8", "min": 1, "max": 20 },
+    { "key": "showPosts", "type": "toggle", "label": "theme.grocer.showPosts", "group": "theme.grocer.home", "default": "true" }
+  ],
+  "setup": [ "heroTitle", "heroText", "deliveryNote" ]
+}

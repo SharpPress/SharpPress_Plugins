@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Http;
+using SharpPress.Localization;
 using SharpPress.Plugins;
 
 namespace DigiShop
@@ -104,13 +105,57 @@ namespace DigiShop
                 html.Append($"<span class=\"shop-badge\">{E(T["digishop.product.featured"])}</span>");
             html.Append("</span>");
             if (product.Brand.Length > 0)
-                html.Append($"<span class=\"shop-card-brand\" dir=\"auto\">{E(product.Brand)}</span>");
-            html.Append($"<span class=\"shop-card-name\" dir=\"auto\">{E(product.Name)}</span></a>");
+                html.Append($"<span class=\"shop-card-brand\"><bdi>{E(product.Brand)}</bdi></span>");
+            html.Append($"<span class=\"shop-card-name\"><bdi>{E(product.Name)}</bdi></span></a>");
             if (item.Rating.Count > 0)
                 html.Append($"<span class=\"shop-card-rating\">{RatingHtml(item.Rating)} <span class=\"shop-sr\">{E(T.Plural("digishop.reviews.summary", item.Rating.Count, new { average = T.Number(item.Rating.Average, "N1"), count = T.Number(item.Rating.Count) }))}</span></span>");
             html.Append($"<div class=\"shop-card-foot\">{PriceHtml(item)}</div>");
+            html.Append(CardSpecs(item));
+            html.Append(CardAdd(item, T, _shop.Settings.AllowBackorders, _shop.FormatMoney, Now));
             html.Append(CardSections(item));
             return html.Append("</article></li>").ToString();
+        }
+
+        public const int CardSpecCount = 4;
+        public const int CardOptionCount = 6;
+
+        public static string CardSpecs(CatalogProduct item)
+        {
+            if (item.Attributes.Count == 0)
+                return string.Empty;
+
+            var html = new StringBuilder("<ul class=\"shop-card-specs\">");
+            foreach (var spec in item.Attributes.Take(CardSpecCount))
+                html.Append($"<li><span dir=\"auto\">{E(spec.Name)}</span> <strong dir=\"auto\">{E(spec.Value)}</strong></li>");
+            return html.Append("</ul>").ToString();
+        }
+
+        public static string CardAdd(CatalogProduct item, ITranslator text, bool allowBackorders, Func<decimal, string> money, DateTime now)
+        {
+            if (!item.InStock(allowBackorders))
+                return string.Empty;
+
+            var product = item.Product;
+            var html = new StringBuilder($"<form method=\"post\" action=\"/shop/cart/add\" class=\"shop-card-add\" data-shop-quick hx-boost=\"false\"><input type=\"hidden\" name=\"productId\" value=\"{product.Id}\" /><input type=\"hidden\" name=\"quantity\" value=\"1\" />");
+            if (item.Variants.Count == 0)
+            {
+                html.Append($"<button type=\"submit\" class=\"shop-card-buy\" aria-label=\"{E(text.Get("digishop.product.addNamed", new { name = product.Name }))}\"><span>{E(text["digishop.product.add"])}</span></button>");
+            }
+            else
+            {
+                html.Append($"<div class=\"shop-card-options\" role=\"group\" aria-label=\"{E(text["digishop.product.option"])}\">");
+                foreach (var variant in item.Variants.Take(CardOptionCount))
+                {
+                    var available = !product.TrackStock || allowBackorders || variant.Stock > 0;
+                    var label = text.Get(available ? "digishop.product.addOption" : "digishop.product.optionOut", new { name = product.Name, option = variant.Name });
+                    html.Append($"<button type=\"submit\" name=\"variantId\" value=\"{variant.Id}\" aria-label=\"{E(label)}\" title=\"{E(money(Pricing.UnitPrice(product, variant, now)))}\"{(available ? "" : " disabled")}><bdi>{E(variant.Name)}</bdi></button>");
+                }
+                if (item.Variants.Count > CardOptionCount)
+                    html.Append($"<a href=\"{E(ProductUrl(product))}\" aria-label=\"{E(text.Get("digishop.product.allOptions", new { name = product.Name }))}\"><bdi>+{E(text.Number(item.Variants.Count - CardOptionCount))}</bdi></a>");
+                html.Append("</div>");
+            }
+
+            return html.Append("<p class=\"shop-add-status\" role=\"status\" aria-live=\"polite\" data-shop-status></p></form>").ToString();
         }
 
         private string Grid(IEnumerable<CatalogProduct> items, int eagerCount = 0)

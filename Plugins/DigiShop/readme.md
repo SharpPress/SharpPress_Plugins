@@ -153,7 +153,9 @@ Every public page is rendered through the active theme first. If the theme (or i
 
 ### A product
 
-Product lists (`products`, `related`, and the home sections) hold items with `id`, `name`, `url`, `image`, `brand`, `brandUrl`, `sku`, `summary`, `category`, `categoryUrl`, `price`, `regularPrice`, `onSale`, `discount` (a number), `discountText`, `saleEnds` (ISO time, empty when the sale has no end), `inStock`, `lowStock`, `stock`, `hasVariants`, `featured`, `sold`, `amount` (the plain price, for sorting in scripts), `addUrl` and `actions` (HTML buttons from other plugins, empty when there are none).
+Product lists (`products`, `related`, and the home sections) hold items with `id`, `name`, `url`, `image`, `brand`, `brandUrl`, `sku`, `summary`, `category`, `categoryUrl`, `price`, `regularPrice`, `onSale`, `discount` (a number), `discountText`, `saleEnds` (ISO time, empty when the sale has no end), `inStock`, `lowStock`, `stock`, `hasVariants`, `featured`, `sold`, `amount` (the plain price, for sorting in scripts), `addUrl` and `actions` (HTML buttons from other plugins, empty when there are none). DigiShop 2.9.6 adds `specs` and `variants` to list items, and `card`: DigiShop's own card as an `<li>`, with the buttons of other plugins in it. Print cards with `@Raw(…)` in a `<ul class="shop-grid">` inside an element with the class `digishop`.
+
+Every card also holds the first four specifications (`.shop-card-specs`) and a button that adds the product to the cart without leaving the page, or one button per option (`.shop-card-add`). Both are hidden until a theme's CSS sets `display: grid` on them.
 
 The product page adds `buySections` and `detailSections` (HTML from other plugins), `description` (HTML), `gallery` (image addresses, main image first), `images` (list: `url`, `alt`), `specs` (list: `name`, `value`), `variants` (list: `id`, `name`, `price`, `inStock`), `related` and `categoryTrail`.
 
@@ -180,5 +182,6 @@ Themes can show shop data outside the shop, such as a cart count in the header o
 | Key | Data |
 |---|---|
 | `digishop.cart` | `count`, `countText`, `subtotal`, `url`, `summaryUrl`, `checkoutUrl` |
+| `digishop.head` | the tags for DigiShop's and other shop plugins' styles and scripts, needed to show `card` outside the shop (2.9.6) |
 | `digishop.categories` | the category tree |
 | `digishop.sections` | the `shop/home` product lists, refreshed every minute |

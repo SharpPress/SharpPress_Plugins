@@ -567,6 +567,79 @@
     font-size: 0.85rem;
 }
 
+.shop-card-specs,
+.shop-card-add {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+html:not(.shop-js) .shop-card-add {
+    display: none !important;
+}
+
+.shop-card-specs li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    min-inline-size: 0;
+}
+
+.shop-card-specs span {
+    color: var(--shop-muted);
+}
+
+.shop-card-specs strong {
+    overflow: hidden;
+    color: var(--shop-strong);
+    font-weight: 600;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shop-card-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.digishop .shop-card-options button,
+.digishop .shop-card-options a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 40px;
+    min-block-size: 40px;
+    padding: 4px 10px;
+    color: var(--shop-strong);
+    background: var(--shop-surface);
+    border: 1px solid var(--shop-border-strong);
+    border-radius: var(--shop-radius-small);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.digishop .shop-card-options button:not(:disabled):hover,
+.digishop .shop-card-options a:hover {
+    border-color: var(--shop-strong);
+}
+
+.digishop .shop-card-options button:disabled {
+    text-decoration: line-through;
+}
+
+.digishop .shop-card-buy {
+    inline-size: 100%;
+}
+
+.shop-card-add .shop-add-status {
+    margin-block-start: 6px;
+    font-size: 0.85rem;
+}
+
 .shop-buy-extras {
     display: grid;
     gap: 10px;

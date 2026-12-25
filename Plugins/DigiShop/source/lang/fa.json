@@ -36,7 +36,7 @@
       "endsIn": "پایان در", "seeAll": "همه", "browseAll": "دیدن همهٔ {count} کالا"
     },
     "product": {
-      "add": "افزودن به سبد", "notFound": "محصول پیدا نشد", "option": "گزینه", "outOfStock": "ناموجود",
+      "add": "افزودن به سبد", "addNamed": "افزودن {name} به سبد خرید", "addOption": "افزودن {name}، {option}، به سبد خرید", "optionOut": "{name}، {option}: ناموجود", "allOptions": "همهٔ گزینه‌های {name}", "notFound": "محصول پیدا نشد", "option": "گزینه", "outOfStock": "ناموجود",
       "percentOff": "٪{percent}", "from": "از", "was": "قیمت پیشین", "featured": "برگزیده", "photos": "تصاویر",
       "photo": "تصویر ‎{number}", "sku": "کد کالا", "saleEnds": "پایان تخفیف در",
       "onlyLeft": { "one": "تنها {count} عدد مانده", "other": "تنها {count} عدد مانده" }, "inStock": "موجود",

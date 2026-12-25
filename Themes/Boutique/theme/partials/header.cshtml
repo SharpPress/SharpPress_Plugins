@@ -1,0 +1,66 @@
+@{
+    var logo = Model.Setting("logo");
+    var isHome = Model.Template == "home" && (Model.Pager == null || Model.Pager.Page == 1);
+    var cart = await Model.SharedMapAsync("digishop.cart");
+    var count = ThemeView.Text(cart, "countText");
+    var hasItems = ThemeView.Text(cart, "count") is not ("" or "0");
+}
+<a class="skip-link" href="#content">@Model.T("theme.nav.skip")</a>
+<header class="site-header bq-header">
+    <div class="container bq-bar">
+        <a class="icon-button menu-button" href="#site-menu" data-menu-button aria-controls="site-menu" aria-expanded="false" aria-label="@Model.T("theme.nav.open")">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 8h18M3 16h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+        </a>
+        <div class="site-menu" id="site-menu">
+            <a class="icon-button menu-close" href="#" data-menu-close aria-label="@Model.T("theme.nav.close")">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+            </a>
+            @{ await IncludeAsync("partials/nav.cshtml", Model); }
+        </div>
+        <a class="bq-brand" href="/" rel="home" dir="auto" aria-current="@(isHome ? "page" : null)">
+            @if (!string.IsNullOrEmpty(logo))
+            {
+                <img src="@logo" alt="@Model.Site.Name" class="brand-logo" height="40" />
+            }
+            else
+            {
+                <span>@Model.Site.Name</span>
+            }
+        </a>
+        <div class="header-actions">
+            <details class="bq-search" data-bq-search>
+                <summary class="icon-button" aria-label="@Model.T("theme.boutique.search")">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </summary>
+                <form class="bq-search-panel" action="/shop/search" method="get" role="search">
+                    <label class="visually-hidden" for="bq-q">@Model.T("theme.boutique.search")</label>
+                    <input id="bq-q" type="search" name="q" value="@Model.Text("search")" placeholder="@Model.T("theme.boutique.search")" maxlength="100" autocomplete="off" />
+                    <button type="submit">@Model.T("theme.search.submit")</button>
+                </form>
+            </details>
+            @if (Model.IsOn("showThemeToggle"))
+            {
+                <button type="button" class="icon-button bq-wide" data-theme-toggle aria-label="@Model.T("theme.toggle")" title="@Model.T("theme.toggle")">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+                </button>
+            }
+            <a class="icon-button bq-wide" href="@(Model.User.IsSignedIn ? "/shop/account" : "/login?returnUrl=/shop/account")" aria-label="@Model.T(Model.User.IsSignedIn ? "theme.boutique.account" : "theme.boutique.signIn")">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M4.5 20.5c1.4-3.8 4.2-5.5 7.5-5.5s6.1 1.7 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+            </a>
+            @if (Model.HasPlugin("Wishlist"))
+            {
+                <a class="icon-button" href="/shop/wishlist" aria-label="@Model.T("theme.boutique.wishlist")">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 20.5 4.6 13a4.9 4.9 0 0 1 7-6.9l.4.5.4-.5a4.9 4.9 0 0 1 7 6.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg>
+                </a>
+            }
+            <a class="icon-button bq-cart" href="/shop/cart" aria-label="@Model.T("theme.boutique.cart", new { count = count.Length > 0 ? count : "0" })">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 8h14l1 13H4zM8.5 8V7a3.5 3.5 0 0 1 7 0v1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /></svg>
+                <span class="bq-count" data-shop-cart-count hidden="@(hasItems ? null : "hidden")">@count</span>
+            </a>
+        </div>
+    </div>
+</header>
+@if (Model.HasRegion("header"))
+{
+    <div class="header-widgets"><div class="container">@Raw(Model.Region("header"))</div></div>
+}

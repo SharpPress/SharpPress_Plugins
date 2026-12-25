@@ -1,0 +1,137 @@
+@{
+    var sections = Model.Data.ContainsKey("newest") ? Model.Data : await Model.SharedMapAsync("digishop.sections");
+    var categories = await Model.SharedAsync("digishop.categories") is IEnumerable<IReadOnlyDictionary<string, object?>> rows ? rows.ToList() : new List<IReadOnlyDictionary<string, object?>>();
+    var byCategory = await Model.SharedMapAsync("digishop.byCategory");
+    var newest = ThemeView.ItemsOf(sections, "newest");
+    var deals = ThemeView.ItemsOf(sections, "deals");
+    var best = ThemeView.ItemsOf(sections, "bestSellers");
+    int Sold(IReadOnlyDictionary<string, object?> product) => product.TryGetValue("sold", out var value) && value is int sold ? sold : 0;
+    List<IReadOnlyDictionary<string, object?>> In(IReadOnlyDictionary<string, object?> category) => ThemeView.ItemsOf(byCategory, ThemeView.Text(category, "slug")).OrderByDescending(Sold).ToList();
+    string Photo(IReadOnlyDictionary<string, object?> category)
+    {
+        var own = ThemeView.Text(category, "image");
+        return own.Length > 0 ? own : In(category).Select(product => ThemeView.Text(product, "image")).FirstOrDefault(url => url.Length > 0) ?? string.Empty;
+    }
+    var heroImage = Model.Setting("heroImage");
+    var heroText = Model.Setting("heroText", Model.Site.Description);
+    var heroPhotos = heroImage.Length > 0 ? new List<string>() : best.Concat(newest).Select(product => ThemeView.Text(product, "image")).Where(url => url.Length > 0).Distinct().Take(4).ToList();
+    var shelfCount = int.TryParse(Model.Setting("shelves", "8"), out var wanted) ? wanted : 8;
+    var shelves = Model.IsOn("showShelves") ? categories.Select(category => (Category: category, Items: In(category))).Where(shelf => shelf.Items.Count > 0).Take(shelfCount).ToList() : new();
+    var posts = Model.IsOn("showPosts") && Model.Template == "home" ? Model.Posts.Take(3).ToList() : new List<ThemePost>();
+}
+<div class="digishop gr-store">
+    @if (categories.Count > 0)
+    {
+        <nav class="gr-aisles" aria-label="@Model.T("theme.grocer.categories")">
+            <ul>
+                @foreach (var category in categories)
+                {
+                    var photo = Photo(category);
+                    var children = ThemeView.ItemsOf(category, "children");
+                    <li>
+                        <a href="@ThemeView.Text(category, "url")">
+                            <span class="gr-aisle-photo">
+                                @if (photo.Length > 0)
+                                {
+                                    <img src="@photo" alt="" width="80" height="80" decoding="async" />
+                                }
+                            </span>
+                            <span><bdi>@ThemeView.Text(category, "name")</bdi></span>
+                        </a>
+                        @if (children.Count > 0)
+                        {
+                            <ul>
+                                @foreach (var child in children.Take(8))
+                                {
+                                    <li><a href="@ThemeView.Text(child, "url")"><bdi>@ThemeView.Text(child, "name")</bdi></a></li>
+                                }
+                            </ul>
+                        }
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+    <div class="gr-main">
+        @Raw(Model.Text("notice"))
+        <section class="gr-hero" aria-labelledby="gr-hero-title">
+            <div class="gr-hero-text">
+                <h1 id="gr-hero-title" dir="auto">@Model.Setting("heroTitle", Model.T("theme.grocer.defaultTitle"))</h1>
+                @if (heroText.Length > 0)
+                {
+                    <p dir="auto">@heroText</p>
+                }
+                <a class="gr-hero-button" href="@Model.Setting("heroUrl", "/shop/all")">@Model.Setting("heroButton", Model.T("theme.grocer.shopNow"))</a>
+            </div>
+            @if (heroImage.Length > 0)
+            {
+                <img class="gr-hero-image" src="@heroImage" alt="" width="800" height="520" fetchpriority="high" decoding="async" />
+            }
+            else if (heroPhotos.Count > 1)
+            {
+                <div class="gr-hero-photos">
+                    @foreach (var photo in heroPhotos)
+                    {
+                        <img src="@photo" alt="" width="320" height="320" decoding="async" />
+                    }
+                </div>
+            }
+        </section>
+
+        @foreach (var (key, list, url) in new[] { ("deals", deals, "dealsUrl"), ("bestSellers", best, "bestSellersUrl") })
+        {
+            if (list.Count == 0 || !Model.IsOn(key == "deals" ? "showDeals" : "showBestSellers"))
+                continue;
+            <section class="gr-shelf @(key == "deals" ? "is-deals" : null)" aria-labelledby="gr-@key">
+                <header>
+                    <h2 id="gr-@key">@Model.T("theme.grocer." + key)</h2>
+                    <a href="@ThemeView.Text(sections, url)">@Model.T("theme.grocer.seeAll")</a>
+                </header>
+                <ul class="shop-rail">
+                    @foreach (var product in list)
+                    {
+                        @Raw(ThemeView.Text(product, "card"))
+                    }
+                </ul>
+            </section>
+        }
+
+        @{ var number = 0; }
+        @foreach (var shelf in shelves)
+        {
+            number++;
+            <section class="gr-shelf" aria-labelledby="gr-shelf-@number">
+                <header>
+                    <h2 id="gr-shelf-@number"><bdi>@ThemeView.Text(shelf.Category, "name")</bdi></h2>
+                    <a href="@ThemeView.Text(shelf.Category, "url")">@Model.T("theme.grocer.seeAll")</a>
+                </header>
+                <ul class="shop-rail">
+                    @foreach (var product in shelf.Items.Take(12))
+                    {
+                        @Raw(ThemeView.Text(product, "card"))
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (newest.Count == 0)
+        {
+            <p class="shop-empty">@Model.T("theme.grocer.empty")</p>
+        }
+
+        @if (posts.Count > 0)
+        {
+            <section class="gr-shelf" aria-labelledby="gr-posts">
+                <header><h2 id="gr-posts">@Model.T("theme.grocer.posts")</h2></header>
+                <div class="card-grid">
+                    @foreach (var post in posts)
+                    {
+                        Model.Item = post;
+                        Model.ItemStyle = "compact";
+                        await IncludeAsync("partials/card.cshtml", Model);
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>

@@ -1,5 +1,7 @@
 using System.Text;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using SharpPress.Plugins;
 
 namespace DigiShop
@@ -51,9 +53,12 @@ namespace DigiShop
         private async Task SummaryAsync(HttpContext http)
         {
             var view = await _shop.PriceAsync(await CartFor(http, false));
+            var tokens = http.Request.Query.ContainsKey("form") ? http.RequestServices.GetRequiredService<IAntiforgery>().GetAndStoreTokens(http) : null;
             http.Response.Headers.CacheControl = "no-store";
             await http.Response.WriteAsJsonAsync(new Dictionary<string, object?>
             {
+                ["field"] = tokens?.FormFieldName,
+                ["token"] = tokens?.RequestToken,
                 ["count"] = view.Count,
                 ["countText"] = T.Number(view.Count),
                 ["subtotal"] = _shop.FormatMoney(view.Lines.Sum(line => line.Total)),
@@ -162,9 +167,9 @@ namespace DigiShop
                 var max = MaxOf(line);
                 body.Append("<li class=\"shop-line\">");
                 body.Append($"<a class=\"shop-line-media\" href=\"{E(line.Url)}\" tabindex=\"-1\" aria-hidden=\"true\">{(image.Length > 0 ? $"<img src=\"{E(image)}\" alt=\"\" width=\"96\" height=\"96\" loading=\"lazy\" />" : "<span class=\"shop-card-placeholder\"></span>")}</a>");
-                body.Append($"<div class=\"shop-line-info\"><a class=\"shop-line-name\" href=\"{E(line.Url)}\" dir=\"auto\">{E(line.Product.Name)}</a>");
+                body.Append($"<div class=\"shop-line-info\"><a class=\"shop-line-name\" href=\"{E(line.Url)}\"><bdi>{E(line.Product.Name)}</bdi></a>");
                 if (line.Variant != null)
-                    body.Append($"<span class=\"shop-line-option\" dir=\"auto\">{E(line.Variant.Name)}</span>");
+                    body.Append($"<span class=\"shop-line-option\"><bdi>{E(line.Variant.Name)}</bdi></span>");
                 body.Append($"<span class=\"shop-line-price\">{E(_shop.FormatMoney(line.UnitPrice))}</span></div>");
                 body.Append($"<div class=\"shop-qty\" data-stepper><label class=\"shop-sr\" for=\"qty-{E(key)}\">{E(T["digishop.cart.quantity"])}</label><div class=\"shop-stepper\"><button type=\"button\" data-step=\"-1\" aria-label=\"{E(T["digishop.cart.less"])}\" hidden>−</button><input id=\"qty-{E(key)}\" type=\"number\" name=\"qty-{E(key)}\" value=\"{line.Quantity}\" min=\"0\" max=\"{max}\" inputmode=\"numeric\" data-autosubmit-change /><button type=\"button\" data-step=\"1\" aria-label=\"{E(T["digishop.cart.more"])}\" hidden>+</button></div></div>");
                 body.Append($"<strong class=\"shop-line-total\">{E(_shop.FormatMoney(line.Total))}</strong>");

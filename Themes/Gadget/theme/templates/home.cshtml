@@ -1,0 +1,10 @@
+@if (Model.Pager == null || Model.Pager.Page == 1)
+{
+    await IncludeAsync("partials/gd-store.cshtml", Model);
+}
+else
+{
+    <h1 class="section-title">@Model.T("theme.gadget.posts")</h1>
+    await IncludeAsync("partials/post-list.cshtml", Model);
+    await IncludeAsync("partials/pager.cshtml", Model);
+}

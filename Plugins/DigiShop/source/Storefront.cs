@@ -122,7 +122,8 @@ namespace DigiShop
                 return CategoryRows(index, null);
             });
             _context.Pages.Share("digishop.sections", async _ => SectionsMap(await _shop.Catalog.IndexAsync()));
-            _context.Pages.Share("digishop.byCategory", async _ => ByCategory(await _shop.Catalog.IndexAsync()));
+            _context.Pages.Share("digishop.head", _ => Task.FromResult<object?>(Head));
+            _context.Pages.Share("digishop.byCategory",async _ => ByCategory(await _shop.Catalog.IndexAsync()));
         }
 
         private static string Field(HttpContext http)
@@ -270,7 +271,16 @@ namespace DigiShop
                 ["ratingCount"] = item.Rating.Count,
                 ["amount"] = lowest,
                 ["addUrl"] = "/shop/cart/add",
-                ["actions"] = CardSections(item)
+                ["actions"] = CardSections(item),
+                ["card"] = Card(item),
+                ["specs"] = Rows(item.Attributes, attribute => new Dictionary<string, object?> { ["name"] = attribute.Name, ["value"] = attribute.Value }),
+                ["variants"] = Rows(item.Variants, variant => new Dictionary<string, object?>
+                {
+                    ["id"] = variant.Id,
+                    ["name"] = variant.Name,
+                    ["price"] = _shop.FormatMoney(Pricing.UnitPrice(product, variant, now)),
+                    ["inStock"] = !product.TrackStock || _shop.Settings.AllowBackorders || variant.Stock > 0
+                })
             };
 
             if (full)
@@ -278,14 +288,6 @@ namespace DigiShop
                 data["description"] = product.Description;
                 data["gallery"] = item.Gallery.Select(SafeUrl).Where(url => url.Length > 0).ToList();
                 data["images"] = Rows(item.Gallery.Select(SafeUrl).Where(url => url.Length > 0), url => new Dictionary<string, object?> { ["url"] = url, ["alt"] = item.Images.FirstOrDefault(image => image.Url == url)?.Alt ?? product.Name });
-                data["specs"] = Rows(item.Attributes, attribute => new Dictionary<string, object?> { ["name"] = attribute.Name, ["value"] = attribute.Value });
-                data["variants"] = Rows(item.Variants, variant => new Dictionary<string, object?>
-                {
-                    ["id"] = variant.Id,
-                    ["name"] = variant.Name,
-                    ["price"] = _shop.FormatMoney(Pricing.UnitPrice(product, variant, now)),
-                    ["inStock"] = !product.TrackStock || _shop.Settings.AllowBackorders || variant.Stock > 0
-                });
             }
 
             return data;

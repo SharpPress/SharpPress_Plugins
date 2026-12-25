@@ -1,0 +1,64 @@
+@{
+    var footerMenu = Model.Menu("footer");
+    var footerText = Model.Setting("footerText", Model.Site.Description);
+    var cart = await Model.SharedMapAsync("digishop.cart");
+    var hasItems = ThemeView.Text(cart, "count") is not ("" or "0");
+}
+<footer class="site-footer">
+    <div class="container">
+        @if (Model.HasRegion("footer"))
+        {
+            <div class="footer-widgets">@Raw(Model.Region("footer"))</div>
+        }
+        <div class="footer-bottom">
+            <div class="footer-about">
+                <p class="footer-brand" dir="auto">@Model.Site.Name</p>
+                @if (footerText.Length > 0)
+                {
+                    <p class="footer-text" dir="auto">@footerText</p>
+                }
+            </div>
+            @if (footerMenu.Count > 0)
+            {
+                <nav class="footer-nav" aria-label="@Model.T("theme.nav.footer")">
+                    <ul>
+                        @foreach (var item in footerMenu)
+                        {
+                            <li><a href="@item.Url">@item.Label</a></li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Model.FooterBadges))
+        {
+            <div class="footer-badges">@Raw(Model.FooterBadges)</div>
+        }
+        <div class="footer-legal">
+            <p>@Raw("&copy;") @DateTime.UtcNow.Year <bdi>@Model.Site.Name</bdi></p>
+            <p><a href="/rss.xml">@Model.T("theme.footer.rss")</a></p>
+        </div>
+    </div>
+</footer>
+<nav class="gr-bottom" aria-label="@Model.T("theme.grocer.quickLinks")">
+    <a href="/" aria-current="@(Model.IsCurrent("/") ? "page" : null)">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+        <span>@Model.T("theme.grocer.homeLink")</span>
+    </a>
+    <a href="/shop/all" aria-current="@(Model.IsCurrent("/shop/all") ? "page" : null)">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 5h16M4 12h16M4 19h16M8 5v4M15 12v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span>@Model.T("theme.grocer.categories")</span>
+    </a>
+    <a href="/shop/cart" aria-current="@(Model.IsCurrent("/shop/cart") ? "page" : null)">
+        <span class="gr-bottom-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 9h16l-1.600 10a2 2 0 0 1-2 1.700H7.600a2 2 0 0 1-2-1.700zM8 9l3-5M16 9l-3-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="gr-count" data-shop-cart-count hidden="@(hasItems ? null : "hidden")">@ThemeView.Text(cart, "countText")</span>
+        </span>
+        <span>@Model.T("theme.grocer.cart")</span>
+    </a>
+    <a href="@(Model.User.IsSignedIn ? "/shop/account" : "/login?returnUrl=/shop/account")" aria-current="@(Model.Path.StartsWith("/shop/account") ? "page" : null)">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2" /><path d="M4.500 20.500c1.400-3.800 4.200-5.500 7.500-5.500s6.100 1.700 7.500 5.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <span>@Model.T(Model.User.IsSignedIn ? "theme.grocer.account" : "theme.grocer.signIn")</span>
+    </a>
+</nav>
+@Raw(Model.Footer)@Raw(Model.AdminBarHtml)

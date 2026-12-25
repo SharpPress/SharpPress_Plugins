@@ -1,0 +1,52 @@
+@{
+    var footerMenu = Model.Menu("footer");
+    var footerText = Model.Setting("footerText", Model.Site.Description);
+    var notes = new[] { "note1", "note2", "note3" }.Select(key => Model.Setting(key).Trim()).Where(text => text.Length > 0).ToList();
+}
+<footer class="site-footer bq-footer">
+    <div class="container">
+        @if (notes.Count > 0)
+        {
+            <ul class="bq-notes">
+                @foreach (var note in notes)
+                {
+                    <li dir="auto">@note</li>
+                }
+            </ul>
+        }
+        @if (Model.HasRegion("footer"))
+        {
+            <div class="footer-widgets">@Raw(Model.Region("footer"))</div>
+        }
+        <div class="footer-bottom">
+            <div class="footer-about">
+                <p class="footer-brand" dir="auto">@Model.Site.Name</p>
+                @if (footerText.Length > 0)
+                {
+                    <p class="footer-text" dir="auto">@footerText</p>
+                }
+            </div>
+            @if (footerMenu.Count > 0)
+            {
+                <nav class="footer-nav" aria-label="@Model.T("theme.nav.footer")">
+                    <ul>
+                        @foreach (var item in footerMenu)
+                        {
+                            <li><a href="@item.Url">@item.Label</a></li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Model.FooterBadges))
+        {
+            <div class="footer-badges">@Raw(Model.FooterBadges)</div>
+        }
+        <div class="footer-legal">
+            <p>@Raw("&copy;") @DateTime.UtcNow.Year <bdi>@Model.Site.Name</bdi></p>
+            <p><a href="/rss.xml">@Model.T("theme.footer.rss")</a></p>
+        </div>
+    </div>
+</footer>
+<script src="@Model.VersionedAsset("assets/boutique.js")" defer></script>
+@Raw(Model.Footer)@Raw(Model.AdminBarHtml)
